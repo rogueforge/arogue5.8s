@@ -1,0 +1,301 @@
+/*
+
+ *      Copyright (c) 1984, 1985 AT&T
+ *      All Rights Reserved
+
+ *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
+ *      CODE OF AT&T.
+ *      The copyright notice above does not 
+ *      evidence any actual or intended
+ *      publication of such source code.
+
+ */
+/*
+ * save and restore routines
+ *
+ */
+
+#include "curses.h"
+#include <ctype.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <signal.h>
+#include "rogue.h"
+#ifdef u370
+#define ENCREAD(b,n,fd) read(fd,b,n)
+#define ENCWRITE(b,n,fd) write(fileno(fd),b,n)
+#endif
+#ifndef ENCREAD
+#define ENCREAD encread
+#define ENCWRITE encwrite
+#endif
+
+typedef struct stat STAT;
+
+extern char *sys_errlist[], version[], encstr[];
+/* extern bool _endwin; */
+extern int errno;
+
+char *sbrk();
+
+STAT sbuf;
+
+bool
+save_game()
+{
+    register FILE *savef;
+    register int c;
+    char buf[LINELEN];
+
+    /*
+     * get file name
+     */
+    mpos = 0;
+    if (file_name[0] != '\0')
+    {
+	msg("Save file (%s)? ", file_name);
+	do
+	{
+	    c = readchar();
+	    if (c == ESCAPE) return(0);
+	} while (c != 'n' && c != 'N' && c != 'y' && c != 'Y');
+	mpos = 0;
+	if (c == 'y' || c == 'Y')
+	{
+	    msg("File name: %s", file_name);
+	    goto gotfile;
+	}
+    }
+
+    do
+    {
+	msg("File name: ");
+	mpos = 0;
+	buf[0] = '\0';
+	if (get_str(buf, cw) == QUIT)
+	{
+	    msg("");
+	    return FALSE;
+	}
+	strcpy(file_name, buf);
+gotfile:
+	if ((savef = fopen(file_name, "w")) == NULL)
+	    msg(sys_errlist[errno]);	/* fake perror() */
+    } while (savef == NULL);
+
+    /*
+     * write out encrpyted file (after a stat)
+     * The fwrite is to force allocation of the buffer before the write
+     */
+    if (save_file(savef) == FALSE) {
+	msg("Cannot create save file.");
+	unlink(file_name);
+	return(FALSE);
+    }
+    else return(TRUE);
+}
+
+/*
+ * automatically save a file.  This is used if a HUP signal is
+ * recieved
+ */
+auto_save()
+{
+    register FILE *savef;
+    register int i;
+
+    for (i = 0; i < NSIG; i++)
+	signal(i, SIG_IGN);
+    if (file_name[0] != '\0'	&& 
+	pstats.s_hpt > 0	&&
+	(savef = fopen(file_name, "w")) != NULL)
+	save_file(savef);
+    exit(1);
+}
+
+/*
+ * write the saved game on the file
+ */
+bool
+save_file(savef)
+register FILE *savef;
+{
+    register unsigned num_to_write, num_written;
+
+    wmove(cw, MY_LINES-1, 0);
+    draw(cw);
+    fwrite("junk", 1, 5, savef);
+    fseek(savef, 0L, 0);
+    /* _endwin = TRUE; */
+    fstat(fileno(savef), &sbuf);
+    num_to_write = sbrk(0) - version;
+    num_written = ENCWRITE(version, num_to_write, savef);
+    fclose(savef);
+    if (num_to_write == num_written) return(TRUE);
+    else return(FALSE);
+}
+
+restore(file, envp)
+register char *file;
+char **envp;
+{
+    register int inf;
+    extern char **environ;
+    char buf[LINELEN],
+	 *newterm;		/* For new terminal type */
+    STAT sbuf2;
+    int oldcol, oldline;	/* Old number of columns and lines */
+
+    if (strcmp(file, "-r") == 0)
+	file = file_name;
+    if ((inf = open(file, 0)) < 0)
+    {
+	perror(file);
+	return FALSE;
+    }
+
+    fflush(stdout);
+    ENCREAD(buf, strlen(version) + 1, inf);
+    if (strcmp(buf, version) != 0)
+    {
+	printf("Sorry, saved game is out of date.\n");
+	return FALSE;
+    }
+
+    fstat(inf, &sbuf2);
+    fflush(stdout);
+    brk(version + sbuf2.st_size);
+    lseek(inf, 0L, 0);
+    ENCREAD(version, (unsigned int) sbuf2.st_size, inf);
+
+    /*
+     * Get the lines and columns from the previous game
+     */
+    oldcol = MY_COLS;
+    oldline = MY_LINES;
+
+    /*
+     * Set the new terminal and make sure we aren't going to a smaller screen.
+     */
+#ifndef USG5_2
+    /* Set columns and lines to 0 so that setterm() will reset the values */
+    /*
+    COLS = 0;
+    LINES = 0;
+
+    if ((newterm = getenv("TERM")) == NULL ||
+	setterm(newterm) == ERR) {
+	printf("Bad or missing terminal type.\n");
+	return FALSE;
+    }
+    */
+#endif
+/* 
+ * this code should work but does not because of curses bug 
+ * curses fails to turn echo off
+ */
+#if 0	
+    if ((newterm = getenv("TERM")) == NULL) {
+	printf("Bad or missing terminal type.\n");
+	return FALSE;
+    }
+    restartterm(newterm, 1, 0);
+#endif
+    /*
+    if (MY_COLS < oldcol || MY_LINES < oldline) {
+	printf("Cannot restart the game on a smaller screen.\n");
+	return FALSE;
+    }
+    */
+
+    /*
+     * we do not close the file so that we will have a hold of the
+     * inode for as long as possible
+     */
+
+    if (!wizard) {
+	if (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev) {
+	    printf("Sorry, saved game is not in the same file.\n");
+	    return FALSE;
+	}
+	else if (sbuf2.st_ctime - sbuf.st_ctime > 30) {
+	    printf("Sorry, file has been touched.\n");
+	    return FALSE;
+	}
+    }
+    mpos = 0;
+    mvwprintw(cw, 0, 0, "%s: %s", file, ctime(&sbuf2.st_mtime));
+
+    /*
+     * defeat multiple restarting from the same place
+     */
+    if (!wizard) {
+	if (sbuf2.st_nlink != 1) {
+	    printf("Cannot restore from a linked file\n");
+	    return FALSE;
+	}
+	else if (unlink(file) < 0) {
+	    printf("Cannot unlink file\n");
+	    return FALSE;
+	}
+    }
+
+    environ = envp;
+    strcpy(file_name, file);
+    setup();
+    clearok(curscr, TRUE);
+    touchwin(cw);
+    srand(getpid());
+    playit();
+    /*NOTREACHED*/
+}
+
+/*
+ * perform an encrypted write
+ */
+encwrite(start, size, outf)
+register char *start;
+register unsigned size;
+register FILE *outf;
+{
+    register char *ep;
+    register num_written = 0;
+
+    ep = encstr;
+
+    while (size--)
+    {
+	if (putc(*start++ ^ *ep++, outf) == EOF && ferror(outf))
+	    return(num_written);
+	num_written++;
+	if (*ep == '\0')
+	    ep = encstr;
+    }
+    return(num_written);
+}
+
+/*
+ * perform an encrypted read
+ */
+encread(start, size, inf)
+register char *start;
+register unsigned size;
+register int inf;
+{
+    register char *ep;
+    register int read_size;
+
+    if ((read_size = read(inf, start, size)) == -1 || read_size == 0)
+	return read_size;
+
+    ep = encstr;
+
+    size = read_size;
+    while (size--)
+    {
+	*start++ ^= *ep++;
+	if (*ep == '\0')
+	    ep = encstr;
+    }
+    return read_size;
+}
