@@ -1,143 +1,205 @@
-
-#
-#      Copyright (c) 1984, 1985 AT&T
-#      All Rights Reserved
-#
-#      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
-#      CODE OF AT&T.
-#      The copyright notice above does not 
-#      evidence any actual or intended
-#      publication of such source code.
-#
 #
 # Makefile for rogue
 #
+# Advanced Rogue
+# Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+# All rights reserved.
+#
+# Based on "Rogue: Exploring the Dungeons of Doom"
+# Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+# All rights reserved.
+#
+# See the file LICENSE.TXT for full copyright and licensing information.
+#
 
+DISTNAME=arogue5.8s.1
+PROGRAM=arogue58s
 
-HDRS=	rogue.h mach_dep.h network.h
-OBJS=	vers.o		\
-	chase.o		\
-	command.o	\
-	daemon.o	\
-	daemons.o	\
-	fight.o		\
-	encumb.o	\
-	init.o		\
-	io.o		\
-	list.o		\
-	main.o		\
-	maze.o		\
-	misc.o		\
-	monsters.o	\
-	move.o		\
-	new_level.o	\
-	options.o	\
-	outside.o	\
-	pack.o		\
-	passages.o	\
-	player.o	\
-	potions.o	\
-	rings.o		\
-	rip.o		\
-	rooms.o		\
-	save.o		\
-	scrolls.o	\
-	shops.o		\
-	sticks.o	\
-	things.o	\
-	trader.o	\
-	util.o		\
-	weapons.o	\
-	wear.o		\
-	wizard.o	\
-	rogue.o	
+O=o
 
-CFILES=	vers.c		\
-	chase.c		\
-	command.c	\
-	daemon.c	\
-	daemons.c	\
-	fight.c		\
-	encumb.c	\
-	init.c		\
-	io.c		\
-	list.c		\
-	main.c		\
-	maze.c		\
-	misc.c		\
-	monsters.c	\
-	move.c		\
-	new_level.c	\
-	options.c	\
-	outside.c	\
-	pack.c		\
-	passages.c	\
-	player.c	\
-	potions.c	\
-	rings.c		\
-	rip.c		\
-	rooms.c		\
-	save.c		\
-	scrolls.c	\
-	shops.c		\
-	sticks.c	\
-	things.c	\
-	trader.c	\
-	util.c		\
-	weapons.c	\
-	wear.c		\
-	wizard.c	\
-	rogue.c	
+HDRS  = rogue.h mach_dep.h network.h
+OBJS1 = chase.$(O) command.$(O) daemon.$(O) daemons.$(O) encumb.$(O) \
+        fight.$(O) init.$(O) io.$(O) list.$(O) main.$(O) maze.$(O) mdport.$(O)\
+        misc.$(O) monsters.$(O) move.$(O) new_level.$(O) options.$(O) \
+	outside.$(O) 
+OBJS2 = pack.$(O) passages.$(O) player.$(O) potions.$(O) rings.$(O) rip.$(O) \
+        rogue.$(O) rooms.$(O) save.$(O) scrolls.$(O) shops.$(O) state.$(O) \
+	sticks.$(O) things.$(O) trader.$(O) util.$(O) vers.$(O) weapons.$(O) \
+	wear.$(O) wizard.$(O) xcrypt.$(O)
+OBJS  = $(OBJS1) $(OBJS2)
+CFILES= \
+      vers.c chase.c command.c daemon.c daemons.c encumb.c \
+      fight.c init.c io.c list.c main.c maze.c mdport.c misc.c monsters.c \
+      move.c new_level.c options.c outside.c pack.c passages.c player.c \
+      potions.c rings.c rip.c rogue.c rooms.c save.c scrolls.c shops.c \
+      state.c sticks.c things.c trader.c util.c \
+      weapons.c wear.c wizard.c xcrypt.c
 
+MISC=	Makefile LICENSE.TXT arogue58s.sln arogue58s.vcproj
+DOCS= arogue58s.doc arogue58s.html
 
-CFLAGS= 
-TERMLIB= -ltermlib
-CRLIB=	 -lcurses
-LANLIB= -ln
+CC    = gcc
+CFLAGS= -g
+CRLIB = -lcurses
+RM    = rm -f
+TAR   = tar
+MAKEFILE = -f Makefile
 
-a.out: $(HDRS) $(OBJS)
-	     $(CC) -g $(LDFLAGS) $(OBJS) $(TERMLIB) $(CRLIB) $(LANLIB)
+.SUFFIXES: .obj
 
-chase.o:	rogue.h
-command.o:	rogue.h
-command.o:	mach_dep.h
-daemon.o:	rogue.h
-daemons.o:	rogue.h
-edit.o:		mach_dep.h
-edit.o:		rogue.h
-encumb.o:	rogue.h
-fight.o:	rogue.h
-init.o:		rogue.h
-init.o:		mach_dep.h
-io.o:		rogue.h
-list.o:		rogue.h
-main.o:		mach_dep.h
-main.o:		network.h
-main.o:		rogue.h
-maze.o:		rogue.h
-misc.o:		rogue.h
-monsters.o:	rogue.h
-move.o:		rogue.h
-new_level.o:	rogue.h
-options.o:	rogue.h
-outside.o:	rogue.h
-pack.o:		rogue.h
-passages.o:	rogue.h
-player.o:	rogue.h
-potions.o:	rogue.h
-rings.o:	rogue.h
-rip.o:		mach_dep.h
-rip.o:		network.h
-rip.o:		rogue.h
-rogue.o:	rogue.h
-rooms.o:	rogue.h
-save.o:		rogue.h
-scrolls.o:	rogue.h
-shops.o:	rogue.h
-sticks.o:	rogue.h
-things.o:	rogue.h
-trader.o:	rogue.h
-util.o:		rogue.h
-weapons.o:	rogue.h
-wear.o:		rogue.h
-wizard.o:	rogue.h
+.c.obj:
+	$(CC) $(CFLAGS) /c $*.c
+
+$(PROGRAM): $(OBJS)
+	$(CC) $(CFLAGS) $(LDFLAGS) $(OBJS) $(CRLIB) -o $@
+
+tags: $(HDRS) $(CFILES)
+	ctags -u $?
+	ed - tags < :ctfix
+	sort tags -o tags
+
+lint:
+	lint -hxbc $(CFILES) $(CRLIB) > linterrs
+
+clean:
+	$(RM) $(OBJS1)
+	$(RM) $(OBJS2)
+	$(RM) core a.exe a.out a.exe.stackdump $(PROGRAM) $(PROGRAM).exe $(PROGRAM).tar $(PROGRAM).tar.gz $(PROGRAM).zip
+
+count:
+	wc -l $(HDRS) $(CFILES)
+
+realcount:
+	cc -E $(CFILES) | ssp - | wc -l
+
+update:
+	ar uv .SAVE $(CFILES) $(HDRS) $(MISC)
+
+dist:
+	@mkdir dist
+	cp $(CFILES) $(HDRS) $(MISC) dist
+
+dist.src:
+	$(MAKE) $(MAKEFILE) clean
+	tar cf $(DISTNAME)-src.tar $(CFILES) $(HDRS) $(MISC) $(DOCS)
+	gzip -f $(DISTNAME)-src.tar
+
+dist.irix:
+	$(MAKE) $(MAKEFILE) clean
+	$(MAKE) $(MAKEFILE) CC=cc CFLAGS="-woff 1116 -O3" $(PROGRAM)
+	tar cf $(DISTNAME)-irix.tar $(PROGRAM) LICENSE.TXT $(DOCS)
+	gzip -f $(DISTNAME)-irix.tar
+
+dist.aix:
+	$(MAKE) $(MAKEFILE) clean
+	$(MAKE) $(MAKEFILE) CC=xlc CFLAGS="-qmaxmem=16768 -O3 -qstrict" $(PROGRAM)
+	tar cf $(DISTNAME)-aix.tar $(PROGRAM) LICENSE.TXT $(DOCS)
+	gzip -f $(DISTNAME)-aix.tar
+
+debug.linux:
+	$(MAKE) $(MAKEFILE) clean
+	$(MAKE) $(MAKEFILE) CFLAGS="-g -DWIZARD" $(PROGRAM)
+
+dist.linux:
+	$(MAKE) $(MAKEFILE) clean
+	$(MAKE) $(MAKEFILE)  $(PROGRAM)
+	tar cf $(DISTNAME)-linux.tar $(PROGRAM) LICENSE.TXT $(DOCS)
+	gzip -f $(DISTNAME)-linux.tar
+	
+debug.interix: 
+	$(MAKE) $(MAKEFILE) clean
+	$(MAKE) $(MAKEFILE) CFLAGS="-g3 -DWIZARD" $(PROGRAM)
+	
+dist.interix: 
+	$(MAKE) $(MAKEFILE) clean
+	$(MAKE) $(MAKEFILE) $(PROGRAM)
+	tar cf $(DISTNAME)-interix.tar $(PROGRAM) LICENSE.TXT $(DOCS)
+	gzip -f $(DISTNAME)-interix.tar
+	
+debug.cygwin:
+	$(MAKE) $(MAKEFILE) clean
+	$(MAKE) $(MAKEFILE) CFLAGS="-g3 -DWIZARD" $(PROGRAM)
+
+dist.cygwin:
+	$(MAKE) $(MAKEFILE) clean
+	$(MAKE) $(MAKEFILE) CRLIB="-static -lcurses" $(PROGRAM)
+	tar cf $(DISTNAME)-cygwin.tar $(PROGRAM).exe LICENSE.TXT $(DOCS)
+	gzip -f $(DISTNAME)-cygwin.tar
+
+#
+# Use MINGW32-MAKE to build this target
+#
+dist.mingw32:
+	@$(MAKE) --no-print-directory RM="cmd /c del" clean
+	@$(MAKE) --no-print-directory CRLIB="-lpdcurses" $(PROGRAM)
+	cmd /c del $(DISTNAME)-mingw32.zip
+	zip $(DISTNAME)-mingw32.zip $(PROGRAM).exe LICENSE.TXT $(DOCS)
+	
+dist.msys:
+	@$(MAKE) --no-print-directory clean
+	@$(MAKE) --no-print-directory CRLIB="-lcurses" $(PROGRAM)
+	tar cf $(DISTNAME)-msys.tar $(PROGRAM).exe LICENSE.TXT $(DOCS)
+	gzip -f $(DISTNAME)-msys.tar
+	
+debug.djgpp: 
+	$(MAKE) $(MAKEFILE) clean
+	$(MAKE) $(MAKEFILE) CFGLAGS="-g3 -DWIZARD" LDFLAGS="-L$(DJDIR)/LIB" CRLIB="-lpdcurses" $(PROGRAM)
+
+dist.djgpp: 
+	$(MAKE) $(MAKEFILE) clean
+	$(MAKE) $(MAKEFILE) LDFLAGS="-L$(DJDIR)/LIB" CRLIB="-lpdcurses" $(PROGRAM)
+	rm -f $(DISTNAME)-djgpp.zip
+	zip $(DISTNAME)-djgpp.zip $(PROGRAM).exe LICENSE.TXT $(DOCS)
+
+#
+# Use NMAKE to build this target
+#
+
+debug.win32:
+	n$(MAKE) $(MAKEFILE) O="obj" RM="-del" clean
+	n$(MAKE) $(MAKEFILE) O="obj" CC="CL" CRLIB="..\pdcurses\pdcurses.lib shfolder.lib user32.lib Advapi32.lib" CFLAGS="-DWIZARD -nologo -I..\pdcurses -Ox -wd4033 -wd4716" $(PROGRAM)
+
+dist.win32:
+	n$(MAKE) $(MAKEFILE) O="obj" RM="-del" clean
+	n$(MAKE) $(MAKEFILE) O="obj" CC="CL" CRLIB="..\pdcurses\pdcurses.lib shfolder.lib user32.lib Advapi32.lib" CFLAGS="-nologo -I..\pdcurses -Ox -wd4033 -wd4716" $(PROGRAM)
+	-del $(DISTNAME)-win32.zip
+	zip $(DISTNAME)-win32.zip $(PROGRAM).exe LICENSE.TXT $(DOCS)
+
+vers.$(O): vers.c rogue.h
+chase.$(O): chase.c rogue.h
+command.$(O): command.c rogue.h
+daemon.$(O): daemon.c rogue.h
+daemons.$(O): daemons.c rogue.h
+encumb.$(O): encumb.c rogue.h
+fight.$(O): fight.c rogue.h
+init.$(O): init.c rogue.h
+io.$(O): io.c rogue.h
+list.$(O): list.c rogue.h
+main.$(O): main.c rogue.h
+maze.$(O): maze.c rogue.h
+misc.$(O): misc.c rogue.h
+monsters.$(O): monsters.c rogue.h
+move.$(O): move.c rogue.h
+new_level.$(O): new_level.c rogue.h
+options.$(O): options.c rogue.h
+outside.$(O): outside.c rogue.h
+pack.$(O): pack.c rogue.h
+passages.$(O): passages.c rogue.h
+player.$(O): player.c rogue.h
+potions.$(O): potions.c rogue.h
+rings.$(O): rings.c rogue.h
+rip.$(O): rip.c rogue.h
+rogue.$(O): rogue.c rogue.h
+rooms.$(O): rooms.c rogue.h
+save.$(O): save.c rogue.h
+scrolls.$(O): scrolls.c rogue.h
+state.$(O): state.c rogue.h
+sticks.$(O): sticks.c rogue.h
+things.$(O): things.c rogue.h
+trader.$(O): trader.c rogue.h
+util.$(O): util.c rogue.h
+weapons.$(O): weapons.c rogue.h
+wear.$(O): wear.c rogue.h
+wizard.$(O): wizard.c rogue.h
+xcrypt.$(O): xcrypt.c
+
