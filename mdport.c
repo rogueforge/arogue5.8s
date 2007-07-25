@@ -29,6 +29,8 @@
     SUCH DAMAGE.
 */
 
+#include "mdport.h"
+
 #if defined(_WIN32)
 #include <Windows.h>
 #include <Lmcons.h>
@@ -45,19 +47,19 @@
 #endif
 
 #include <stdlib.h>
+#include <string.h>
+#include <unctrl.h>
 
 #if defined(_WIN32) && !defined(__MINGW32__)
 #define PATH_MAX MAX_PATH
 #endif
 
-#include <curses.h>
+#include <curses.h> /* AIX requires curses.h be included before term.h */
 
-#if defined(__INTERIX) || defined(__MSYS__)
+#if defined(HAVE_TERM_H)
 #include <term.h>
-#else
-#ifdef NCURSES_VERSION
+#elif defined(HAVE_NCURSES_TERM_H)
 #include <ncurses/term.h>
-#endif
 #endif
 
 #include <stdio.h>
@@ -90,12 +92,18 @@ md_init()
 int
 md_hasclreol()
 {
-#ifndef	attron
-    return(!CE);
-#elif !defined(__PDCURSES__)
-    return(clr_eol != NULL);
-#else
+#if defined(clr_eol)
+#ifdef NCURSES_VERSION
+    if (cur_term == NULL)
+        return(0);
+    if (cur_term->type.Strings == NULL)
+        return(0);
+#endif
+    return((clr_eol != NULL) && (*clr_eol != 0));
+#elif defined(__PDCURSES__)
     return(TRUE);
+#else
+    return((CE != NULL) && (*CE != 0));
 #endif
 }
 
@@ -525,41 +533,6 @@ char *prompt;
 #endif
 }
 
-
-int md_endian = 0x01020304;
-
-unsigned long int
-md_ntohl(unsigned long int x)
-{
-#ifdef _WIN32
-    if ( *((char *)&md_endian) == 0x01 )
-        return(x);
-    else
-        return( ((x & 0x000000ffU) << 24) |
-                ((x & 0x0000ff00U) <<  8) |
-                ((x & 0x00ff0000U) >>  8) |
-                ((x & 0xff000000U) >> 24) );
-#else
-    return( ntohl(x) );
-#endif
-}
-
-unsigned long int
-md_htonl(unsigned long int x)
-{
-#ifdef _WIN32
-    if ( *((char *)&md_endian) == 0x01 )
-        return(x);
-    else
-        return( ((x & 0x000000ffU) << 24) |
-                ((x & 0x0000ff00U) <<  8) |
-                ((x & 0x00ff0000U) >>  8) |
-                ((x & 0xff000000U) >> 24) );
-#else
-    return( htonl(x) );
-#endif
-}
-
 int
 md_rand()
 {
@@ -655,7 +628,7 @@ char ch;
 
     return _unctrl[ch&0177];
 #else
-    return( unctrl(ch) );
+    return( (char *) unctrl(ch) );
 #endif
 }
 

@@ -1,16 +1,19 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * Rogue
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <stdlib.h>
+#include <string.h>
 #include "curses.h"
 #include <signal.h>
 #include <pwd.h>
@@ -47,9 +50,7 @@ char **envp;
 {
     register char *env;
     register struct passwd *pw;
-    struct passwd *getpwuid();
-    char *getpass(), *crypt();
-    int quit(), lowtime;
+    int lowtime;
     long now;
 
     /*
@@ -130,7 +131,7 @@ char **envp;
      * Check to see if he is a wizard
      */
     if (argc >= 2 && argv[1][0] == '\0')
-	if (strcmp(PASSWD, crypt(getpass("Wizard's password: "), "mT")) == 0)
+	if (strcmp(PASSWD, md_crypt(md_getpass("Wizard's password: "), "mT")) == 0)
 	{
 	    wizard = TRUE;
 	    argv++;
@@ -214,7 +215,8 @@ char **envp;
  *	Exit the program abnormally.
  */
 
-endit()
+void
+endit(int sig)
 {
     fatal("Ok, if you want to exit that badly, I'll have to allow it\n");
 }
@@ -269,7 +271,8 @@ register int number, sides;
 /*
  * handle stop and start signals
  */
-tstp()
+void
+tstp(int sig)
 {
     mvcur(0, MY_COLS - 1, MY_LINES - 1, 0);
     endwin();
@@ -281,11 +284,7 @@ tstp()
     clearok(curscr, TRUE);
     touchwin(cw);
     draw(cw);
-#ifdef USG5_2
-    flushinp();
-#else
-    flushout();
-#endif
+    md_flushinp();
 }
 # endif
 
@@ -300,7 +299,9 @@ setup()
     signal(SIGILL, bugkill);
     signal(SIGTRAP, bugkill);
     signal(SIGIOT, bugkill);
+#ifdef SIGEMT
     signal(SIGEMT, bugkill);
+#endif
     signal(SIGFPE, bugkill);
     signal(SIGBUS, bugkill);
     signal(SIGSEGV, bugkill);
@@ -351,7 +352,7 @@ playit()
     after = TRUE;
     while (playing)
 	command();			/* Command execution */
-    endit();
+    endit(0);
 }
 
 #if MAXLOAD|MAXUSERS

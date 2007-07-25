@@ -1,15 +1,17 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * global variable declaration
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
 #include <ctype.h>
 #include "curses.h"
 #include "rogue.h"
@@ -41,14 +43,14 @@ struct object *cur_armor;		/* What a well dresssed rogue wears */
 struct object *cur_ring[NUM_FINGERS];	/* Which rings are being worn */
 struct object  *cur_misc[NUM_MM];	/* which MM's are in use */
 int cur_relic[MAXRELIC];		/* Currently used relics */
-struct linked_list *lvl_obj = NULL; 
-struct linked_list *mlist = NULL;
-struct linked_list *tlist = NULL;	/* list of monsters fallen down traps */
-struct linked_list *monst_dead = NULL;	/* monster killed by monster	*/
-struct object *cur_weapon = NULL;
-struct object *cur_gloves = NULL;
-struct object *cur_helmet = NULL;
-struct object *cur_shield = NULL;
+struct linked_list *lvl_obj = 0; 
+struct linked_list *mlist = 0;
+struct linked_list *tlist = 0;	/* list of monsters fallen down traps */
+struct linked_list *monst_dead = 0;	/* monster killed by monster	*/
+struct object *cur_weapon = 0;
+struct object *cur_gloves = 0;
+struct object *cur_helmet = 0;
+struct object *cur_shield = 0;
 int char_type = -1;			/* what type of character is player */
 int foodlev = 1;			/* how fast he eats food */
 int ntraps;				/* Number of traps on this level */
@@ -397,47 +399,47 @@ struct magic_item rel_magic[MAXRELIC] = {
  * these are the spells that a magic user can cast
  */
 struct spells magic_spells[MAXSPELLS] = {
-	{ P_TFIND,		3,	TYP_POTION,	NULL	  },
-	{ S_IDENT,		5,	TYP_SCROLL,	NULL	  },
+	{ P_TFIND,		3,	TYP_POTION,	0	  },
+	{ S_IDENT,		5,	TYP_SCROLL,	0	  },
 	{ S_LIGHT,		7,	TYP_SCROLL,	ISBLESSED },
-	{ S_REMOVE,		7,	TYP_SCROLL,	NULL	  },
-	{ S_CONFUSE,		10,	TYP_SCROLL,	NULL	  },
-	{ S_MAP,		10,	TYP_SCROLL,	NULL	  },
-	{ WS_MISSILE,		15,	TYP_STICK,	NULL	  },
-	{ P_CLEAR,		20,	TYP_POTION,	NULL	  },
-	{ S_TELEP,		20,	TYP_SCROLL,	NULL	  },
-	{ S_SLEEP,		20,	TYP_SCROLL,	NULL	  },
-	{ P_SEEINVIS,		20,	TYP_POTION,	NULL	  },
-	{ WS_COLD,		25,	TYP_STICK,	NULL	  },
-	{ WS_ELECT,		25,	TYP_STICK,	NULL	  },
-	{ WS_FIRE,		25,	TYP_STICK,	NULL	  },
-	{ P_HASTE,		30,	TYP_POTION,	NULL	  },
-	{ WS_CANCEL,		30,	TYP_STICK,	NULL	  },
-	{ P_PHASE,		40,	TYP_POTION,	NULL	  },
-	{ S_HOLD,		50,	TYP_SCROLL,	NULL	  },
-	{ S_PROTECT,		60,	TYP_SCROLL,	NULL	  },
-	{ S_ALLENCH,		70,	TYP_SCROLL,	NULL	  },
+	{ S_REMOVE,		7,	TYP_SCROLL,	0	  },
+	{ S_CONFUSE,		10,	TYP_SCROLL,	0	  },
+	{ S_MAP,		10,	TYP_SCROLL,	0	  },
+	{ WS_MISSILE,		15,	TYP_STICK,	0	  },
+	{ P_CLEAR,		20,	TYP_POTION,	0	  },
+	{ S_TELEP,		20,	TYP_SCROLL,	0	  },
+	{ S_SLEEP,		20,	TYP_SCROLL,	0	  },
+	{ P_SEEINVIS,		20,	TYP_POTION,	0	  },
+	{ WS_COLD,		25,	TYP_STICK,	0	  },
+	{ WS_ELECT,		25,	TYP_STICK,	0	  },
+	{ WS_FIRE,		25,	TYP_STICK,	0	  },
+	{ P_HASTE,		30,	TYP_POTION,	0	  },
+	{ WS_CANCEL,		30,	TYP_STICK,	0	  },
+	{ P_PHASE,		40,	TYP_POTION,	0	  },
+	{ S_HOLD,		50,	TYP_SCROLL,	0	  },
+	{ S_PROTECT,		60,	TYP_SCROLL,	0	  },
+	{ S_ALLENCH,		70,	TYP_SCROLL,	0	  },
 };
 
 /*
  * these are the spells that a cleric can cast
  */
 struct spells cleric_spells[MAXPRAYERS] = {
-	{ P_MFIND,		3,	TYP_POTION,	NULL	  },
-	{ P_TFIND,		7,	TYP_POTION,	NULL	  },
-	{ S_IDENT,		15,	TYP_SCROLL,	NULL	  },
+	{ P_MFIND,		3,	TYP_POTION,	0	  },
+	{ P_TFIND,		7,	TYP_POTION,	0	  },
+	{ S_IDENT,		15,	TYP_SCROLL,	0	  },
 	{ S_LIGHT,		15,	TYP_SCROLL,	ISBLESSED },
-	{ S_REMOVE,		20,	TYP_SCROLL,	NULL	  },
-	{ P_HEALING,		25,	TYP_POTION,	NULL	  },
-	{ S_CURING,		30,	TYP_SCROLL,	NULL	  },
-	{ S_MAP,		30,	TYP_SCROLL,	NULL	  },
-	{ P_CLEAR,		30,	TYP_POTION,	NULL	  },
-	{ P_SEEINVIS,		35,	TYP_POTION,	NULL	  },
-	{ P_RESTORE,		40,	TYP_POTION,	NULL	  },
-	{ P_PHASE,		40,	TYP_POTION,	NULL	  },
-	{ S_TELEP,		45,	TYP_SCROLL,	NULL	  },
+	{ S_REMOVE,		20,	TYP_SCROLL,	0	  },
+	{ P_HEALING,		25,	TYP_POTION,	0	  },
+	{ S_CURING,		30,	TYP_SCROLL,	0	  },
+	{ S_MAP,		30,	TYP_SCROLL,	0	  },
+	{ P_CLEAR,		30,	TYP_POTION,	0	  },
+	{ P_SEEINVIS,		35,	TYP_POTION,	0	  },
+	{ P_RESTORE,		40,	TYP_POTION,	0	  },
+	{ P_PHASE,		40,	TYP_POTION,	0	  },
+	{ S_TELEP,		45,	TYP_SCROLL,	0	  },
 	{ WS_CURING,		50,	TYP_STICK,	ISBLESSED },
-	{ WS_DRAIN,		50,	TYP_STICK,	NULL	  },
+	{ WS_DRAIN,		50,	TYP_STICK,	0	  },
 };
 
 char *cnames[4][11] = {
@@ -517,10 +519,10 @@ struct h_list helpstr[] = {
     '^',	"	set a trap",
     'G',	"	sense gold",
     'D',	"	dip something (into a pool)",
-    CTRL(T),	"<dir>	take (steal) from (direction)",
-    CTRL(U),	"	use miscellaneous magic item",
-    CTRL(L),	"	redraw screen",
-    CTRL(R),	"	repeat last message",
+    CTRL('T'),	"<dir>	take (steal) from (direction)",
+    CTRL('U'),	"	use miscellaneous magic item",
+    CTRL('L'),	"	redraw screen",
+    CTRL('R'),	"	repeat last message",
     ESCAPE,	"	cancel command",
     '$',	"       see the price tag",
     '#',	"       buy an item",
@@ -532,20 +534,20 @@ struct h_list helpstr[] = {
 } ;
 
 struct h_list wiz_help[] = {
-    CTRL(A),	"	system activity",
-    CTRL(C),	"	move to	another	dungeon	level",
-    CTRL(D),	"	down 1 dungeon level",
-    CTRL(E),	"	food remaining",
-    CTRL(F),	"	display entire level",
-    CTRL(H),	"	jump 9 experience levels",
-    CTRL(I),	"	inventory of level",
-    CTRL(J),	"	teleport",
-    CTRL(N),	"	recharge staff",
+    CTRL('A'),	"	system activity",
+    CTRL('C'),	"	move to	another	dungeon	level",
+    CTRL('D'),	"	down 1 dungeon level",
+    CTRL('E'),	"	food remaining",
+    CTRL('F'),	"	display entire level",
+    CTRL('H'),	"	jump 9 experience levels",
+    CTRL('I'),	"	inventory of level",
+    CTRL('J'),	"	teleport",
+    CTRL('N'),	"	recharge staff",
     'M',	"	make object",
-    CTRL(P),	"	toggle wizard status",
-    CTRL(U),	"	up 1 dungeon level",
-    CTRL(X),	"	detect monsters",
-    CTRL(Z),	"	identify",
+    CTRL('P'),	"	toggle wizard status",
+    CTRL('U'),	"	up 1 dungeon level",
+    CTRL('X'),	"	detect monsters",
+    CTRL('Z'),	"	identify",
     0, 0
 };
 

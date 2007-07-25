@@ -1,18 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Stuff to do with encumberence
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Super-Rogue"
+ * Copyright (C) 1984 Robert D. Kindelberger
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -156,7 +153,7 @@ wghtchk()
 	    msg("Your pack is too heavy for you");
 	    do {
 		dropchk = drop(NULL);
-		if(dropchk == NULL) {
+		if(dropchk == FALSE) {
 		    mpos = 0;
 		    msg("You must drop something");
 		}

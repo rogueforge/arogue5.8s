@@ -1,15 +1,18 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * maze
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Super-Rogue"
+ * Copyright (C) 1984 Robert D. Kindelberger
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
+#include <stdlib.h>
 #include "curses.h"
 #include "rogue.h"
 
@@ -17,13 +20,11 @@ struct cell {
 	char y_pos;
 	char x_pos;
 };
+
 struct bordercells {
 	char num_pos;		/* number of frontier cells next to you */
 	struct cell conn[4];	/* the y,x position of above cell */
-} border;
-
-
-
+} border_cells;
 
 static char	*frontier, 
 		*bits;
@@ -174,43 +175,43 @@ reg int x, y;
 	reg int rtpos, i;
 
 	*foffset(y, x) = FALSE;
-	border.num_pos = 0;
+	border_cells.num_pos = 0;
 	if (y < lines - 1) {				/* look below */
 		if (*foffset(y + 1, x)) {
-			border.conn[border.num_pos].y_pos = y + 1;
-			border.conn[border.num_pos].x_pos = x;
-			border.num_pos += 1;
+			border_cells.conn[border_cells.num_pos].y_pos = y + 1;
+			border_cells.conn[border_cells.num_pos].x_pos = x;
+			border_cells.num_pos += 1;
 		}
 	}
 	if (y > 0) {					/* look above */
 		if (*foffset(y - 1, x)) {
-			border.conn[border.num_pos].y_pos = y - 1;
-			border.conn[border.num_pos].x_pos = x;
-			border.num_pos += 1;
+			border_cells.conn[border_cells.num_pos].y_pos = y - 1;
+			border_cells.conn[border_cells.num_pos].x_pos = x;
+			border_cells.num_pos += 1;
 
 		}
 	}
 	if (x < cols - 1) {				/* look right */
 		if (*foffset(y, x + 1)) {
-			border.conn[border.num_pos].y_pos = y;
-			border.conn[border.num_pos].x_pos = x + 1;
-			border.num_pos += 1;
+			border_cells.conn[border_cells.num_pos].y_pos = y;
+			border_cells.conn[border_cells.num_pos].x_pos = x + 1;
+			border_cells.num_pos += 1;
 		}
 	}
 	if (x > 0) {					/* look left */
 		if (*foffset(y, x - 1)) {
-			border.conn[border.num_pos].y_pos = y;
-			border.conn[border.num_pos].x_pos = x - 1;
-			border.num_pos += 1;
+			border_cells.conn[border_cells.num_pos].y_pos = y;
+			border_cells.conn[border_cells.num_pos].x_pos = x - 1;
+			border_cells.num_pos += 1;
 
 		}
 	}
-	if (border.num_pos == 0)		/* no neighbors available */
+	if (border_cells.num_pos == 0)		/* no neighbors available */
 		return 0;
 	else {
-		i = rnd(border.num_pos);
-		rtpos = border.num_pos - 1;
-		rmwall(border.conn[i].y_pos, border.conn[i].x_pos, y, x);
+		i = rnd(border_cells.num_pos);
+		rtpos = border_cells.num_pos - 1;
+		rmwall(border_cells.conn[i].y_pos, border_cells.conn[i].x_pos, y, x);
 		return rtpos;
 	}
 }

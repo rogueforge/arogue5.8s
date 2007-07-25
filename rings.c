@@ -1,15 +1,18 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * routines dealing specifically with rings
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
+#include <string.h>
 #include "curses.h"
 #include "rogue.h"
 
@@ -100,7 +103,7 @@ register struct object *obj;
     }
     else if (!r_know[obj->o_which] && 
 	     askme && 
-	     (obj->o_flags & ISKNOW) == NULL &&
+	     (obj->o_flags & ISKNOW) == FALSE &&
 	     r_guess[obj->o_which] == NULL) {
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, cw) == NORM)

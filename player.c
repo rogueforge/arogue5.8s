@@ -1,17 +1,11 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * This file contains functions for dealing with special player abilities
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -441,7 +435,7 @@ pray()
 	    }
 	    wmove(hw, 0, 0);
 	    wclrtoeol(hw);
-	    waddstr(hw, 0, 0, "Please enter one of the listed prayers.");
+	    mvwaddstr(hw, 0, 0, "Please enter one of the listed prayers.");
 	    draw(hw);
 	    which_prayer = (int) (readchar() - 'a');
 	}

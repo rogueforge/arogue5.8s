@@ -1,27 +1,26 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * global variable initializaton
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <stdlib.h>
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
 #include "mach_dep.h"
 
 
-static char *rainbow[] = {
+char *rainbow[NCOLORS] = {
 
 "Amber",		"Aquamarine",		"Beige",
 "Black",		"Blue",			"Brown",
@@ -39,9 +38,8 @@ static char *rainbow[] = {
 "Dark green", 		"Emerald",		"Sky blue",
 "Brilliant",		"Clear",		"Ebony",
 };
-#define NCOLORS (sizeof rainbow / sizeof (char *))
 
-static char *sylls[] = {
+char *sylls[NSYLLS] = {
     "a", "ab", "ag", "aks", "ala", "an", "ankh", "app", "arg", "arze",
     "ash", "ban", "bar", "bat", "bek", "bie", "bin", "bit", "bjor",
     "blu", "bot", "bu", "byt", "comp", "con", "cos", "cre", "dalf",
@@ -61,7 +59,7 @@ static char *sylls[] = {
     "zant", "zap", "zeb", "zim", "zok", "zon", "zum",
 };
 
-static char *stones[] = {
+char *stones[NSTONES] = {
 	"Agate",		"Alexandrite",		"Amethyst",
 	"Azurite",		"Bloodstone",		"Cairngorm",
 	"Carnelian",		"Chalcedony",		"Chrysoberyl",
@@ -83,9 +81,8 @@ static char *stones[] = {
 	"Blackened",		"Wooden",		"Shining",
 	"Black Onyx",
 };
-#define NSTONES (sizeof stones / sizeof (char *))
 
-static char *wood[] = {
+char *wood[NWOOD] = {
 	"Avocado wood",	"Balsa",	"Banyan",	"Birch",
 	"Cedar",	"Cherry",	"Cinnibar",	"Dogwood",
 	"Driftwood",	"Ebony",	"Eucalyptus",	"Hemlock",
@@ -95,9 +92,8 @@ static char *wood[] = {
 	"Curved",	"Short",	"Long", 	"Runed",
 	"Oak",
 };
-#define NWOOD (sizeof wood / sizeof (char *))
 
-static char *metal[] = {
+char *metal[NMETAL] = {
 	"Aluminium",	"Bone",		"Brass",	"Bronze",
 	"Copper",	"Chromium",	"Iron",		"Lead",
 	"Magnesium",	"Pewter",	"Platinum",	"Silver",
@@ -105,7 +101,6 @@ static char *metal[] = {
 	"Iridium", 	"Curved",	"Short",	"Long",
 	"Runed", 	"Glass",	"Silver",
 };
-#define NMETAL (sizeof metal / sizeof (char *))
 
 
 

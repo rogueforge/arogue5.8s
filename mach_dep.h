@@ -1,18 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * machine dependicies
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 /*
@@ -35,10 +32,10 @@
  * for people to play
  */
 
-#undef	MAXUSERS	40	/* max number of users for this game */
-#undef	MAXLOAD		40	/* 10 * max 15 minute load average */
+#undef	MAXUSERS	/*40*/	/* max number of users for this game */
+#undef	MAXLOAD		/*40*/	/* 10 * max 15 minute load average */
 
-#undef	CHECKTIME	15	/* # of minutes between load checks */
+#undef	CHECKTIME	/*15*/	/* # of minutes between load checks */
 				/* if not defined checks are only on startup */
 
 #ifdef MAXLOAD

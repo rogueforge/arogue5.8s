@@ -1,22 +1,20 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * This file has all the code for the option command.
  * I would rather this command were not necessary, but
  * it is the only way to keep the wolves off of my back.
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
@@ -379,7 +377,7 @@ register char *str;
 
 		    /* Put the value into the option field */
 		    if (op->o_putfunc != put_abil) 
-			strcpy(op->o_opt, value);
+			strcpy((char *)op->o_opt, value);
 
 		    else if (*op->o_opt == -1) { /* Only init ability once */
 			register int len = strlen(value);

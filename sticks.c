@@ -1,20 +1,19 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Functions to implement the various sticks one might find
  * while wandering around the dungeon.
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
@@ -40,7 +39,7 @@ int flag;
     cursed = FALSE;
     is_stick = FALSE;
 
-    if (which == NULL) {
+    if (which == 0) {
 	if ((item = get_item(pack, "zap with", ZAPPABLE)) == NULL)
 	    return(FALSE);
 	obj = OBJPTR(item);
@@ -441,7 +440,7 @@ int flag;
 	    {
     		register struct linked_list *item;
     		register struct thing *tp;
-    		register char mname[50];
+    		char mname[50];
     		coord new_pos;
 		
 	    	y = hero.y;

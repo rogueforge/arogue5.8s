@@ -1,21 +1,21 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Various input/output functions
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
+#include <stdarg.h>
 #include "rogue.h"
 
 /*
@@ -27,10 +27,9 @@ static unsigned char msgbuf[BUFSIZ];
 static int newpos = 0;
 
 /*VARARGS1*/
-msg(fmt, args)
-char *fmt;
-int args;
+msg(char *fmt, ...)
 {
+    va_list ap;
     /*
      * if the string is "", just clear the line
      */
@@ -44,18 +43,21 @@ int args;
     /*
      * otherwise add to the message and flush it out
      */
-    doadd(fmt, &args);
+    va_start(ap,fmt);
+    doadd(fmt,ap);
+    va_end(ap);
     endmsg();
 }
 
 /*
  * add things to the current message
  */
-addmsg(fmt, args)
-char *fmt;
-int args;
+addmsg(char *fmt, ...)
 {
-    doadd(fmt, &args);
+    va_list ap;
+    va_start(ap,fmt);
+    doadd(fmt,ap);
+    va_end(ap);
 }
 
 /*
@@ -79,25 +81,12 @@ endmsg()
     draw(cw);
 }
 
-doadd(fmt, args)
-char *fmt;
-int **args;
+doadd(char *fmt, va_list ap)
 {
-    static FILE junk;
-
     /*
      * Do the printf into buf
      */
-    junk._flag = _IOWRT;  /* Under 3.0 IOUNK was IOSTRG */
-    junk._file = _NFILE;
-#ifdef BSD
-    junk._base = junk._ptr = (char *) &msgbuf[newpos];
-#else
-    junk._base = junk._ptr = &msgbuf[newpos];
-#endif
-    junk._cnt = 32767;
-    _doprnt(fmt, args, &junk);
-    putc('\0', &junk);
+    vsnprintf(&msgbuf[newpos], sizeof(msgbuf)-newpos-1, fmt, ap);
     newpos = strlen(msgbuf);
 }
 
@@ -173,12 +162,17 @@ shoot_ok(ch)
 
 readchar()
 {
-    char c;
+    int ch;
 
-    fflush(stdout);
-    while (read(0, &c, 1) < 0)
-	continue;
-    return (c & 0177);
+    ch = md_readchar(cw);
+
+    if ((ch == 3) || (ch == 0))
+    {
+        quit(0);
+        return(27);
+    }
+    
+    return(ch);
 }
 
 #if USG5_0

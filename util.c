@@ -1,26 +1,21 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * all sorts of miscellaneous routines
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
+#include <string.h>
 #include "curses.h"
 #include "rogue.h"
 #include <ctype.h>
-
-/*
- * all sorts of miscellaneous routines
- *
- */
-
-
-
 
 /*
  * aggravate:
@@ -375,7 +370,7 @@ eat()
 			fuse(unsee, 0, SEEDURATION*3, AFTER);
 			light(&hero);
 		}
-		else if (find_slot(unsee) != NULL)
+		else if (find_slot(unsee) != 0)
 			lengthen(unsee, SEEDURATION*3);
 		break;
 	case 4: /* lump of royal jelly */
@@ -1004,7 +999,7 @@ register int len;
 
     while (len--)
     {
-	strcpy(s1, (sp = unctrl(*s2++)));
+	strcpy(s1, (sp = (char*) unctrl(*s2++)));
 	s1 += strlen(sp);
     }
     *s1 = '\0';

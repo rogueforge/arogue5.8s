@@ -1,15 +1,18 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * File for the fun ends
+ * Death or a total win
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
 /* Print flags for scoring */
 #define REALLIFE 1	/* Print out machine and logname */
 #define EDITSCORE 2	/* Edit the current score file */
@@ -21,6 +24,8 @@
  *
  */
 
+#include <stdlib.h>
+#include <string.h>
 #include "curses.h"
 #ifdef BSD
 #include <sys/time.h>
@@ -100,9 +105,7 @@ char	*killname();
 void
 byebye()
 {
-    extern bool _endwin;
-
-    if (!_endwin) {
+    if (!isendwin()) {
         clear();
 	endwin();
     }
@@ -187,7 +190,7 @@ unsigned long amount;
 short monst;
 {
     extern int errno;
-    static struct sc_ent top_ten[NUMSCORE] = 0;
+    static struct sc_ent top_ten[NUMSCORE] ;
     register struct sc_ent *scp;
     register int i;
     register struct sc_ent *sc2;
@@ -206,7 +209,6 @@ short monst;
 	"A total winner",
 	"somehow left",
     };
-    int	endit();
     char *packend;
 
     signal(SIGINT, byebye);
@@ -217,7 +219,7 @@ short monst;
 	    packend = "at your untimely demise";
 	mvaddstr(MY_LINES - 1, 0, retstr);
 	refresh();
-	gets(prbuf);
+	wgetnstr(cw,prbuf,80);
 	showpack(packend);
     }
     purse = 0;	/* Steal all the gold */
@@ -292,7 +294,7 @@ short monst;
 	mvaddstr(MY_LINES - 1, 0, retstr);
 	refresh();
 	fflush(stdout);
-	gets(prbuf);
+	wgetnstr(stdscr,prbuf,80);
     }
 
     /* Check for special options */
@@ -363,8 +365,6 @@ short monst;
 #ifdef WIZARD
 	    if (prflags == ADDSCORE) {	/* Overlay characteristic by new ones */
 	 	char buffer[80];
-		int atoi();
-		unsigned long atol();
 
 		clear();
 		mvaddstr(1, 0, "Score: ");
@@ -557,7 +557,7 @@ short monst;
 	for (scp = top_ten; scp < &top_ten[NUMSCORE]; scp++) {
 	    char *class;
 
-	    if (scp->sc_score != NULL) {
+	    if (scp->sc_score != 0) {
 		switch (scp->sc_ctype) {
 		    when C_FIGHTER:	class = "fighter";
 		    when C_MAGICIAN:	class = "magician";
@@ -593,7 +593,7 @@ short monst;
 		if (prflags == EDITSCORE)
 		{
 		    fflush(stdout);
-		    gets(prbuf);
+		    fgets(prbuf,80,stdin);
 		    printf("\n");
 		    if (prbuf[0] == 'd') {
 			for (sc2 = scp; sc2 < &top_ten[NUMSCORE-1]; sc2++)
@@ -608,7 +608,7 @@ short monst;
 		    }
 		    else if (prbuf[0] == 'e') {
 			printf("Death type: ");
-			gets(prbuf);
+			fgets(prbuf,80,stdin);
 			if (prbuf[0] == 'M' || prbuf[0] == 'm')
 			    scp->sc_monster = makemonster(FALSE);
 			else scp->sc_monster = getdeath();
@@ -817,7 +817,7 @@ total_winner()
     {
 	obj = OBJPTR(item);
 	worth = get_worth(obj);
-	if (obj->o_group == NULL)
+	if (obj->o_group == 0)
 	    worth *= obj->o_count;
 	whatis(item);
 	mvprintw(c - 'a' + 1, 0, "%c) %6d  %s", c, worth, inv_name(obj, FALSE));

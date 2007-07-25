@@ -1,15 +1,21 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * Rogue definitions and variable declarations
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
+#define reg     register        /* register abbr.       */
+#define NOOP(x) (x += 0)
+#define CCHAR(x) ( (char) (x & A_CHARTEXT) )
+
 /*
  * Rogue definitions and variable declarations
  *
@@ -35,6 +41,16 @@ extern char toupper();
 /*
  * Maximum number of different things
  */
+
+#define MAXDAEMONS      10
+#define MAXFUSES        20
+
+#define NCOLORS         45
+#define NSTONES         58
+#define NWOOD           29
+#define NMETAL          23
+#define NSYLLS          159
+
 #define	MAXROOMS	9
 #define	MAXTHINGS	9
 #define	MAXOBJ		9
@@ -203,9 +219,8 @@ extern char toupper();
 #define rm_turn_off(rm, flag) \
     ((rm)->r_flags[(flag >> FLAGSHIFT) & FLAGINDEX] &= ~flag)
 
-#ifndef BSD
-#define CTRL(ch) ('ch' & 037)
-#endif
+#undef CTRL
+#define CTRL(ch) (ch & 037)
 
 #define ALLOC(x) malloc((unsigned int) x)
 #define FREE(x) free((char *) x)
@@ -780,6 +795,13 @@ extern char toupper();
  * Now we define the structures and types
  */
 
+struct delayed_action {
+    int d_type;
+    int (*d_func)();
+    int d_arg;
+    int d_time;
+};
+
 /*
  * level types
  */
@@ -911,6 +933,9 @@ struct thing {
     struct linked_list *t_pack;		/* What the thing is carrying */
     struct stats t_stats;		/* Physical description */
     struct stats maxstats;		/* maximum(or initial) stats */
+    int    t_reserved;
+    int    t_reserved2;
+    int    t_reserved3;
 };
 
 /*
@@ -998,13 +1023,15 @@ struct object		*wield_weap();
 struct room		*roomin();
 struct trap		*trap_at();
 
-char	*malloc(), *getenv(), *tr_name(), *new(), *sprintf(),
-	*vowelstr(), *inv_name(), *strcpy(), *strcat(), *sbrk(), *brk(),
-	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name();
+char	*tr_name(), *new(),
+	*vowelstr(), *inv_name(),
+	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name(),
+	*weap_name(), *misc_name();
 coord	*rndmove(), *can_shoot(), *fallpos();
 short	randmonster(), id_monst();
-int	auto_save(), quit(), bugkill(), endit(), nohaste(), res_strength(),
-	doctor(), runners(), swander(), tstp(), unconfuse(), unsee(), fumble(),
+void    quit(int sig), tstp(int sig), auto_save(int sig), bugkill(int sig), endit(int sig);
+int	wghtchk(), nohaste(), res_strength(),
+	doctor(), runners(), swander(), unconfuse(), unsee(), fumble(),
 	unclrhead(), unphase(), noslow(), rollwand(), stomach(), sight(),
 	unstink(), suffocate(), cure_disease(), un_itch(), shoot_bolt(),
 	appear(), dust_appear(), unchoke(), alchemy(), trap_look(), strangle(),
@@ -1013,13 +1040,24 @@ int	auto_save(), quit(), bugkill(), endit(), nohaste(), res_strength(),
 bool	blue_light(), can_blink(), creat_mons(), add_pack(),
 	straight_shot(), maze_view(), lit_room(), get_delta(), save_file(),
 	save_game();
-long	lseek(), check_level();
-void	byebye(), genmonsters(), land(), undance();
+long	check_level();
+void	byebye(), genmonsters();
+int     land(), undance();
 
 
 #ifdef CHECKTIME
 int checkout();
 #endif
+extern char *md_getusername();
+extern char *md_gethomedir();
+extern void md_flushinp();
+extern char *md_getshell();
+extern char *md_gethostname();
+extern void md_dobinaryio();
+extern char *md_getpass();
+extern char *md_crypt();
+extern char *md_getroguedir();
+extern void md_init();
 
 
 /*
@@ -1165,3 +1203,14 @@ extern char *spacemsg;
 extern char *morestr;
 extern char *retstr;
 extern LEVTYPE levtype;
+extern int demoncnt;
+extern int fusecnt;
+extern int between;
+extern struct delayed_action d_list[MAXDAEMONS];
+extern struct delayed_action f_list[MAXFUSES];
+extern char *rainbow[NCOLORS];
+extern char *sylls[NSYLLS];
+extern char *stones[NSTONES];
+extern char *metal[NMETAL];
+extern char *wood[NWOOD];
+extern coord ch_ret;

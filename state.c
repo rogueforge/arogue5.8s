@@ -59,8 +59,8 @@
 #define RSID_ROOMS        0XABCD0018
 
 #include <curses.h>
-#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "rogue.h"
 
 #define READSTAT (format_error || read_error )
@@ -1538,7 +1538,10 @@ rs_write_room(FILE *savef, struct room *r)
 
     rs_write_coord(savef, r->r_pos);
     rs_write_coord(savef, r->r_max);
-    rs_write_long(savef, r->r_flags);
+    rs_write_long(savef, r->r_flags[0]);
+    rs_write_long(savef, r->r_flags[1]);
+    rs_write_long(savef, r->r_flags[2]);
+    rs_write_long(savef, r->r_flags[3]);
 
     l = r->r_fires;
     i = list_size(l);
@@ -1569,7 +1572,10 @@ rs_read_room(int inf, struct room *r)
 
     rs_read_coord(inf,&r->r_pos);
     rs_read_coord(inf,&r->r_max);
-    rs_read_long(inf,&r->r_flags);
+    rs_read_long(inf,&r->r_flags[0]);
+    rs_read_long(inf,&r->r_flags[1]);
+    rs_read_long(inf,&r->r_flags[2]);
+    rs_read_long(inf,&r->r_flags[3]);
 
     rs_read_int(inf, &i);
     fires = NULL;

@@ -1,20 +1,23 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
+ * All the fighting gets done here
+ *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
+
 /*
  * All the fighting gets done here
  *
  */
 
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
@@ -566,7 +569,7 @@ bool thrown;
 	     * Suffocating our hero
 	     */
 	    if (on(*mp, CANSUFFOCATE) && (rnd(100) < 15) &&
-		(find_slot(suffocate) == NULL)) {
+		(find_slot(suffocate) == FALSE)) {
 		turn_on(*mp, DIDSUFFOCATE);
 		msg("The %s is beginning to suffocate you.", mname);
 		fuse(suffocate, 0, roll(4,2), AFTER);
@@ -839,11 +842,7 @@ bool thrown;
 	else miss(weapon, mp, mname, NULL);
     }
     if (fight_flush)
-#ifdef USG5_2
-	flushinp();
-#else
-	flushout();
-#endif
+	md_flushinp();
     count = 0;
     status(FALSE);
     return(did_hit);
@@ -1206,7 +1205,8 @@ register struct thing *tp;
 register char *er, *ee;
 bool back_stab;
 {
-    register char *s,
+    register char *s = NULL;
+    char
     	          att_name[80],	/* Name of attacker */
 		  def_name[80];/* Name of defender */
     bool see_monst = !invisible(tp);	/* Can the player see the monster? */
@@ -1264,7 +1264,8 @@ register struct object *weapon;
 register struct thing *tp;
 register char *er, *ee;
 {
-    register char *s,
+    char *s = NULL;
+    char
     	          att_name[80],	/* Name of attacker */
 		  def_name[80];/* Name of defender */
     bool see_monst = !invisible(tp);	/* Can the player see the monster? */

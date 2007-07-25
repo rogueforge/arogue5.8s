@@ -1,18 +1,15 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Functions for dealing with problems brought about by weapons
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
@@ -192,7 +189,7 @@ register struct thing *tp;
 	}
 	obj = OBJPTR(item);
 
-#ifdef 0	/* Do we really want to make this check */
+#if 0	/* Do we really want to make this check */
 	if (is_current(obj)) {		/* Are we holding it? */
 	    msg(terse ? "Holding it." : "You are already holding it.");
 	    return;

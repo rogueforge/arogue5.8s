@@ -1,22 +1,21 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * All the daemon and fuse functions are in here
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
 #include "curses.h"
 #include "rogue.h"
+
+int between = 0;
 
 /*
  * doctor:
@@ -113,7 +112,6 @@ swander()
 
 rollwand()
 {
-    static int between = 0;
 
     if (++between >= 4)
     {
@@ -234,7 +232,6 @@ unphase()
  *	Player can no longer fly
  */
 
-void
 land()
 {
     turn_off(player, ISFLY);
@@ -520,7 +517,6 @@ register struct object *obj;
 /*
  * otto's irresistable dance wears off 
  */
-void
 undance()
 {
     turn_off(player, ISDANCE);

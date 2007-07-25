@@ -1,21 +1,19 @@
 /*
-
- *      Copyright (c) 1984, 1985 AT&T
- *      All Rights Reserved
-
- *      THIS IS UNPUBLISHED PROPRIETARY SOURCE 
- *      CODE OF AT&T.
- *      The copyright notice above does not 
- *      evidence any actual or intended
- *      publication of such source code.
-
- */
-/*
  * Contains functions for dealing with things like
  * potions and scrolls
  *
+ * Advanced Rogue
+ * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+ * All rights reserved.
+ *
+ * Based on "Rogue: Exploring the Dungeons of Doom"
+ * Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+ * All rights reserved.
+ *
+ * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
@@ -395,7 +393,7 @@ struct linked_list *item;
     /*
      * Take it out of the pack
      */
-    if (op->o_count >= 2 && op->o_group == NULL)
+    if (op->o_count >= 2 && op->o_group == 0)
     {
 	nobj = new_item(sizeof *op);
 	op->o_count--;
@@ -481,7 +479,7 @@ register struct object *op;
 	when R_ADDINTEL:  pstats.s_intel -= op->o_ac;
 	when R_ADDWISDOM: pstats.s_wisdom -= op->o_ac;
 	when R_FLOAT: msg("You float gently to the ground.");
-	when R_SEEINVIS:  if (find_slot(unsee) == NULL) {
+	when R_SEEINVIS:  if (find_slot(unsee) == 0) {
 				turn_off(player, CANSEE);
 				msg("The tingling feeling leaves your eyes");
 			  }
