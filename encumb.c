@@ -119,7 +119,7 @@ totalenc()
 
 	wtotal = NORMENCB + playenc();
 	switch(hungry_state) {
-		case F_FINE:
+		case F_OK:
 		case F_HUNGRY:	;			/* no change */
 		when F_WEAK:	wtotal -= wtotal / 10;	/* 10% off weak */
 		when F_FAINT:	wtotal /= 2;		/* 50% off faint */

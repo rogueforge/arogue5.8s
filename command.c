@@ -18,7 +18,6 @@
 #include "curses.h"
 #include <ctype.h>
 #include <signal.h>
-#include <pwd.h>
 #include "mach_dep.h"
 #include "rogue.h"
 
@@ -261,14 +260,8 @@ command()
 		when CTRL(R) : after = FALSE; msg(huh);
 		when 'S' : 
 		    after = FALSE;
-		    if (save_game()) {
-			struct passwd *pp, *getpwuid();
-			char *login;
-			
-			if ((pp = getpwuid(getuid())) == NULL)
-			    login = "???";
-			else login = pp->pw_name;
-			log_saved_game(whoami, char_type, login);
+		    if (save_game())
+		    {
 			wclear(cw);
 			draw(cw);
 			endwin();
@@ -311,10 +304,10 @@ command()
 #ifdef WIZARD
 		    if (wizard) switch (ch)
 		    {
-			when CTRL(B) : create_obj(TRUE, 0, 0);
+			when 'M' : create_obj(TRUE, 0, 0);
 			when CTRL(W) : wanderer();
 			when CTRL(I) : inventory(lvl_obj, ALL);
-			when CTRL(G) : whatis(NULL);
+			when CTRL(Z) : whatis(NULL);
 			when CTRL(D) : level++; new_level(NORMLEV);
 			when CTRL(F) : overlay(stdscr,cw);
 			when CTRL(X) : overlay(mw,cw);
@@ -322,7 +315,7 @@ command()
 			when CTRL(E) : msg("food left: %d\tfood level: %d", 
 						food_left, foodlev);
 			when CTRL(A) : activity();
-			when CTRL(K) : 
+			when CTRL(C) : 
 			{
 			    int tlev;
 			    prbuf[0] = NULL;

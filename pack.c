@@ -46,10 +46,7 @@ bool silent;
 	    	msg("%s over %d gold pieces.", terse ? "Moved" : "You moved",obj->o_count);
 	else
 	    	msg("%s over %s", terse ? "Moved" : "You moved", inv_name(obj, TRUE));
-	return(FALSE);
-	/* xxx jp27 added the FALSE.  This would cause it to hang if
-	called from pick_up.
-	*/
+	return;
     }
 
     /*

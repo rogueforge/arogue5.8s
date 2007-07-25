@@ -65,7 +65,7 @@ char **envp;
 
     /* Get default save file */
     strcpy(file_name, home);
-    strcat(file_name, SAVEFILE);
+    strcat(file_name, "rogue.save");
 
     /* Get default score file */
     strcpy(score_file, SCOREFILE);
@@ -132,14 +132,6 @@ char **envp;
     if (argc >= 2 && argv[1][0] == '\0')
 	if (strcmp(PASSWD, crypt(getpass("Wizard's password: "), "mT")) == 0)
 	{
-	    struct passwd *pp, *getpwuid();
-	    char *login;
-			
-	    if ((pp = getpwuid(getuid())) == NULL)
-		login = "???";
-	    else login = pp->pw_name;
-	    log_wizard(whoami, char_type,login);
-
 	    wizard = TRUE;
 	    argv++;
 	    argc--;
@@ -282,7 +274,7 @@ tstp()
     mvcur(0, MY_COLS - 1, MY_LINES - 1, 0);
     endwin();
     fflush(stdout);
-    kill(0, SIGSTOP); /* Mod from MIT - SIGTSTP -> SIGSTOP to stop recursion */
+    kill(0, SIGTSTP);
     signal(SIGTSTP, tstp);
     crmode();
     noecho();

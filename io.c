@@ -79,65 +79,28 @@ endmsg()
     draw(cw);
 }
 
-/*
- *  xxx jp27 this is the old doadd.  I replaced it with my own
- *  version following this comment.
- *
- *  I replaced the end-comment with *x/
- *  
- *  doadd(fmt, args)
- *  char *fmt;
- *  int **args;
- *  {
- *      static FILE junk;
- *  
- *      /*
- *      * Do the printf into buf
- *      *x/
- *      junk._flag = _IOWRT;  /* Under 3.0 IOUNK was IOSTRG *x/
- *      junk._file = _NFILE;
- *  
- *  #ifdef BSD
- *      junk._base = junk._ptr = (char *) &msgbuf[newpos];
- *  #else
- *      junk._base = junk._ptr = &msgbuf[newpos];
- *  #endif
- *      junk._cnt = 32767;
- *      _doprnt(fmt, args, &junk);
- *      putc('\0', &junk);
- *      newpos = strlen(msgbuf);
- *  }
- *  
- *  End of commented out fucntion
- */
-
-
-/*
- * doadd:
- *	Perform an add onto the message buffer
- */
-
 doadd(fmt, args)
-char	*fmt;
-int	*args;
+char *fmt;
+int **args;
 {
-    static FILE	junk;
+    static FILE junk;
 
     /*
-     * Do the printf into Msgbuf
+     * Do the printf into buf
      */
-    junk._flag = _IOWRT + _IOSTRG;
-#ifdef BSD /* This ifdef added by sethf@athena.mit.edu (Seth Finkelstein) */
-    junk._ptr = (char *) &msgbuf[newpos];
+    junk._flag = _IOWRT;  /* Under 3.0 IOUNK was IOSTRG */
+    junk._file = _NFILE;
+#ifdef BSD
+    junk._base = junk._ptr = (char *) &msgbuf[newpos];
 #else
-    junk._ptr = &msgbuf[newpos];
+    junk._base = junk._ptr = &msgbuf[newpos];
 #endif
     junk._cnt = 32767;
     _doprnt(fmt, args, &junk);
     putc('\0', &junk);
     newpos = strlen(msgbuf);
 }
- 
+
 /*
  * step_ok:
  *	returns true if it is ok for type to step on ch
@@ -356,7 +319,7 @@ line_two:
     mvwaddstr(cw, MY_LINES - 1, 0, buf);
     switch (hungry_state)
     {
-	when F_FINE: ;
+	when F_OK: ;
 	when F_HUNGRY:
 	    waddstr(cw, "  Hungry");
 	when F_WEAK:

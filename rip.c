@@ -38,15 +38,13 @@
 #include "network.h"
 #include "rogue.h"
 
-
-
-#ifdef NUMNET
 #ifndef SYSTEM
 #include <sys/utsname.h>
 
 struct utsname ourname;
 #endif
 
+#ifdef NUMNET
 /* Network machines (for mutual score keeping) */
 static struct network Network[NUMNET] = {
     { "!ihesa", "/e2/michael/bin/rogue" },

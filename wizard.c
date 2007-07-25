@@ -18,8 +18,8 @@
 
 #include "curses.h"
 #include <ctype.h>
-#include <pwd.h>
 #include "rogue.h"
+#include <term.h>
 
 
 /*
@@ -437,32 +437,21 @@ passwd()
 {
     register char *sp, c;
     char buf[LINELEN], *crypt();
-    int result;
 
     msg("Wizard's Password:");
     mpos = 0;
     sp = buf;
     while ((c = readchar()) != '\n' && c != '\r' && c != '\033')
-	if (c == '\025' /* VKILL */)
+	if (c == cur_term->Nttyb.c_cc[VKILL])
 	    sp = buf;
-	else if (((c == '\177') || (c == '\010')) && sp > buf)
+	else if (c == cur_term->Nttyb.c_cc[VERASE] && sp > buf)
 	    sp--;
 	else
 	    *sp++ = c;
     if (sp == buf)
 	return FALSE;
     *sp = '\0';
-    result = (strcmp(PASSWD, crypt(buf, "mT")) == 0);
-    if (result) {
-	struct passwd *pp, *getpwuid();
-	char *login;
-			
-	if ((pp = getpwuid(getuid())) == NULL)
-	    login = "???";
-	else login = pp->pw_name;
-	log_wizard(whoami, char_type,login);
-    }
-    return(result);
+    return (strcmp(PASSWD, crypt(buf, "mT")) == 0);
 }
 
 

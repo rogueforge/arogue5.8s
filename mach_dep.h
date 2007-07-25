@@ -18,36 +18,34 @@
 /*
  * define that the wizard commands exist
  */
-#define WIZARD
+#define WIZARD	1
 
 /*
  * define if you want to limit scores to one per class per userid
  */
-#define LIMITSCORE
+#define LIMITSCORE 1
 
 /*
  * where scorefile should live
  */
-
-#define SAVEFILE	"arogue.save"
-#define SCOREFILE	"/mit/games/lib/arogue/.arogue.roll "
-#define SCOREMACHINE	""
+#define SCOREFILE	"/usr/games/lib/.roguescore"
 
 /*
  * Variables for checking to make sure the system isn't too loaded
  * for people to play
  */
 
-/* #define	MAXUSERS	40	/* max number of users for this game */
-    
-/* #define	MAXLOAD		40	/* 10 * max 15 minute load average */
-/* #define	CHECKTIME	15	/* # of minutes between load checks */
+#undef	MAXUSERS	40	/* max number of users for this game */
+#undef	MAXLOAD		40	/* 10 * max 15 minute load average */
+
+#undef	CHECKTIME	15	/* # of minutes between load checks */
+				/* if not defined checks are only on startup */
 
 #ifdef MAXLOAD
 #define	LOADAV			/* defined if rogue should provide loadav() */
 
 #ifdef LOADAV
-#define	NAMELIST	"/vmunix"	/* where the system namelist lives */
+#define	NAMELIST	"/unix"	/* where the system namelist lives */
 #endif
 #endif
 

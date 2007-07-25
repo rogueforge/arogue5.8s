@@ -1147,7 +1147,6 @@ bool back_stab;
 				monsters[att_er->t_index].m_name);
 		}
 		else {
-		    if (att == &pstats)	damage = max(MAXDAMAGE,damage);
 		    def->s_hpt -= max(0, damage);	/* Do the damage */
 		    did_hit = TRUE;
 		}
@@ -1207,8 +1206,7 @@ register struct thing *tp;
 register char *er, *ee;
 bool back_stab;
 {
-/*    register xxx jp27 */
-	    char *s,
+    register char *s,
     	          att_name[80],	/* Name of attacker */
 		  def_name[80];/* Name of defender */
     bool see_monst = !invisible(tp);	/* Can the player see the monster? */
@@ -1266,8 +1264,7 @@ register struct object *weapon;
 register struct thing *tp;
 register char *er, *ee;
 {
-/*    register xxx jp27 */
-	    char *s,
+    register char *s,
     	          att_name[80],	/* Name of attacker */
 		  def_name[80];/* Name of defender */
     bool see_monst = !invisible(tp);	/* Can the player see the monster? */
@@ -1356,7 +1353,7 @@ hung_dam()
 	reg int howmuch;
 
 	switch(hungry_state) {
-		case F_FINE:
+		case F_OK:
 		case F_HUNGRY:	howmuch = 0;
 		when F_WEAK:	howmuch = -1;
 		when F_FAINT:	howmuch = -2;

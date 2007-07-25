@@ -286,42 +286,36 @@ init_player()
     /* 
      * allow me to describe a super character 
      */
-    if (wizard) {
-	    wclear(hw);
-	    touchwin(hw);
-	    mvwaddstr(hw, 0, 0,"Do you want a Super character? [n] ");
-	    draw(hw);
-    }
-    if (wizard && (readchar() == 'y')) {
-	pstats.s_str = 25;
-	pstats.s_intel = 25;
-	pstats.s_wisdom = 25;
-	pstats.s_dext = 25;
-	pstats.s_const = 25;
-	pstats.s_charisma = 25;
-	pstats.s_exp = 7500000L;
-	pstats.s_lvl = 20;
-	pstats.s_hpt = 500;
-	pstats.s_carry = totalenc();
-	pstats.s_dmg = "3d4";
-	if (player.t_ctype == C_FIGHTER)
-	    weap_item = spec_item(WEAPON, TWOSWORD, 5, 5);
-	else
-	    weap_item = spec_item(WEAPON, SWORD, 5, 5);
-	obj = OBJPTR(weap_item);
-	obj->o_flags |= ISKNOW;
-	add_pack(weap_item, TRUE);
-	cur_weapon = obj;
-	j = PLATE_ARMOR;
-	if (player.t_ctype == C_THIEF)
-	    j = STUDDED_LEATHER;
-	armor_item = spec_item(ARMOR, j, 10, 0);
-	obj = OBJPTR(armor_item);
-	obj->o_flags |= (ISKNOW | ISPROT);
-	obj->o_weight = armors[j].a_wght;
-	add_pack(armor_item, TRUE);
-	cur_armor = obj;
-	purse += 10000;
+    if (wizard && getuid() == AUTHOR && strcmp(getenv("SUPER"),"YES") == 0) {
+	    pstats.s_str = 25;
+	    pstats.s_intel = 25;
+	    pstats.s_wisdom = 25;
+	    pstats.s_dext = 25;
+	    pstats.s_const = 25;
+	    pstats.s_charisma = 25;
+	    pstats.s_exp = 7500000L;
+	    pstats.s_lvl = 20;
+	    pstats.s_hpt = 500;
+	    pstats.s_carry = totalenc();
+	    pstats.s_dmg = "3d4";
+	    if (player.t_ctype == C_FIGHTER)
+		weap_item = spec_item(WEAPON, TWOSWORD, 5, 5);
+	    else
+		weap_item = spec_item(WEAPON, SWORD, 5, 5);
+	    obj = OBJPTR(weap_item);
+	    obj->o_flags |= ISKNOW;
+	    add_pack(weap_item, TRUE);
+	    cur_weapon = obj;
+	    j = PLATE_ARMOR;
+	    if (player.t_ctype == C_THIEF)
+		j = STUDDED_LEATHER;
+	    armor_item = spec_item(ARMOR, j, 10, 0);
+	    obj = OBJPTR(armor_item);
+	    obj->o_flags |= (ISKNOW | ISPROT);
+	    obj->o_weight = armors[j].a_wght;
+	    add_pack(armor_item, TRUE);
+	    cur_armor = obj;
+	    purse += 10000;
     }
     else 
 #endif

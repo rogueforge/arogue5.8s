@@ -360,7 +360,7 @@ stomach()
     register int oldfood, old_hunger, food_use, i;
 
     old_hunger = hungry_state;
-    hungry_state = F_FINE;
+    hungry_state = F_OK;
     if (food_left <= 0)
     {
 	/*

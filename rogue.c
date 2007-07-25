@@ -86,7 +86,7 @@ bool disturbed;
 bool first_time;
 bool not_paid;
 coord shop_door, shk_pos, heavy_ball;
-int hungry_state = F_FINE;
+int hungry_state = F_OK;
 int infest_dam=0;
 int lost_str=0;
 int lastscore = -1;
@@ -533,7 +533,7 @@ struct h_list helpstr[] = {
 
 struct h_list wiz_help[] = {
     CTRL(A),	"	system activity",
-    CTRL(K),	"	move to	another	dungeon	level",
+    CTRL(C),	"	move to	another	dungeon	level",
     CTRL(D),	"	down 1 dungeon level",
     CTRL(E),	"	food remaining",
     CTRL(F),	"	display entire level",
@@ -541,11 +541,11 @@ struct h_list wiz_help[] = {
     CTRL(I),	"	inventory of level",
     CTRL(J),	"	teleport",
     CTRL(N),	"	recharge staff",
-    CTRL(B),	"	make object",
+    'M',	"	make object",
     CTRL(P),	"	toggle wizard status",
     CTRL(U),	"	up 1 dungeon level",
     CTRL(X),	"	detect monsters",
-    CTRL(G),	"	identify",
+    CTRL(Z),	"	identify",
     0, 0
 };
 

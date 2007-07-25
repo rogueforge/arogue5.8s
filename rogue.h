@@ -35,11 +35,10 @@ extern char toupper();
 /*
  * Maximum number of different things
  */
-#define MAXDAMAGE	40	/* Max damage per attack for player */
 #define	MAXROOMS	9
 #define	MAXTHINGS	9
 #define	MAXOBJ		9
-#define MAXSTATS	65	/* max total of all stats at startup */
+#define MAXSTATS	62	/* max total of all stats at startup */
 #define	MAXPACK		23
 #define	MAXCONTENTS	10
 #define MAXENCHANT	10	/* max number of enchantments on an item */
@@ -53,7 +52,7 @@ extern char toupper();
 #define NUMUNIQUE	24	/* number of UNIQUE creatures */
 #define	NLEVMONS	4	/* Number of new monsters per level */
 #define	MAXFOODS	1
-#define NUMSCORE	10	/* number of entries in score file */
+#define NUMSCORE	20	/* number of entries in score file */
 #define HARDER		35	/* at this level start making things harder */
 #define MAXPURCH	4	/* max purchases per trading post visit */
 #define LINELEN		80	/* characters in a buffer */
@@ -82,7 +81,7 @@ extern char toupper();
  * stuff to do with encumberance
  */
 #define NORMENCB	1500	/* normal encumberance */
-#define F_FINE		 0	/* have plenty of food in stomach */
+#define F_OK		 0	/* have plenty of food in stomach */
 #define F_HUNGRY	 1	/* player is hungry */
 #define F_WEAK		 2	/* weak from lack of food */
 #define F_FAINT		 3	/* fainting from lack of food */
@@ -120,7 +119,6 @@ extern char toupper();
 #define KILLED 	 0
 #define CHICKEN  1
 #define WINNER   2
-#define SAVED    3    /* jp27 Used by the makelog stuff */
 
 /*
  * definitions for function step_ok:
@@ -232,13 +230,7 @@ extern char toupper();
 #define is_stealth(tp) \
     (rnd(25) < (tp)->t_stats.s_dext || (tp == &player && ISWEARING(R_STEALTH)))
 
-/* #define flushout() ioctl(2 _tty_ch ,TCFLSH,0)
-   comment out _tty_ch_
-   TCFLSH is not defined, so I replaced it with fflush(stdout)
-   and fflush(stdin) jp27@andrew  xxx
-*/
-
-#define flushout()   fflush(stdout)
+#define flushout() ioctl(_tty_ch,TCFLSH,0)
 
 #define has_light(rp) (((rp)->r_flags & HASFIRE) || ISWEARING(R_LIGHT))
 #define mi_wght mi_worth
@@ -307,8 +299,7 @@ extern char toupper();
 /*
  * Various constants
  */
-
-#define	PASSWD		"mTJN/YWtP7Ckk"    /* nethack */
+#define	PASSWD		"mT5uKwhm5WDRs"
 #define	BEARTIME	3
 #define PUNISHTIME      300
 #define	SLEEPTIME	4
@@ -1007,7 +998,7 @@ struct object		*wield_weap();
 struct room		*roomin();
 struct trap		*trap_at();
 
-char	*malloc(), *getenv(), *tr_name(), *new(), /* *sprintf(),*/
+char	*malloc(), *getenv(), *tr_name(), *new(), *sprintf(),
 	*vowelstr(), *inv_name(), *strcpy(), *strcat(), *sbrk(), *brk(),
 	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name();
 coord	*rndmove(), *can_shoot(), *fallpos();

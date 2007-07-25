@@ -20,6 +20,7 @@
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
+#include <term.h>
 
 #define	NUM_OPTS	(sizeof optlist / sizeof (OPTION))
 
@@ -66,8 +67,7 @@ OPTION	optlist[] = {
     {"file",	 "Save file: ",
 		(int *) file_name,	put_str,	get_str		},
     {"score",	 "Score file: ",
-    /* replaced score_file with file_name jp27 xxx */
-		(int *) file_name,	put_str,	get_str		},
+		(int *) score_file,	put_str,	get_str		},
     {"class",	"Character class: ",
 		(int *)&char_type,	put_abil,	get_abil	},
     {"quest",	"Quest item: ",
@@ -219,7 +219,7 @@ WINDOW *win;
     {
 	if (c == -1)
 	    continue;
-	else if ((c == '\010') || (c == '\177')) /* process erase char */
+	else if (c == cur_term->Nttyb.c_cc[VERASE]) /* process erase character */
 	{
 	    if (sp > buf)
 	    {
@@ -231,7 +231,7 @@ WINDOW *win;
 	    }
 	    continue;
 	}
-	else if (c == '\025') /* process kill character */
+	else if (c == cur_term->Nttyb.c_cc[VKILL])  /* process kill character */
 	{
 	    sp = buf;
 	    wmove(win, oy, ox);
