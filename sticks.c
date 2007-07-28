@@ -28,7 +28,7 @@ int which;
 int flag;
 {
     register struct linked_list *item;
-    register struct object *obj;
+    register struct object *obj = NULL;
     register struct thing *tp;
     register int y, x;
     struct linked_list *nitem;
@@ -47,14 +47,14 @@ int flag;
 	/* Handle relics specially here */
 	if (obj->o_type == RELIC) {
 	    switch (obj->o_which) {
-		when ORCUS_WAND:
+		case ORCUS_WAND:
 		    msg(nothing);
 		    return(TRUE);
 		when MING_STAFF:
 		    which = WS_MISSILE;
 		when ASMO_ROD:
 		    switch (rnd(3)) {
-			when 0:
+			case 0:
 			    which = WS_ELECT;
 			when 1:
 			    which = WS_COLD;
@@ -68,8 +68,8 @@ int flag;
 	else {
 	    which = obj->o_which;
 	    ws_know[which] = TRUE;
-	    cursed = obj->o_flags & ISCURSED;
-	    blessed = obj->o_flags & ISBLESSED;
+	    cursed = (obj->o_flags & ISCURSED) != 0;
+	    blessed = (obj->o_flags & ISBLESSED) != 0;
 	    is_stick = TRUE;
 	}
     }
@@ -104,7 +104,7 @@ int flag;
     }
     if (which == WS_WONDER) {
 	switch (rnd(14)) {
-	    when  0: which = WS_ELECT;
+	    case  0: which = WS_ELECT;
 	    when  1: which = WS_FIRE;
 	    when  2: which = WS_COLD;
 	    when  3: which = WS_POLYMORPH;
@@ -126,7 +126,7 @@ int flag;
     }
 
     switch (which) {
-	when WS_LIGHT:
+	case WS_LIGHT:
 	    /*
 	     * Reddy Kilowat wand.  Light up the room
 	     */
@@ -161,7 +161,7 @@ int flag;
 		y += delta.y;
 		x += delta.x;
 	    }
-	    if (isalpha(monster = mvwinch(mw, y, x))) {
+	    if (isalpha(monster = CCHAR( mvwinch(mw, y, x) ))) {
 		register struct room *rp;
 
 		item = find_mons(y, x);
@@ -214,7 +214,7 @@ int flag;
 		}
 
 		if (which == WS_POLYMORPH) {
-		    register struct linked_list *pitem, *nexti;
+		    register struct linked_list *pitem;
 
 		    delta.x = x;
 		    delta.y = y;
@@ -287,7 +287,7 @@ int flag;
 		    mvwaddch(mw, y, x, ' ');
 		    mvwaddch(mw, tp->t_pos.y, tp->t_pos.x, monster);
 		    if (tp->t_pos.y != y || tp->t_pos.x != x)
-			tp->t_oldch = mvwinch(cw, tp->t_pos.y, tp->t_pos.x);
+			tp->t_oldch = CCHAR( mvwinch(cw, tp->t_pos.y, tp->t_pos.x) );
 		    /*
 		     * check to see if room that creature appears in should
 		     * light up
@@ -311,7 +311,7 @@ int flag;
 	{
 	    static struct object bolt =
 	    {
-		MISSILE , {0, 0}, "", 0, 0, "1d4 " , NULL, 0, WS_MISSILE, 50, 1
+		MISSILE , {0, 0}, "", 0, "", "1d4 " , NULL, 0, WS_MISSILE, 50, 1
 	    };
 
 	    sprintf(bolt.o_hurldmg, "%dd4", pstats.s_lvl);
@@ -327,16 +327,16 @@ int flag;
 
 	    delta.y += hero.y;
 	    delta.x += hero.x;
-	    ch = winat(delta.y, delta.x);
+	    ch = CCHAR( winat(delta.y, delta.x) );
 	    if (isalpha(ch))
 	    {
 		strike = *obj;
 		strike.o_hplus  = 6;
 		if (EQUAL(ws_type[which], "staff"))
-		    strike.o_damage = "3d8";
+		    strcpy(strike.o_damage,"3d8");
 		else
-		    strike.o_damage = "2d8";
-		fight(&delta, ch, &strike, FALSE);
+		    strcpy(strike.o_damage, "2d8");
+		fight(&delta, &strike, FALSE);
 	    }
 	    if (is_stick) ws_know[WS_HIT] = TRUE;
 	}
@@ -364,7 +364,7 @@ int flag;
 		}
 		mvwaddch(mw, y, x, ' ');
 		if (tp->t_pos.y != y || tp->t_pos.x != x)
-			tp->t_oldch = mvwinch(cw, tp->t_pos.y, tp->t_pos.x);
+			tp->t_oldch = CCHAR( mvwinch(cw, tp->t_pos.y, tp->t_pos.x) );
 	    }
 	}
 	when WS_SLEEP: {
@@ -474,7 +474,7 @@ int flag;
     			if (pstats.s_lvl >= 3 * tp->t_stats.s_lvl) {
 				msg("You have destroyed the %s.", mname);
 				killed(item, FALSE, TRUE);
-				return;
+				return(TRUE);
     			}
 			
     			/* Can cleric turn it? */
@@ -500,7 +500,7 @@ int flag;
 				if (on(*tp, DIDHOLD) && (--hold_count == 0))
 					turn_off(player, ISHELD);
 				turn_off(*tp, DIDHOLD);
-				return;
+				return(TRUE);
     			}
 			
     			/* Otherwise -- no go */
@@ -560,11 +560,11 @@ int flag;
 	    do {
 		y1 += delta.y;
 		x1 += delta.x;
-		ch = winat(y1,x1);
+		ch = CCHAR( winat(y1,x1) );
 	    } while (ch == PASSAGE || ch == FLOOR);
 	    for (m1 = x1 - 1 ; m1 <= x1 + 1 ; m1++) {
 		for(m2 = y1 - 1 ; m2 <= y1 + 1 ; m2++) {
-		    ch = winat(m2,m1);
+		    ch = CCHAR( winat(m2,m1) );
 		    if (m1 == hero.x && m2 == hero.y)
 			continue;
 		    if (ch != ' ') {
@@ -766,7 +766,7 @@ int flag;
 		    }
 		    for (m1=tp->t_pos.x-1 ; m1 <= tp->t_pos.x+1 ; m1++) {
 			for(m2=tp->t_pos.y-1 ; m2<=tp->t_pos.y+1 ; m2++) {
-			    ch = winat(m2,m1);
+			    ch = CCHAR( winat(m2,m1) );
 			    if (shoot_ok(ch) && ch != PLAYER) {
 				mp.x = m1;	/* create it */
 				mp.y = m2;
@@ -936,34 +936,34 @@ register struct object *cur;
     if (EQUAL(ws_type[cur->o_which], "staff")) {
 	cur->o_weight = 100;
 	cur->o_charges = 5 + rnd(10);
-	cur->o_damage = "2d3";
+	strcpy(cur->o_damage,"2d3");
 	cur->o_hplus = 1;
 	cur->o_dplus = 0;
 	switch (cur->o_which) {
-	    when WS_HIT:
+	    case WS_HIT:
 		cur->o_hplus = 3;
 		cur->o_dplus = 3;
-		cur->o_damage = "2d8";
+		strcpy(cur->o_damage,"2d8");
 	    when WS_LIGHT:
 		cur->o_charges = 20 + rnd(10);
 	    }
     }
     else {
-	cur->o_damage = "1d3";
+	strcpy(cur->o_damage,"1d3");
 	cur->o_weight = 60;
 	cur->o_hplus = 1;
 	cur->o_dplus = 0;
 	cur->o_charges = 3 + rnd(5);
 	switch (cur->o_which) {
-	    when WS_HIT:
+	    case WS_HIT:
 		cur->o_hplus = 3;
 		cur->o_dplus = 3;
-		cur->o_damage = "1d8";
+		strcpy(cur->o_damage,"1d8");
 	    when WS_LIGHT:
 		cur->o_charges = 10 + rnd(10);
 	    }
     }
-    cur->o_hurldmg = "1d1";
+    strcpy(cur->o_hurldmg,"1d1");
 
 }
 
@@ -980,9 +980,10 @@ short reason;
 char *name;
 int damage;
 {
-    register char dirch, ch;
+    register char dirch = 0, ch;
     register bool used, change;
     register short y, x, bounces;
+    bool mdead = FALSE;
     coord pos;
     struct {
 	coord place;
@@ -990,7 +991,7 @@ int damage;
     } spotpos[BOLT_LENGTH];
 
     switch (dir.y + dir.x) {
-	when 0: dirch = '/';
+	case 0: dirch = '/';
 	when 1: case -1: dirch = (dir.y == 0 ? '-' : '|');
 	when 2: case -2: dirch = '\\';
     }
@@ -1002,9 +1003,9 @@ int damage;
     bounces = 0;	/* No bounces yet */
     for (y = 0; y < BOLT_LENGTH && !used; y++)
     {
-	ch = winat(pos.y, pos.x);
+	ch = CCHAR( winat(pos.y, pos.x) );
 	spotpos[y].place = pos;
-	spotpos[y].oldch = mvwinch(cw, pos.y, pos.x);
+	spotpos[y].oldch = CCHAR( mvwinch(cw, pos.y, pos.x) );
 
 	/* Are we at hero? */
 	if (ce(pos, hero)) goto at_hero;
@@ -1020,8 +1021,8 @@ int damage;
 		    dir.x = -dir.x;
 		}
 		else {
-		    char chx = mvinch(pos.y-dir.y, pos.x),
-			 chy = mvinch(pos.y, pos.x-dir.x);
+		    char chx = CCHAR( mvinch(pos.y-dir.y, pos.x) ),
+			 chy = CCHAR( mvinch(pos.y, pos.x-dir.x) );
 		    bool anychange = FALSE; /* Did we change anthing */
 
 		    if (chy == WALL || chy == SECRETDOOR ||
@@ -1156,9 +1157,9 @@ int damage;
 				killed(item, FALSE, get_points);
 
 				/* Replace the screen character */
-				spotpos[y].oldch = mvwinch(cw, pos.y, pos.x);
+				spotpos[y].oldch = CCHAR( mvwinch(cw, pos.y, pos.x) );
 
-				monst_dead = item;
+				mdead = TRUE;
 			    }
 			    else {	/* Not dead, so just scream */
 			         if (!see_monster)
@@ -1253,5 +1254,5 @@ at_hero: 	    if (!save(VS_BREATH, &player,
     }
     for (x = y - 1; x >= 0; x--)
 	mvwaddch(cw, spotpos[x].place.y, spotpos[x].place.x, spotpos[x].oldch);
-    return;
+    return(mdead);
 }

@@ -409,7 +409,6 @@ special_zoo() {
 	register struct room *rp;
 	register struct linked_list *item, *exitptr;
 	register struct object *cur;
-	register struct thing *tp;
 	coord trp;
 	bool got_unique = FALSE;
 	int length, width, c, monst_num, jelly_set;

@@ -26,8 +26,8 @@ add_pack(item, silent)
 register struct linked_list *item;
 bool silent;
 {
-    register struct linked_list *ip, *lp, *ap;
-    register struct object *obj, *op;
+    register struct linked_list *ip, *lp = NULL, *ap;
+    register struct object *obj, *op = NULL;
     register bool exact, from_floor;
 
     if (item == NULL)
@@ -44,7 +44,7 @@ bool silent;
 	    	msg("%s over %d gold pieces.", terse ? "Moved" : "You moved",obj->o_count);
 	else
 	    	msg("%s over %s", terse ? "Moved" : "You moved", inv_name(obj, TRUE));
-	return;
+	return(FALSE);
     }
 
     /*
@@ -273,7 +273,7 @@ picked_up:
     if (obj->o_type == RELIC) {
 	cur_relic[obj->o_which]++;	/* Note that we have it */
 	switch (obj->o_which) {
-	    when HEIL_ANKH:
+	    case HEIL_ANKH:
 		msg("The ankh welds itself into your hand.");
 
 	    /* A cloak must be worn. */
@@ -285,7 +285,7 @@ picked_up:
 			pstats.s_hpt = -1;
 			msg("The cloak constricts around you.");
 			msg("It draws your life force from you!!! -- More --");
-			wait_for(' ');
+			wait_for(cw,' ');
 			death(D_RELIC);
 		    }
 		}
@@ -298,7 +298,7 @@ picked_up:
 			pstats.s_hpt = -1;
 			msg("The Amulet of Yendor begins pulsing.");
 			msg("It fades away.... -- More --");
-			wait_for(' ');
+			wait_for(cw,' ');
 			death(D_RELIC);
 		    }
 		}
@@ -314,7 +314,7 @@ picked_up:
 			pstats.s_hpt = -1;
 			msg("The artifact forces your weapon into your heart.");
 			msg("It hums with satisfaction. -- More --");
-			wait_for(' ');
+			wait_for(cw,' ');
 			death(D_RELIC);
 		    }
 		}
@@ -402,7 +402,7 @@ register int type;
     {
 	mvwaddstr(hw, MY_LINES-1, 0, spacemsg);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw,' ');
 	clearok(cw, TRUE);
 	touchwin(cw);
     }
@@ -504,7 +504,7 @@ int type;
     reg struct linked_list *item;
     reg struct object *obj;
     reg int cnt, ch, och;
-    struct linked_list *saveitem;
+    struct linked_list *saveitem = NULL;
 
     cnt = 0;
     if (list == NULL) {
@@ -527,7 +527,7 @@ int type;
     }
     else if (cnt == 1) {	/* only found one of 'em */
 	obj = OBJPTR(saveitem);
-	while(TRUE)  {
+	for(;;)  {
 	    if (purpose) {	/* Should we prompt the player? */
 		msg("%s what (* for the item)?",purpose);
 		ch = tolower(readchar());
@@ -565,7 +565,7 @@ int type;
 
 	} 
     }
-    while (TRUE) {
+    for(;;) {
 	if (purpose) {
 	    msg("%s what? (* for list): ",purpose);
 	    ch = readchar();
@@ -601,12 +601,12 @@ int type;
 
 	    if (purpose) {
 		do {
-		    ch = tolower(readchar());
+		    ch = tolower(wgetch(hw));
 		} until (isalpha(ch) || ch == ESCAPE);
 	    }
 	    else {
 		ch = pack_char(list, OBJPTR(saveitem)); /* Pick a valid item */
-		wait_for(' ');
+		wait_for(hw,' ');
 	    }
 
 	    restscr(cw);		/* redraw orig screen */
@@ -703,13 +703,13 @@ register int type;
 	return (TRUE);
 
     switch (type) {
-	when ALL:
+	case ALL:
 	    return (TRUE);
 	when ZAPPABLE:
 	    if (obj->o_type == STICK) return (TRUE);
 	    if (obj->o_type == RELIC)
 		switch (obj->o_which) {
-		    when MING_STAFF:
+		    case MING_STAFF:
 		    case ASMO_ROD:
 		    case ORCUS_WAND:
 			return (TRUE);
@@ -726,9 +726,9 @@ register int type;
 	    else if (type == REMOVABLE && !current) return (FALSE);
 
 	    switch (obj->o_type) {
-		when RELIC:
+		case RELIC:
 		    switch (obj->o_which) {
-			when HEIL_ANKH:
+			case HEIL_ANKH:
 			case EMORI_CLOAK:
 			    return (TRUE);
 		    }
@@ -763,12 +763,12 @@ register int type;
 	    }
 	when WIELDABLE:
 	    switch (obj->o_type) {
-		when STICK:
+		case STICK:
 		case WEAPON:
 		    return(TRUE);
 		when RELIC:
 		    switch (obj->o_which) {
-			when MUSTY_DAGGER:
+			case MUSTY_DAGGER:
 			case HRUGGEK_MSTAR:
 			case YEENOGHU_FLAIL:
 			case MING_STAFF:
@@ -782,7 +782,7 @@ register int type;
 		return (TRUE);
 	    if (obj->o_type == MM) {
 	      switch (obj->o_which) {
-		when MM_JUG:
+		case MM_JUG:
 		    /* Can still identify a jug if we don't know the potion */
 		    if (obj->o_ac != JUG_EMPTY && !p_know[obj->o_ac])
 			return (TRUE);
@@ -806,7 +806,7 @@ register int type;
 	    }
 	    else if (obj->o_type == RELIC) {
 		switch (obj->o_which) {
-		    when EMORI_CLOAK:
+		    case EMORI_CLOAK:
 		    case BRIAN_MANDOLIN:
 		    case HEIL_ANKH:
 		    case YENDOR_AMULET:
@@ -816,7 +816,7 @@ register int type;
 	    }
 	when PROTECTABLE:
 	    switch (obj->o_type) {
-		when WEAPON:
+		case WEAPON:
 		    if ((obj->o_flags & ISMETAL) == 0) return (FALSE);
 
 		    /* Fall through */
@@ -983,7 +983,7 @@ int chance;
 
 	/* Only choose an appropriate type of weapon */
 	switch (rnd(15)) {
-	    when 0: type = DAGGER;
+	    case 0: type = DAGGER;
 	    when 1: type = BATTLEAXE;
 	    when 2: type = MACE;
 	    when 3: type = SWORD;
@@ -1123,7 +1123,7 @@ register y, x;
 
 	for (;;) {
 	    do {
-		ch = tolower(readchar());
+		ch = tolower(wgetch(hw));
 	    } until (isalpha(ch) || ch == '*' || ch == ESCAPE);
 	    restscr(cw);		/* redraw orig screen */
 	    if (ch == ESCAPE) {

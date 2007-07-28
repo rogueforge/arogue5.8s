@@ -18,46 +18,22 @@
 #define EDITSCORE 2	/* Edit the current score file */
 #define ADDSCORE 3	/* Add a new score */
 
-/*
- * File for the fun ends
- * Death or a total win
- *
- */
-
 #include <stdlib.h>
 #include <string.h>
 #include "curses.h"
-#ifdef BSD
-#include <sys/time.h>
-#else
 #include <time.h>
-#endif
-#include <stdio.h>
-#include <errno.h>
 #include <signal.h>
 #include <fcntl.h>
 #include <ctype.h>
 #include <sys/types.h>
-#include <pwd.h>
+#include <errno.h>
 #include "mach_dep.h"
 #include "network.h"
 #include "rogue.h"
 
-#ifndef SYSTEM
-#include <sys/utsname.h>
-
-struct utsname ourname;
-#endif
-
 #ifdef NUMNET
 /* Network machines (for mutual score keeping) */
 static struct network Network[NUMNET] = {
-    { "!ihesa", "/e2/michael/bin/rogue" },
-    { "!ihuxe", "/e2/dalka/bin/rogue" },
-    { "!ihu1g", "/g4/daf/bin/dnd" },
-    { "!iwlcr", "/usr/games/rogue"},
-    { "iham1",  "/usr/games/rogue"},
-    { "ihwld", "/w4/michael/bin/rg" },
 };
 #endif
 
@@ -103,8 +79,10 @@ char	*killname();
 
 
 void
-byebye()
+byebye(sig)
+int sig;
 {
+    NOOP(sig);
     if (!isendwin()) {
         clear();
 	endwin();
@@ -134,12 +112,12 @@ register short monst;
     move(8, 0);
     while (*dp)
 	printw("%s\n", *dp++);
-    mvaddstr(14, 28-((strlen(whoami)+1)/2), whoami);
+    mvaddstr(14, 28-(((int)strlen(whoami)+1)/2), whoami);
     sprintf(buf, "%lu Points", pstats.s_exp );
-    mvaddstr(15, 28-((strlen(buf)+1)/2), buf);
+    mvaddstr(15, 28-(((int)strlen(buf)+1)/2), buf);
     killer = killname(monst);
-    mvaddstr(17, 28-((strlen(killer)+1)/2), killer);
-    mvaddstr(18, 28, (sprintf(prbuf, "%2d", lt->tm_year), prbuf));
+    mvaddstr(17, 28-(((int)strlen(killer)+1)/2), killer);
+    mvaddstr(18, 26, (sprintf(prbuf, "%4d", 1900+lt->tm_year), prbuf));
     move(MY_LINES-1, 0);
     refresh();
     score(pstats.s_exp, KILLED, monst);
@@ -189,8 +167,7 @@ score(amount, flags, monst)
 unsigned long amount;
 short monst;
 {
-    extern int errno;
-    static struct sc_ent top_ten[NUMSCORE] ;
+    static struct sc_ent top_ten[NUMSCORE];
     register struct sc_ent *scp;
     register int i;
     register struct sc_ent *sc2;
@@ -198,7 +175,7 @@ short monst;
     register char *killer;
     register int prflags = 0;
     register int fd, num_read;
-    short upquest, wintype, uplevel, uptype;	/* For network updating */
+    short upquest = 0, wintype = 0, uplevel = 0, uptype = 0;	/* For network updating */
     char upsystem[SYSLEN], uplogin[LOGLEN];
     char *thissys;	/* Holds the name of this system */
     char *compatstr=NULL; /* Holds scores for writing compatible score files */
@@ -210,7 +187,7 @@ short monst;
 	"somehow left",
     };
     char *packend;
-
+    memset(top_ten,0,sizeof(top_ten));
     signal(SIGINT, byebye);
     if (flags != WINNER && flags != SCOREIT && flags != UPDATE) {
 	if (flags == CHICKEN)
@@ -254,21 +231,15 @@ short monst;
 	fprintf(stderr, "errno = %d\n", errno);
 	return;
     }
-    fd = fileno(outf);
+    fd = md_fileno(outf);
     /*
     if ((fd = open(score_file, O_RDWR)) < 0) return;
     outf = fdopen(fd, "r+");
     */
 
-#ifndef SYSTEM
-    /* Get this system's name */
-    if (uname(&ourname) < 0) ourname.nodename[0] = '\0'; /* Couldn't get it */
-    thissys = ourname.nodename;
-#else
-    thissys = SYSTEM;
-#endif
+    thissys = md_gethostname();
 
-    for (scp = top_ten; scp < &top_ten[NUMSCORE]; scp++)
+    for (scp = top_ten; scp <= &top_ten[NUMSCORE-1]; scp++)
     {
 	scp->sc_score = 0L;
 	for (i = 0; i < 80; i++)
@@ -350,12 +321,10 @@ short monst;
      * Insert player in list if need be
      */
     if (!waswizard) {
-	struct passwd *pp, *getpwuid();
-	char *login;
+	char *login = NULL;
 
 	if (flags != UPDATE) {
-	    if ((pp = getpwuid(getuid())) == NULL) login = "";
-	    else login = pp->pw_name;
+	    login = md_getusername();
 	}
 
 	if (flags == UPDATE)
@@ -365,6 +334,7 @@ short monst;
 #ifdef WIZARD
 	    if (prflags == ADDSCORE) {	/* Overlay characteristic by new ones */
 	 	char buffer[80];
+		int atoi();
 
 		clear();
 		mvaddstr(1, 0, "Score: ");
@@ -545,21 +515,20 @@ short monst;
 	if (flags != SCOREIT) {
 	    clear();
 	    refresh();
-#if USG5_2 
 	    endwin();
-#endif
 	}
 	/*
 	* Print the list
 	*/
 	printf("\nTop %d Adventurers:\nRank     Score\tName\n",
 		NUMSCORE);
-	for (scp = top_ten; scp < &top_ten[NUMSCORE]; scp++) {
+
+	for (scp = top_ten; scp <= &top_ten[NUMSCORE-1]; scp++) {
 	    char *class;
 
 	    if (scp->sc_score != 0) {
 		switch (scp->sc_ctype) {
-		    when C_FIGHTER:	class = "fighter";
+		    case C_FIGHTER:	class = "fighter";
 		    when C_MAGICIAN:	class = "magician";
 		    when C_CLERIC:	class = "cleric";
 		    when C_THIEF:	class = "thief";
@@ -768,7 +737,7 @@ char *howso;
 			cnt = 1;
 			mvaddstr(MY_LINES - 1, 0, morestr);
 			refresh();
-			wait_for(' ');
+			wait_for(stdscr,' ');
 			clear();
 		}
 	}
@@ -801,7 +770,7 @@ total_winner()
     addstr("Dungeons of Doom alive.  You journey home and sell all your loot at\n");
     addstr("a great profit and are appointed leader of a ");
     switch (player.t_ctype) {
-	when C_MAGICIAN:addstr("magic user's guild.\n");
+	case C_MAGICIAN:addstr("magic user's guild.\n");
 	when C_FIGHTER:	addstr("fighters guild.\n");
 	when C_CLERIC:	addstr("monastery.\n");
 	when C_THIEF:	addstr("thief's guild.\n");
@@ -809,7 +778,7 @@ total_winner()
     }
     mvaddstr(MY_LINES - 1, 0, spacemsg);
     refresh();
-    wait_for(' ');
+    wait_for(stdscr,' ');
     clear();
     mvaddstr(0, 0, "   Worth  Item");
     oldpurse = purse;

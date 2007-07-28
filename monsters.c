@@ -15,7 +15,7 @@
 #include "curses.h"
 #include "rogue.h"
 #include <ctype.h>
-
+#include <string.h>
 
 
 /*
@@ -126,7 +126,6 @@ bool treas;
     reg int i;
     reg struct room *rp = &rooms[0];
     reg struct linked_list *item;
-    reg struct object *obj;
     reg struct thing *mp;
     coord tp;
 
@@ -197,7 +196,6 @@ bool max_monster;
     register char *ip, *hitp;
     register int i, min_intel, max_intel;
     register int num_dice, num_sides=8, num_extra=0;
-    char *strchr();
 
     attach(mlist, item);
     tp = THINGPTR(item);
@@ -211,7 +209,7 @@ bool max_monster;
     tp->t_doorgoal = 0;
     tp->t_quiet = 0;
     tp->t_pos = tp->t_oldpos = *cp;
-    tp->t_oldch = mvwinch(cw, cp->y, cp->x);
+    tp->t_oldch = CCHAR( mvwinch(cw, cp->y, cp->x) );
     mvwaddch(mw, cp->y, cp->x, tp->t_type);
     mp = &monsters[tp->t_index];
 
@@ -226,7 +224,7 @@ bool max_monster;
 
     tp->t_stats.s_lvl = mp->m_stats.s_lvl;
     tp->t_stats.s_arm = mp->m_stats.s_arm;
-    tp->t_stats.s_dmg = mp->m_stats.s_dmg;
+    strncpy(tp->t_stats.s_dmg,mp->m_stats.s_dmg,sizeof(tp->t_stats.s_dmg));
     tp->t_stats.s_str = mp->m_stats.s_str;
     if (vlevel > HARDER) { /* the deeper, the meaner we get */
 	 tp->t_stats.s_lvl += (vlevel - HARDER);
@@ -309,8 +307,10 @@ bool max_monster;
 				    : (rnd(3) + 1) * ((rnd(3) < 2) ? 1 : -1);
 	cur1->o_dplus = (rnd(4) < 3) ? 0
 				    : (rnd(3) + 1) * ((rnd(3) < 2) ? 1 : -1);
-	cur->o_damage = cur->o_hurldmg =
-		cur1->o_damage = cur1->o_hurldmg = "0d0";
+	strcpy(cur->o_damage,"0d0");
+        strcpy(cur->o_hurldmg,"0d0");
+	strcpy(cur1->o_damage,"0d0");
+        strcpy(cur1->o_hurldmg,"0d0");
 	cur->o_ac = cur1->o_ac = 11;
 	cur->o_count = cur1->o_count = 1;
 	cur->o_group = cur1->o_group = 0;
@@ -352,13 +352,13 @@ bool max_monster;
 	runto(tp, &hero);
     if (on(*tp, ISDISGUISE))
     {
-	char mch;
+	char mch = 0;
 
 	if (tp->t_pack != NULL)
 	    mch = (OBJPTR(tp->t_pack))->o_type;
 	else
 	    switch (rnd(10)) {
-		when 0: mch = GOLD;
+		case 0: mch = GOLD;
 		when 1: mch = POTION;
 		when 2: mch = SCROLL;
 		when 3: mch = FOOD;
@@ -424,7 +424,7 @@ register struct thing *tp;
 {
     register struct linked_list *item;
     register struct object *obj;
-    register int i, j, min_worth, nitems, goods, chance, which_item;
+    register int i, j, min_worth, nitems, goods = 0, chance, which_item;
     char buffer[LINELEN];
     struct {
 	int which;
@@ -590,9 +590,9 @@ register struct thing *tp;
 		selection[i].worth = m_magic[selection[i].which].mi_worth;
 
 		switch (selection[i].which) {
-		when MM_JUG:
+		case MM_JUG:
 		    switch(rnd(9)) {
-			when 0: selection[i].plus1 = P_PHASE;
+			case 0: selection[i].plus1 = P_PHASE;
 			when 1: selection[i].plus1 = P_CLEAR;
 			when 2: selection[i].plus1 = P_SEEINVIS;
 			when 3: selection[i].plus1 = P_HEALING;
@@ -635,13 +635,12 @@ register struct thing *tp;
 			monsters[NUMMONST].m_name);
 	/* Get rid of the monster */
 	killed(item, FALSE, FALSE);
-	monst_dead = item;
 	return;
     }
 
     /* Display the goods */
     msg("The %s shows you his wares.--More--", monsters[NUMMONST].m_name);
-    wait_for(' ');
+    wait_for(cw,' ');
     msg("");
     clearok(cw, TRUE);
     touchwin(cw);
@@ -653,7 +652,7 @@ register struct thing *tp;
 	waddch(hw, (char) ((int) 'a' + i));
 	waddstr(hw, "] ");
 	switch (goods) {
-	    when ARMOR:
+	    case ARMOR:
 		waddstr(hw, "Some ");
 	    when WEAPON:
 		if (selection[i].count == 1)
@@ -684,16 +683,15 @@ register struct thing *tp;
     draw(hw);
     /* Get rid of the monster */
     killed(item, FALSE, FALSE);
-    monst_dead = item;
 
-    which_item = (int) (readchar() - 'a');
+    which_item = (int) (wgetch(hw) - 'a');
     while (which_item < 0 || which_item >= nitems) {
 	if (which_item == (int) ESCAPE - (int) 'a') {
 	    return;
 	}
 	mvwaddstr(hw, 0, 0, "Please enter one of the listed items. ");
 	draw(hw);
-	which_item = (int) (readchar() - 'a');
+	which_item = (int) (wgetch(hw) - 'a');
     }
 
     if (selection[which_item].worth > purse) {
@@ -713,7 +711,7 @@ register struct thing *tp;
     }
     /* If a stick or ring, let player know the type */
     switch (goods) {
-	when RING:  r_know[selection[which_item].which] = TRUE;
+	case RING:  r_know[selection[which_item].which] = TRUE;
 	when POTION:p_know[selection[which_item].which] = TRUE;
 	when SCROLL:s_know[selection[which_item].which] = TRUE;
 	when STICK: ws_know[selection[which_item].which] = TRUE;
@@ -946,7 +944,7 @@ int y, x;
 		    pstats.s_hpt = -1;
 		    msg("The gaze of the %s petrifies you.", mname);
 		    msg("You are turned to stone !!! --More--");
-		    wait_for(' ');
+		    wait_for(cw,' ');
 		    death(D_PETRIFY);
 		}
 		else {

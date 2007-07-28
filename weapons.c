@@ -12,6 +12,7 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
@@ -76,7 +77,7 @@ bool pr;
 	register struct object *obj;
 	register struct room *rp;
 	register int i;
-	coord *fpos;
+	coord *fpos = NULL;
 
 	obj = OBJPTR(item);
 	/*
@@ -96,7 +97,7 @@ bool pr;
 		    	if (punished) {
 				char ch;
 
-				ch = winat(heavy_ball.y, heavy_ball.x);
+				ch = CCHAR( winat(heavy_ball.y, heavy_ball.x) );
 				if (!isalpha(ch))
 					mvwaddch(cw, heavy_ball.y, heavy_ball.x, HEAVY_BALL);
 				else
@@ -133,7 +134,7 @@ register struct thing *tp;
 		if (!isalpha(mvwinch(mw, y, x))) {
 			return(FALSE);
 		}
-		return(fight(&mp, winat(y, x), obj, TRUE));
+		return(fight(&mp, obj, TRUE));
 	} else {
 		if (!ce(mp, hero)) {
 			return(FALSE);
@@ -154,8 +155,8 @@ char type;
 	register struct init_weps *iwp;
 
 	iwp = &weaps[type];
-	weap->o_damage = iwp->w_dam;
-	weap->o_hurldmg = iwp->w_hrl;
+	strcpy(weap->o_damage,iwp->w_dam);
+	strcpy(weap->o_hurldmg,iwp->w_hrl);
 	weap->o_launch = iwp->w_launch;
 	weap->o_flags = iwp->w_flags;
 	weap->o_weight = iwp->w_wght;
@@ -199,7 +200,7 @@ register struct thing *tp;
 	if (!dropcheck(obj)) return;	/* Can we get rid of it? */
 
 	if(!(obj->o_flags & ISMISL)) {
-	    while (TRUE) {
+	    for(;;) {
 		msg(terse ? "Really throw? (y or n): "
 			  : "Do you really want to throw %s? (y or n): ",
 				inv_name(obj, TRUE));
@@ -244,7 +245,7 @@ register struct thing *tp;
 	if (punished) {
 		char ch;
 
-		ch = winat(heavy_ball.y, heavy_ball.x);
+		ch = CCHAR( winat(heavy_ball.y, heavy_ball.x) );
 		if (!isalpha(ch))
 			mvwaddch(cw, heavy_ball.y, heavy_ball.x, HEAVY_BALL);
 		else

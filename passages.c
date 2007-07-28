@@ -1,7 +1,7 @@
 /*
  * Draw the connecting passages
  *
- * @(#)passages.c       3.4 (Berkeley) 6/15/81
+ * @(#)passages.c	3.4 (Berkeley) 6/15/81
  *
  * Advanced Rogue
  * Copyright (C) 1984, 1985 Michael Morgan, Ken Dalka and AT&T
@@ -24,7 +24,7 @@
 
 do_passages()
 {
-    register struct rdes *r1, *r2;
+    register struct rdes *r1, *r2 = NULL;
     register int i, j;
     register int roomcount;
     static struct rdes
@@ -47,7 +47,7 @@ do_passages()
     /*
      * reinitialize room graph description
      */
-    for (r1 = rdes; r1 < &rdes[MAXROOMS]; r1++)
+    for (r1 = rdes; r1 <= &rdes[MAXROOMS-1]; r1++)
     {
 	for (j = 0; j < MAXROOMS; j++)
 	    r1->isconn[j] = FALSE;
@@ -87,8 +87,8 @@ do_passages()
 	else
 	{
 	    r2->ingraph = TRUE;
-	    i = r1 - rdes;
-	    j = r2 - rdes;
+	    i = (int)(r1 - rdes);
+	    j = (int)(r2 - rdes);
 	    conn(i, j);
 	    r1->isconn[j] = TRUE;
 	    r2->isconn[i] = TRUE;
@@ -116,8 +116,8 @@ do_passages()
 	 */
 	if (j != 0)
 	{
-	    i = r1 - rdes;
-	    j = r2 - rdes;
+	    i = (int)(r1 - rdes);
+	    j = (int)(r2 - rdes);
 	    conn(i, j);
 	    r1->isconn[j] = TRUE;
 	    r2->isconn[i] = TRUE;
@@ -133,12 +133,12 @@ do_passages()
 conn(r1, r2)
 int r1, r2;
 {
-    register struct room *rpf, *rpt;
+    register struct room *rpf, *rpt = NULL;
     register char rmt;
-    register int distance, turn_spot, turn_distance;
+    register int distance = 0, turn_spot = 0, turn_distance = 0;
     register int rm;
     register char direc;
-    coord delta, curr, turn_delta, spos, epos;
+    coord delta = { 0, 0 }, curr, turn_delta = { 0, 0 }, spos = { 0, 0 }, epos = { 0, 0 };
 
     if (r1 < r2)
     {
@@ -171,7 +171,7 @@ int r1, r2;
 	spos.y = rpf->r_pos.y;
 	epos.x = rpt->r_pos.x;			/* end of move */
 	epos.y = rpt->r_pos.y;
-	if (rm_off(rpf, ISGONE))                /* if not gone pick door pos */
+	if (rm_off(rpf, ISGONE))		/* if not gone pick door pos */
 	{
 	    spos.x += rnd(rpf->r_max.x-2)+1;
 	    spos.y += rpf->r_max.y-1;
@@ -274,7 +274,7 @@ register coord *cp;
     coord *exit;
 
     cmov(*cp);
-    addch(rnd(10) < level - 1 && rnd(100) < 20 ? SECRETDOOR : DOOR);
+    addch( (rnd(10) < level - 1 && rnd(100) < 20 ? SECRETDOOR : DOOR) );
 
     /* Insert the new room into the linked list of rooms */
     newroom = new_item(sizeof(coord));

@@ -12,14 +12,9 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
-/*
- * All the fighting gets done here
- *
- */
-
-#include <string.h>
 #include "curses.h"
 #include <ctype.h>
+#include <string.h>
 #include "rogue.h"
 
 #define CONF_DAMAGE	-1
@@ -40,9 +35,8 @@ static struct matrix att_mat[5] = {
  *	The player attacks the monster.
  */
 
-fight(mp, mn, weap, thrown)
+fight(mp, weap, thrown)
 register coord *mp;
-char mn;
 struct object *weap;
 bool thrown;
 {
@@ -132,11 +126,11 @@ bool thrown;
 
 	did_hit = FALSE;
 	mname = (on(player, ISBLIND)) ? "it" : monsters[tp->t_index].m_name;
-	if (!can_blink(tp) && weap != NULL &&
-	    (weap->o_type == RELIC ||
-	     ((off(*tp, MAGICHIT) || weap->o_hplus > 0 || weap->o_dplus > 0) &&
-	      (off(*tp, BMAGICHIT) || weap->o_hplus > 1 || weap->o_dplus > 1) &&
-	      (off(*tp, CMAGICHIT) || weap->o_hplus > 2 || weap->o_dplus > 2)))
+	if (!can_blink(tp) &&
+	    ( ((weap != NULL) && (weap->o_type == RELIC)) ||
+	     ((off(*tp, MAGICHIT)  || ((weap != NULL) && (weap->o_hplus > 0 || weap->o_dplus > 0)) ) &&
+	      (off(*tp, BMAGICHIT) || ((weap != NULL) && (weap->o_hplus > 1 || weap->o_dplus > 1)) ) &&
+	      (off(*tp, CMAGICHIT) || ((weap != NULL) && (weap->o_hplus > 2 || weap->o_dplus > 2)) ) ) )
 	    && roll_em(&player, tp, weap, thrown, cur_weapon, back_stab))
 	{
 	    did_hit = TRUE;
@@ -154,7 +148,7 @@ bool thrown;
 		hit(weap, tp, NULL, mname, back_stab);
 
 	    /* If the player hit a rust monster, he better have a + weapon */
-	    if (on(*tp, CANRUST) && !thrown &&
+	    if (on(*tp, CANRUST) && !thrown && (weap != NULL) &&
 		weap->o_type != RELIC &&
 		(weap->o_flags & ISMETAL) &&
 		!(weap->o_flags & ISPROT) &&
@@ -590,7 +584,7 @@ bool thrown;
 		    if (!save(VS_PETRIFICATION, &player, 0) && rnd(100) < 15) {
 		        msg("Your body begins to solidify.");
 		        msg("You are turned to stone !!! --More--");
-		        wait_for(' ');
+		        wait_for(cw,' ');
 			death(D_PETRIFY);
 		    }
 		    else {
@@ -764,7 +758,8 @@ bool thrown;
 			obj->o_type = GOLD;
 			obj->o_count = lastpurse - purse;
 			obj->o_hplus = obj->o_dplus = 0;
-			obj->o_damage = obj->o_hurldmg = "0d0";
+			strcpy(obj->o_damage,"0d0");
+                        strcpy(obj->o_hurldmg,"0d0");
 			obj->o_ac = 11;
 			obj->contents = NULL;
 			obj->o_group = 0;
@@ -807,7 +802,6 @@ bool thrown;
 		    if (on(*mp, ISUNIQUE))
 			monsters[mp->t_index].m_normal = TRUE;
 		    item = find_mons(mp->t_pos.y, mp->t_pos.x);
-		    monst_dead = item;
 		    killed(item, FALSE, FALSE);
 		    if (obj->o_count > 1 && obj->o_group == 0) {
 			register int oc;
@@ -842,7 +836,7 @@ bool thrown;
 	else miss(weapon, mp, mname, NULL);
     }
     if (fight_flush)
-	md_flushinp();
+	flushinp();
     count = 0;
     status(FALSE);
     return(did_hit);
@@ -883,12 +877,11 @@ struct object *cur_weapon;
 bool back_stab;
 {
     register struct stats *att, *def;
-    register char *cp;
+    register char *cp = NULL;
     register int ndice, nsides, nplus, def_arm;
     bool did_hit = FALSE;
     int prop_hplus, prop_dplus;
     int vampiric_damage;
-    char *strchr();
 
     /* Get statistics */
     att = &att_er->t_stats;
@@ -911,7 +904,7 @@ bool back_stab;
     else {
 	if (weap->o_type == RELIC) {
 	    switch (weap->o_which) {
-		when MUSTY_DAGGER:	cp = "1d4+1/1d4+1";
+		case MUSTY_DAGGER:	cp = "1d4+1/1d4+1";
 		when YEENOGHU_FLAIL:	cp = "3d6/paralyze/confuse";
 		when HRUGGEK_MSTAR:	cp = "3d10";
 		when MING_STAFF:	cp = "1d8";
@@ -926,7 +919,7 @@ bool back_stab;
 	if (weap->o_type == STICK && weap->o_which == WS_HIT
 	    && weap->o_charges == 0)
 		{
-		    weap->o_damage = "0d0";
+		    strcpy(weap->o_damage,"0d0");
 		    weap->o_hplus = weap->o_dplus = 0;
 		}
     }
@@ -938,10 +931,9 @@ bool back_stab;
 
 	if (weap != NULL && weap->o_type == RELIC) {
 	    switch (weap->o_which) {
-		when MUSTY_DAGGER:
+		case MUSTY_DAGGER:
 		    if (att != &pstats || /* Not player or good stats */
 			(str_compute() > 15 && dex_compute() > 15)) {
-			int bonuses;
 
 			hplus += 6;
 			dplus += 6;
@@ -1034,7 +1026,7 @@ bool back_stab;
 
 	    /* Take care of special effects */
 	    switch (ndice) {
-	      when CONF_DAMAGE:
+	      case CONF_DAMAGE:
 		if (def == &pstats) { /* Monster attacks player */
 		    if (!save(VS_MAGIC, &player, 0) && off(player, ISCLEAR)) {
 			msg("You feel disoriented.");
@@ -1132,7 +1124,7 @@ bool back_stab;
 		 * If defender is wearing a cloak of displacement -- no damage
 		 * the first time. (unless its a hurled magic missile)
 		 */
-		if ((weap == NULL || weap->o_type != MISSILE)	 &&
+		if ( ((weap == NULL) || weap->o_type != MISSILE) &&
 		    def == &pstats				 &&	
 		    cur_misc[WEAR_CLOAK] != NULL		 &&
 		    cur_misc[WEAR_CLOAK]->o_which == MM_DISP &&
@@ -1153,6 +1145,8 @@ bool back_stab;
 		vampiric_damage = damage;
 		if (def->s_hpt < 0)	/* only want REAL damage inflicted */
 		    vampiric_damage += def->s_hpt;
+                if (vampiric_damage < 0)
+                    vampiric_damage = 0;
 		if (att == &pstats && ISWEARING(R_VAMPREGEN) && !hurl) {
 		    if ((pstats.s_hpt += vampiric_damage/2) > max_stats.s_hpt)
 			pstats.s_hpt = max_stats.s_hpt;
@@ -1241,7 +1235,7 @@ bool back_stab;
 	else {
 	    switch (rnd(4))
 	    {
-		when 0: s = " scored an excellent hit on ";
+		case 0: s = " scored an excellent hit on ";
 		when 1: s = " hit ";
 		when 2: s = (er == 0 ? " have injured " : " has injured ");
 		when 3: s = (er == 0 ? " swing and hit " : " swings and hits ");
@@ -1264,7 +1258,7 @@ register struct object *weapon;
 register struct thing *tp;
 register char *er, *ee;
 {
-    char *s = NULL;
+    register char *s = NULL;
     char
     	          att_name[80],	/* Name of attacker */
 		  def_name[80];/* Name of defender */
@@ -1290,7 +1284,7 @@ register char *er, *ee;
     addmsg(att_name);
     switch (terse ? 0 : rnd(4))
     {
-	when 0: s = (er == 0 ? " miss" : " misses");
+	case 0: s = (er == 0 ? " miss" : " misses");
 	when 1: s = (er == 0 ? " swing and miss" : " swings and misses");
 	when 2: s = (er == 0 ? " barely miss" : " barely misses");
 	when 3: s = (er == 0 ? " don't hit" : " doesn't hit");
@@ -1351,10 +1345,10 @@ register short str;
  */
 hung_dam()
 {
-	reg int howmuch;
+	reg int howmuch = 0;
 
 	switch(hungry_state) {
-		case F_OK:
+		case F_OKAY:
 		case F_HUNGRY:	howmuch = 0;
 		when F_WEAK:	howmuch = -1;
 		when F_FAINT:	howmuch = -2;
@@ -1526,7 +1520,7 @@ bool pr, points;
     check_residue(tp);
 
     if (points) {
-	long test;	/* For overflow check */
+	unsigned long test;	/* For overflow check */
 
 	test = pstats.s_exp + tp->t_stats.s_exp;
 
@@ -1564,7 +1558,8 @@ bool pr, points;
 	    o_discard(pitem);
 	pitem = nexti;
     }
-    t_discard(item);
+    turn_on(*tp, ISDEAD);
+    attach(monst_dead, item);
 }
 
 
@@ -1579,7 +1574,7 @@ wield_weap(thrown, mp)
 struct object *thrown;
 struct thing *mp;
 {
-    int look_for,	/* The projectile weapon we are looking for */
+    int look_for = 0,	/* The projectile weapon we are looking for */
 	new_rate,	/* The rating of a prospective weapon */
         cand_rate = -1; /* Rating of current candidate -- higher is better */
     register struct linked_list *pitem;
@@ -1587,7 +1582,7 @@ struct thing *mp;
 
     if (thrown != NULL) {	/* Using a projectile weapon */
       switch (thrown->o_which) {
-	when BOLT:	look_for = CROSSBOW;	/* Find the crossbow */
+	case BOLT:	look_for = CROSSBOW;	/* Find the crossbow */
 	when ARROW:	look_for = BOW;		/* Find the bow */
 	when ROCK:	look_for = SLING;	/* find the sling */
 	otherwise:	return(NULL);
@@ -1608,7 +1603,7 @@ struct thing *mp;
 	/* If we have a usable RELIC, return it */
 	if (thrown == NULL && obj->o_type == RELIC) {
 	    switch (obj->o_which) {
-		when MUSTY_DAGGER:
+		case MUSTY_DAGGER:
 		case YEENOGHU_FLAIL:
 		case HRUGGEK_MSTAR:
 		case MING_STAFF:
@@ -1621,7 +1616,7 @@ struct thing *mp;
 	/* Otherwise if it's a usable weapon, it is a good candidate */
 	else if (thrown == NULL && obj->o_type == WEAPON) {
 	    switch (obj->o_which) {
-		when DAGGER:
+		case DAGGER:
 		case CRYSKNIFE:
 		case WORMTOOTH:
 		case FLAIL:

@@ -14,8 +14,8 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 #include "curses.h"
+#include <limits.h>
 #include <ctype.h>
 #include <signal.h>
 #include "mach_dep.h"
@@ -157,7 +157,7 @@ command()
 
 	    /* Perform the action */
 	    switch (ch) {
-		when 'f':
+		case 'f':
 		    if (!on(player, ISBLIND))
 		    {
 			door_stop = TRUE;
@@ -183,7 +183,7 @@ command()
 		count--;
 	    switch (ch)
 	    {
-		when '!' : shell();
+		case '!' : shell();
 		when 'h' : do_move(0, -1);
 		when 'j' : do_move(1, 0);
 		when 'k' : do_move(-1, 0);
@@ -304,7 +304,7 @@ command()
 #ifdef WIZARD
 		    if (wizard) switch (ch)
 		    {
-			when 'M' : create_obj(TRUE, 0, 0);
+			case 'M' : create_obj(TRUE, 0, 0);
 			when CTRL('W') : wanderer();
 			when CTRL('I') : inventory(lvl_obj, ALL);
 			when CTRL('Z') : whatis(NULL);
@@ -438,6 +438,7 @@ command()
 
 
     }
+    t_free_list(monst_dead);
 }
 
 /*
@@ -448,10 +449,12 @@ command()
 void
 quit(int sig)
 {
+    NOOP(sig);
+
     /*
      * Reset the signal in case we got here via an interrupt
      */
-    if (signal(SIGINT, quit) != quit)
+    if (signal(SIGINT, &quit) != &quit)
 	mpos = 0;
     msg("Really quit?");
     draw(cw);
@@ -520,9 +523,9 @@ register bool is_thief, door_chime;
 		continue;
 
 	    /* Mch and ch will be the same unless there is a monster here */
-	    mch = winat(y_loc, x_loc);
-	    ch = mvwinch(stdscr, y_loc, x_loc);
-	    sch = mvwinch(cw, y_loc, x_loc);	/* What's on the screen */
+	    mch = CCHAR( winat(y_loc, x_loc) );
+	    ch = CCHAR( mvwinch(stdscr, y_loc, x_loc) );
+	    sch = CCHAR( mvwinch(cw, y_loc, x_loc) );	/* What's on the screen */
 
 	    if (door_chime == FALSE && isatrap(ch)) {
 		    register struct trap *tp;
@@ -549,7 +552,7 @@ register bool is_thief, door_chime;
 		    tp->tr_flags |= ISFOUND;
 
 		    /* Let's update the screen */
-		    if (mp != NULL && mvwinch(cw, y_loc, x_loc) == mch)
+		    if (mp != NULL && CCHAR(mvwinch(cw, y_loc, x_loc)) == mch)
 			mp->t_oldch = ch; /* Will change when monst moves */
 		    else mvwaddch(cw, y_loc, x_loc, ch);
 
@@ -687,7 +690,7 @@ help()
 	    wmove(hw, MY_LINES-1, 0);
 	    wprintw(hw, morestr);
 	    draw(hw);
-	    wait_for(' ');
+	    wait_for(hw,' ');
 	    wclear(hw);
 	    cnt = 0;
 	}
@@ -702,7 +705,7 @@ help()
 		wmove(hw, MY_LINES-1, 0);
 		wprintw(hw, morestr);
 		draw(hw);
-		wait_for(' ');
+		wait_for(hw,' ');
 		wclear(hw);
 		cnt = 0;
 	    }
@@ -712,7 +715,7 @@ help()
     wmove(hw, MY_LINES-1, 0);
     wprintw(hw, spacemsg);
     draw(hw);
-    wait_for(' ');
+    wait_for(hw,' ');
     wclear(hw);
     draw(hw);
     wmove(cw, 0, 0);
@@ -887,55 +890,27 @@ u_level()
 
 shell()
 {
-    register int pid;
-    register char *sh;
-    int ret_status;
-
     /*
      * Set the terminal back to original mode
      */
-    sh = getenv("SHELL");
     wclear(hw);
     wmove(hw, MY_LINES-1, 0);
     draw(hw);
     endwin();
     in_shell = TRUE;
     fflush(stdout);
-    /*
-     * Fork and do a shell
-     */
-    while((pid = exfork()) < 0)
-	sleep(1);
-    if (pid == 0)
-    {
-	/*
-	 * Set back to original user, just in case
-	 */
-	setuid(getuid());
-	setgid(getgid());
-	execl(sh == NULL ? "/bin/sh" : sh, "shell", "-i", 0);
-	perror("No shelly");
-	_exit(-1);
-    }
-    else
-    {
-	void (*int_value)(),
-	    (*quit_value)();
+    
+    md_shellescape();
 
-	int_value = signal(SIGINT, SIG_IGN);
-	quit_value = signal(SIGQUIT, SIG_IGN);
-	while (wait(&ret_status) != pid)
-	    continue;
-	signal(SIGINT, int_value);
-	signal(SIGQUIT, int_value);
-	printf(retstr);
-	noecho();
-	crmode();
-	in_shell = FALSE;
-	wait_for('\n');
-	clearok(cw, TRUE);
-	touchwin(cw);
-    }
+    printf(retstr);
+    fflush(stdout);
+    noecho();
+    raw();
+    keypad(cw,1);
+    in_shell = FALSE;
+    wait_for(hw,'\n');
+    clearok(cw, TRUE);
+    touchwin(cw);
 }
 
 /*
@@ -946,7 +921,7 @@ bool mark;
 {
     register struct object *obj;
     register struct linked_list *item;
-    register char **guess, *elsewise;
+    register char **guess = NULL, *elsewise = NULL;
     register bool *know;
 
     if (mark) item = get_item(pack, "mark", ALL);
@@ -959,7 +934,7 @@ bool mark;
     obj = OBJPTR(item);
     switch (obj->o_type)
     {
-	when RING:
+	case RING:
 	    guess = r_guess;
 	    know = r_know;
 	    elsewise = (r_guess[obj->o_which] != NULL ?
@@ -983,7 +958,7 @@ bool mark;
 	    guess = m_guess;
 	    know = m_know;
 	    elsewise = (m_guess[obj->o_which] != NULL ?
-			m_guess[obj->o_which] : NULL);
+			m_guess[obj->o_which] : "nothing");
 	otherwise:
 	    if (!mark) {
 		msg("You can't call that anything.");

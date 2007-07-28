@@ -25,7 +25,9 @@
 #define HAVE__SPAWNL
 #define HAVE_SYS_TYPES_H
 #define HAVE_PROCESS_H
+#define HAVE_VSNPRINTF 1
 #elif defined(__CYGWIN__)
+#define HAVE_VSNPRINTF 1
 #define HAVE_SYS_TYPES_H 1
 #define HAVE_PWD_H 1
 #define HAVE_PWD_H 1
@@ -46,6 +48,7 @@
 #define HAVE_SPAWNL 1
 #define HAVE__SPAWNL 1
 #else /* POSIX */
+#define HAVE_VSNPRINTF 1
 #define HAVE_SYS_TYPES_H 1
 #undef HAVE_PROCESS_H
 #define HAVE_PWD_H 1
@@ -82,3 +85,35 @@
 #ifdef __DJGPP__
 #undef HAVE_GETPWUID /* DJGPP's limited version doesn't even work as documented */
 #endif
+
+int  md_chmod(char *filename, int mode);
+char *md_crypt(char *key, char *salt);
+int  md_dsuspchar();
+int  md_erasechar();
+char *md_gethomedir();
+char *md_getusername();
+int  md_getuid();
+char *md_getpass(char *prompt);
+int  md_getpid();
+char *md_getrealname(int uid);
+void md_init();
+int  md_killchar();
+void md_normaluser();
+void md_raw_standout();
+void md_raw_standend();
+int  md_readchar();
+int  md_setdsuspchar(int c);
+int  md_shellescape();
+void md_sleep(int s);
+int  md_suspchar();
+int  md_hasclreol();
+int  md_unlink(char *file);
+int  md_unlink_open_file(char *file, FILE *inf);
+void md_tstpsignal();
+void md_tstphold();
+void md_tstpresume();
+void md_ignoreallsignals();
+void md_onsignal_autosave();
+void md_onsignal_exit();
+void md_onsignal_default();
+int  md_issymlink(char *sp);

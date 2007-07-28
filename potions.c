@@ -217,14 +217,14 @@ bool cursed;
 lower_level(who)
 short who;
 {
-    int fewer, nsides;
+    int fewer, nsides = 0;
 
     if (--pstats.s_lvl == 0)
 	death(who);		/* All levels gone */
     msg("You suddenly feel less skillful.");
     pstats.s_exp /= 2;
     switch (player.t_ctype) {
-	when C_FIGHTER:	nsides = HIT_FIGHTER;
+	case C_FIGHTER:	nsides = HIT_FIGHTER;
 	when C_MAGICIAN:nsides = HIT_MAGICIAN;
 	when C_CLERIC:	nsides = HIT_CLERIC;
 	when C_THIEF:	nsides = HIT_THIEF;
@@ -243,7 +243,7 @@ int which;
 int flag;
 bool is_potion;
 {
-    register struct object *obj;
+    register struct object *obj = NULL;
     register struct linked_list *item, *titem;
     register struct thing *th;
     bool cursed, blessed;
@@ -269,8 +269,8 @@ bool is_potion;
 	/*
 	 * Calculate the effect it has on the poor guy.
 	 */
-	cursed = obj->o_flags & ISCURSED;
-	blessed = obj->o_flags & ISBLESSED;
+	cursed = (obj->o_flags & ISCURSED) != 0;
+	blessed = (obj->o_flags & ISBLESSED) != 0;
 
 	which = obj->o_which;
     }
@@ -281,7 +281,7 @@ bool is_potion;
 
     switch(which)
     {
-	when P_CLEAR:
+	case P_CLEAR:
 	    if (cursed) {
 		if (off(player, ISCLEAR))
 		{
@@ -378,7 +378,7 @@ bool is_potion;
 		    if (rnd(100) < 10) 
 			add_const(cursed);
 		    else switch (ctype) {
-			when C_FIGHTER: add_strength(cursed);
+			case C_FIGHTER: add_strength(cursed);
 			when C_MAGICIAN: add_intelligence(cursed);
 			when C_CLERIC:	add_wisdom(cursed);
 			when C_THIEF:	add_dexterity(cursed);
@@ -397,7 +397,7 @@ bool is_potion;
 		waddstr(cw, morestr);
 		overlay(mw, cw);
 		draw(cw);
-		wait_for(' ');
+		wait_for(cw,' ');
 		msg("");
 		if (is_potion) p_know[P_MFIND] = TRUE;
 	    }
@@ -463,7 +463,7 @@ bool is_potion;
 		    waddstr(cw, morestr);
 		    overlay(hw,cw);
 		    draw(cw);
-		    wait_for(' ');
+		    wait_for(cw,' ');
 		    msg("");
 		    break;
 		}
@@ -640,7 +640,7 @@ bool is_potion;
     else if (is_potion && 
 	     !p_know[which] && 
 	     askme &&
-	     (obj->o_flags & ISKNOW) == FALSE &&
+	     (obj->o_flags & ISKNOW) == 0 &&
 	     p_guess[which] == NULL)
     {
 	msg(terse ? "Call it: " : "What do you want to call it? ");

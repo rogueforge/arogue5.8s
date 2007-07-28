@@ -16,7 +16,6 @@
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
-#include <term.h>
 
 
 /*
@@ -30,7 +29,7 @@ int which_item, which_type;
     reg struct linked_list *item;
     reg struct object *obj;
     reg int wh;
-    reg char ch, newitem, newtype, whc, msz, *pt;
+    reg char ch, newitem, newtype = 0, whc, msz, *pt;
     WINDOW *thiswin;
 
     thiswin = cw;
@@ -55,7 +54,7 @@ int which_item, which_type;
 	wprintw(hw,"\n\nWhat do you want to create? ");
 	draw(hw);
 	do {
-	    ch = readchar();
+	    ch = wgetch(hw);
 	    if (ch == ESCAPE) {
 		restscr(cw);
 		return;
@@ -172,7 +171,7 @@ int which_item, which_type;
 	mvwaddstr(hw,MY_LINES - 1, 0, prbuf);
 	draw(hw);
 	do {
-	    ch = readchar();
+	    ch = wgetch(hw);
 	    if (ch == ESCAPE) {
 	        restscr(cw);
 	        msg("");
@@ -244,9 +243,9 @@ int which_item, which_type;
 		obj->o_flags |= ISBLESSED;
 	    m_know[wh] = TRUE;
 	    switch(wh) {
-		when MM_JUG:
+		case MM_JUG:
 		    switch(rnd(9)) {
-			when 0: obj->o_ac = P_PHASE;
+			case 0: obj->o_ac = P_PHASE;
 			when 1: obj->o_ac = P_CLEAR;
 			when 2: obj->o_ac = P_SEEINVIS;
 			when 3: obj->o_ac = P_HEALING;
@@ -397,7 +396,7 @@ bool create;
 	if ((num_monst -= num_lines) > 0) {
 	    mvwaddstr(hw, MY_LINES-1, 0, morestr);
 	    draw(hw);
-	    wait_for(' ');
+	    wait_for(hw,' ');
 	}
 
 	else {
@@ -439,9 +438,9 @@ passwd()
     mpos = 0;
     sp = buf;
     while ((c = readchar()) != '\n' && c != '\r' && c != '\033')
-	if (c == cur_term->Nttyb.c_cc[VKILL])
+	if (c == md_killchar())
 	    sp = buf;
-	else if (c == cur_term->Nttyb.c_cc[VERASE] && sp > buf)
+	else if (c == md_erasechar() && sp > buf)
 	    sp--;
 	else
 	    *sp++ = c;
@@ -594,7 +593,7 @@ teleport()
 
     count = 0;
     running = FALSE;
-    md_flushinp();
+    flushinp();
     return rm;
 }
 
@@ -617,7 +616,7 @@ struct linked_list *what;
 	item = what;
     obj = OBJPTR(item);
     switch (obj->o_type) {
-        when SCROLL:
+        case SCROLL:
 	    s_know[obj->o_which] = TRUE;
 	    if (s_guess[obj->o_which]) {
 		free(s_guess[obj->o_which]);

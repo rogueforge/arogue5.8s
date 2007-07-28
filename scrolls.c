@@ -69,7 +69,7 @@ genocide()
 	if ((num_monst -= num_lines) > 0) {
 	    mvwaddstr(hw, MY_LINES-1, 0, morestr);
 	    draw(hw);
-	    wait_for(' ');
+	    wait_for(hw,' ');
 	}
 
 	else {
@@ -114,7 +114,7 @@ register int which;
 int flag;
 bool is_scroll;
 {
-    register struct object *obj, *nobj;
+    register struct object *obj = NULL, *nobj;
     register struct linked_list *item, *nitem;
     register int i,j;
     register char ch, nch;
@@ -140,8 +140,8 @@ bool is_scroll;
 	detach(pack, item);
 
 	msg("As you read the scroll, it vanishes.");
-	cursed = obj->o_flags & ISCURSED;
-	blessed = obj->o_flags & ISBLESSED;
+	cursed = (obj->o_flags & ISCURSED) != 0;
+	blessed = (obj->o_flags & ISBLESSED) != 0;
 
 	which = obj->o_which;
     }
@@ -152,7 +152,7 @@ bool is_scroll;
 
 
     switch (which) {
-	when S_CONFUSE:
+	case S_CONFUSE:
 	    /*
 	     * Scroll of monster confusion.  Give him that power.
 	     */
@@ -418,7 +418,7 @@ bool is_scroll;
 	    for (i = 1; i < MY_LINES-2; i++)
 		for (j = 0; j < MY_COLS; j++)
 		{
-		    switch (nch = ch = mvwinch(hw, i, j))
+		    switch (nch = ch = CCHAR( mvwinch(hw, i, j) ))
 		    {
 			case SECRETDOOR:
 			    nch = secretdoor (i, j);
@@ -600,7 +600,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 	    }
 	when S_GENOCIDE:
 	    msg("You have been granted the boon of genocide!--More--");
-	    wait_for(' ');
+	    wait_for(cw,' ');
 	    msg("");
 	    genocide();
 	    if (is_scroll) s_know[S_GENOCIDE] = TRUE;
@@ -614,10 +614,10 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 		mpos = 0;
 		if (cursed) {
 		    switch(lb->o_type) {	/* ruin it completely */
-			when RING: if (lb->o_ac > 0) {
+			case RING: if (lb->o_ac > 0) {
 				    if (is_current(lb)) {
 					switch (lb->o_which) {
-					    when R_ADDWISDOM: 
+					    case R_ADDWISDOM: 
 						pstats.s_wisdom -= lb->o_ac;
 					    when R_ADDINTEL:  
 						pstats.s_intel -= lb->o_ac;
@@ -697,7 +697,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 		    flags = ISBLESSED;
 		}
 		switch(lb->o_type) {
-		    when RING:
+		    case RING:
 			if (lb->o_ac + howmuch > MAXENCHANT) {
 			    msg("The enchantment doesn't seem to work!");
 			    break;
@@ -708,7 +708,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 			    lb==cur_ring[RIGHT_1] || lb==cur_ring[RIGHT_2] ||
 			    lb==cur_ring[RIGHT_3] || lb==cur_ring[RIGHT_4]) {
 			    switch (lb->o_which) {
-				when R_ADDWISDOM: pstats.s_wisdom += howmuch;
+				case R_ADDWISDOM: pstats.s_wisdom += howmuch;
 				when R_ADDINTEL:  pstats.s_intel += howmuch;
 				when R_ADDSTR:    pstats.s_str += howmuch;
 				when R_ADDHIT:    pstats.s_dext += howmuch;
@@ -789,7 +789,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
     else if (is_scroll && 
 	     !s_know[which] && 
 	     askme &&
-	     (obj->o_flags & ISKNOW) == FALSE &&
+	     (obj->o_flags & ISKNOW) == 0 &&
 	     s_guess[which] == NULL) {
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, cw) == NORM)

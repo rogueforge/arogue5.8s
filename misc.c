@@ -14,10 +14,6 @@
 #include "rogue.h"
 
 /*
- * routines dealing specifically with miscellaneous magic
- */
-
-/*
  * See if a monster has some magic it can use.  Use it and return TRUE if so.
  */
 bool
@@ -34,9 +30,9 @@ register coord *monst_pos, *defend_pos;
 	obj = OBJPTR(pitem);
 	if (obj->o_type != RELIC) continue;	/* Only care about relics now */
 	switch (obj->o_which) {
-	    when MING_STAFF: {
+	    case MING_STAFF: {
 		static struct object missile = {
-		  MISSILE, {0,0}, "", 0, 0, "0d4 " , NULL, 0, WS_MISSILE, 100, 1
+		  MISSILE, {0,0}, "", 0, "", "0d4 " , NULL, 0, WS_MISSILE, 100, 1
 		};
 
 		if (shoot_dir != NULL) {
@@ -52,7 +48,7 @@ register coord *monst_pos, *defend_pos;
 		    char *name;
 
 		    switch (rnd(3)) { /* Select a function */
-			when 0:	   name = "lightning bolt";
+			case 0:	   name = "lightning bolt";
 			when 1:	   name = "flame";
 			otherwise: name = "ice";
 		    }
@@ -147,7 +143,7 @@ do_bag(item)
 register struct linked_list *item;
 {
 
-    register struct linked_list *titem;
+    register struct linked_list *titem = NULL;
     register struct object *obj;
     bool doit = TRUE;
 
@@ -169,7 +165,7 @@ register struct linked_list *item;
 		    break;
 		}
 		switch (obj->o_which) {
-		when MM_BEAKER: titem = get_item(pack, "put in", POTION);
+		case MM_BEAKER: titem = get_item(pack, "put in", POTION);
 		when MM_BOOK:   titem = get_item(pack, "put in", SCROLL);
 		}
 		if (titem == NULL)
@@ -186,7 +182,7 @@ register struct linked_list *item;
 		
 	    when '4': 
 		switch (obj->o_which) {
-		when MM_BEAKER: 
+		case MM_BEAKER: 
 		    titem = get_item(obj->contents,"quaff",ALL);
 		    if (titem == NULL)
 			break;
@@ -223,13 +219,13 @@ register struct linked_list *item;
 		wprintw(hw,"[3]\tTake something out of the %s\n",
 			m_magic[obj->o_which].mi_name);
 		switch(obj->o_which) {
-		    when MM_BEAKER: waddstr(hw,"[4]\tQuaff a potion\n");
+		    case MM_BEAKER: waddstr(hw,"[4]\tQuaff a potion\n");
 		    when MM_BOOK:   waddstr(hw,"[4]\tRead a scroll\n");
 		}
 		waddstr(hw,"[ESC]\tLeave this menu\n");
 		mvwaddstr(hw, MY_LINES-1, 0, spacemsg);
 		draw(hw);
-		wait_for (' ');
+		wait_for (hw,' ');
 		clearok(cw, TRUE);
 		touchwin(cw);
 	}
@@ -286,7 +282,7 @@ register struct object *obj;
     if (!(obj->o_flags & ISKNOW))
 	return (m_magic[obj->o_which].mi_name);
     switch (obj->o_which) {
-	when MM_BRACERS:
+	case MM_BRACERS:
 	case MM_PROTECT:
 	    strcat(buf, num(obj->o_ac, 0));
 	    strcat(buf, " ");
@@ -303,7 +299,7 @@ register struct object *obj;
     }
     strcat(buf, m_magic[obj->o_which].mi_name);
     switch (obj->o_which) {
-	when MM_JUG:
+	case MM_JUG:
 	    if (obj->o_ac == JUG_EMPTY)
 		strcat(buf1, " [empty]");
 	    else if (p_know[obj->o_ac])
@@ -333,7 +329,7 @@ register struct object *obj;
 			  obj->o_charges == 1 ? "" : "s");
 	when MM_SKILLS:
 	    switch (obj->o_ac) {
-	    when C_MAGICIAN:	strcpy(buf1, " [magic user]");
+	    case C_MAGICIAN:	strcpy(buf1, " [magic user]");
 	    when C_FIGHTER:	strcpy(buf1, " [fighter]");
 	    when C_CLERIC:	strcpy(buf1, " [cleric]");
 	    when C_THIEF:	strcpy(buf1, " [thief]");
@@ -403,7 +399,7 @@ use_emori()
 
     /* We now must have a selection between 1 and 4 */
     switch (selection) {
-	when '1':	/* Fly */
+	case '1':	/* Fly */
 	    if (on(player, ISFLY)) {
 		extinguish(land);	/* Extinguish in case of potion */
 		msg("%slready flying.", terse ? "A" : "You are a");
@@ -448,8 +444,8 @@ use_emori()
 use_mm(which)
 int which;
 {
-    register struct object *obj;
-    register struct linked_list *item;
+    register struct object *obj = NULL;
+    register struct linked_list *item = NULL;
     bool cursed, blessed, is_mm;
     char buf[LINELEN];
 
@@ -466,15 +462,15 @@ int which;
 	    return;
 
 	obj = OBJPTR(item);
-	cursed = obj->o_flags & ISCURSED;
-	blessed = obj->o_flags & ISBLESSED;
+	cursed = (obj->o_flags & ISCURSED) != 0;
+	blessed = (obj->o_flags & ISBLESSED) != 0;
 	which = obj->o_which;
     }
 
     if (obj->o_type == RELIC) {		/* An artifact */
 	is_mm = FALSE;
 	switch (obj->o_which) {
-	    when EMORI_CLOAK:
+	    case EMORI_CLOAK:
 		use_emori();
 	    when BRIAN_MANDOLIN:
 		/* Put monsters around us to sleep */
@@ -494,7 +490,7 @@ int which;
 	 * the jug of alchemy manufactures potions when you drink
 	 * the potion it will make another after a while
 	 */
-	when MM_JUG:
+	case MM_JUG:
 	    if (obj->o_ac == JUG_EMPTY) {
 		msg("The jug is empty");
 		break;
@@ -601,7 +597,7 @@ int which;
 	    if (!save(VS_POISON, &player, 0)) {
 		msg ("You choke to death!!! --More--");
 		pstats.s_hpt = -1; /* in case he hangs up the phone */
-		wait_for(' ');
+		wait_for(cw,' ');
 		death(D_CHOKE);
 	    }
 	    else {
@@ -727,7 +723,7 @@ int which;
     else if (is_mm && 
 	     !m_know[which] && 
 	     askme &&
-	     (obj->o_flags & ISKNOW) == FALSE &&
+	     (obj->o_flags & ISKNOW) == 0 &&
 	     m_guess[which] == NULL) {
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, cw) == NORM) {

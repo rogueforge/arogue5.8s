@@ -22,7 +22,6 @@
  */
 buy_it()
 {
-	reg int wh;
 	struct linked_list *item;
 	struct object *obj;
 	long wo;
@@ -95,7 +94,7 @@ reg struct object *obj;
 		if (wh < MAXMM) {
 		    worth = m_magic[wh].mi_worth;
 		    switch (wh) {
-			when MM_BRACERS:	worth += 40  * obj->o_ac;
+			case MM_BRACERS:	worth += 40  * obj->o_ac;
 			when MM_PROTECT:	worth += 60  * obj->o_ac;
 			when MM_DISP:		/* ac already figured in price*/
 			otherwise:		worth += 20  * obj->o_ac;
@@ -128,7 +127,7 @@ price_it()
 {
 	reg struct linked_list *item;
 	reg struct object *obj;
-	reg int wo, ch;
+	reg int wo;
 
 
 	if ((item = get_item(pack, "price", ALL)) == NULL)

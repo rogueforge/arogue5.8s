@@ -239,7 +239,7 @@ bool
 maze_view(y, x)
 int y, x;
 {
-    register int start, goal, delta, ycheck, xcheck, absy, absx, see_radius;
+    register int start, goal, delta, ycheck = 0, xcheck = 0, absy, absx, see_radius;
     register bool row;
     char ch;	/* What we are standing on (or near) */
 
@@ -250,8 +250,8 @@ int y, x;
     if (absx < 0) absx = -absx;
 
     /* If we are standing in a wall, we can see a bit more */
-    switch (ch = winat(hero.y, hero.x)) {
-	when '|':
+    switch (ch = CCHAR( winat(hero.y, hero.x) )) {
+	case '|':
 	case '-':
 	case WALL:
 	case SECRETDOOR:
@@ -288,7 +288,7 @@ int y, x;
 	if (row) {
 	    /* See if above us it okay first */
 	    switch (winat(ycheck, start)) {
-		when '|':
+		case '|':
 		case '-':
 		case WALL:
 		case DOOR:
@@ -303,7 +303,7 @@ int y, x;
 	else {
 	    /* See if above us it okay first */
 	    switch (winat(start, xcheck)) {
-		when '|':
+		case '|':
 		case '-':
 		case WALL:
 		case DOOR:

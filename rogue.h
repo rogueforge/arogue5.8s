@@ -12,28 +12,9 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
-#define reg     register        /* register abbr.       */
+#define reg	register	/* register abbr.	*/
 #define NOOP(x) (x += 0)
 #define CCHAR(x) ( (char) (x & A_CHARTEXT) )
-
-/*
- * Rogue definitions and variable declarations
- *
- */
-
-#ifdef BSD
-#undef tolower(c)
-#define _tolower(c)	((c)-'A'+'a')
-extern char tolower();
-#undef toupper(c)
-#define _toupper(c)	((c)-'a'+'A')
-extern char toupper();
-#define strchr index
-
-#define exfork vfork	/* Better way to do a fork followed by an exec */
-#else
-#define exfork fork	/* Standard fork with no paging available */
-#endif
 
 #define MY_LINES	 (LINES > 30 ? 30 : LINES)
 #define MY_COLS	 	 (COLS >  80 ? 80 : COLS)
@@ -42,8 +23,8 @@ extern char toupper();
  * Maximum number of different things
  */
 
-#define MAXDAEMONS      10
-#define MAXFUSES        20
+#define MAXDAEMONS	10
+#define MAXFUSES	20
 
 #define NCOLORS         45
 #define NSTONES         58
@@ -97,7 +78,7 @@ extern char toupper();
  * stuff to do with encumberance
  */
 #define NORMENCB	1500	/* normal encumberance */
-#define F_OK		 0	/* have plenty of food in stomach */
+#define F_OKAY		 0	/* have plenty of food in stomach */
 #define F_HUNGRY	 1	/* player is hungry */
 #define F_WEAK		 2	/* weak from lack of food */
 #define F_FAINT		 3	/* fainting from lack of food */
@@ -199,6 +180,8 @@ extern char toupper();
 #define detach(a, b) _detach(&a, b)
 #define o_free_list(a) _o_free_list(&a)
 #define t_free_list(a) _t_free_list(&a)
+#undef max /* PDCurses defines these */
+#undef min /* PDCurses defines these */
 #define max(a, b) ((a) > (b) ? (a) : (b))
 #define min(a, b) ((a) < (b) ? (a) : (b))
 #define on(thing, flag) \
@@ -244,8 +227,6 @@ extern char toupper();
 	     (on(*monst, CANFALL) && !ISWEARING(R_ALERT)))
 #define is_stealth(tp) \
     (rnd(25) < (tp)->t_stats.s_dext || (tp == &player && ISWEARING(R_STEALTH)))
-
-#define flushout() ioctl(_tty_ch,TCFLSH,0)
 
 #define has_light(rp) (((rp)->r_flags & HASFIRE) || ISWEARING(R_LIGHT))
 #define mi_wght mi_worth
@@ -548,6 +529,9 @@ extern char toupper();
 #define CANFALL		0x50002000	/* Can it fall on the hero? */
 #define CANBURDEN	0x50004000	/* Can it add to the burden of the hero? */
 #define CANFEXPLODE	0x50010000	/* Can it explode and freeze the hero? */
+#define ISREADY		0x60000001
+#define ISDEAD		0x60000002
+#define ISELSEWHERE	0x60000004
 
 /* Masks for choosing the right flag */
 #define FLAGMASK     0xf0000000
@@ -796,10 +780,10 @@ extern char toupper();
  */
 
 struct delayed_action {
-    int d_type;
-    int (*d_func)();
-    int d_arg;
-    int d_time;
+	int d_type;
+	int (*d_func)();
+	int d_arg;
+	int d_time;
 };
 
 /*
@@ -897,7 +881,7 @@ struct stats {
     int s_hpt;				/* Hit points */
     int s_pack;				/* current weight of his pack */
     int s_carry;			/* max weight he can carry */
-    char *s_dmg;			/* String describing damage done */
+    char s_dmg[30];			/* String describing damage done */
 };
 
 /*
@@ -964,8 +948,8 @@ struct object {
     coord o_pos;			/* Where it lives on the screen */
     char *o_text;			/* What it says if you read it */
     char o_launch;			/* What you need to launch it */
-    char *o_damage;			/* Damage if used like sword */
-    char *o_hurldmg;			/* Damage if thrown */
+    char o_damage[8];			/* Damage if used like sword */
+    char o_hurldmg[8];			/* Damage if thrown */
     struct linked_list *contents;	/* contents of this object */
     int o_count;			/* Count for plural objects */
     int o_which;			/* Which object of a type it is */
@@ -1023,13 +1007,13 @@ struct object		*wield_weap();
 struct room		*roomin();
 struct trap		*trap_at();
 
+void    quit(int sig), tstp(int sig), auto_save(int sig), bugkill(int sig), endit(int sig);
 char	*tr_name(), *new(),
 	*vowelstr(), *inv_name(),
 	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name(),
 	*weap_name(), *misc_name();
 coord	*rndmove(), *can_shoot(), *fallpos();
 short	randmonster(), id_monst();
-void    quit(int sig), tstp(int sig), auto_save(int sig), bugkill(int sig), endit(int sig);
 int	wghtchk(), nohaste(), res_strength(),
 	doctor(), runners(), swander(), unconfuse(), unsee(), fumble(),
 	unclrhead(), unphase(), noslow(), rollwand(), stomach(), sight(),
@@ -1041,7 +1025,7 @@ bool	blue_light(), can_blink(), creat_mons(), add_pack(),
 	straight_shot(), maze_view(), lit_room(), get_delta(), save_file(),
 	save_game();
 long	check_level();
-void	byebye(), genmonsters();
+void	byebye(int sig), genmonsters();
 int     land(), undance();
 
 
@@ -1063,7 +1047,6 @@ extern void md_init();
 /*
  * Now all the global variables
  */
-
 extern struct trap traps[];
 extern struct h_list helpstr[];
 extern struct h_list wiz_help[];
@@ -1159,7 +1142,7 @@ extern char *ws_made[];			/* What sticks are made of */
 extern char *release;			/* Release number of rogue */
 extern char whoami[];			/* Name of player */
 extern char fruit[];			/* Favorite fruit */
-extern char huh[];			/* The last message printed */
+extern char huh[LINELEN];		/* The last message printed */
 extern char *s_guess[];			/* Players guess at what scroll is */
 extern char *p_guess[];			/* Players guess at what potion is */
 extern char *r_guess[];			/* Players guess at what ring is */
@@ -1172,6 +1155,7 @@ extern char home[];			/* User's home directory */
 extern WINDOW *cw;			/* Window that the player sees */
 extern WINDOW *hw;			/* Used for the help command */
 extern WINDOW *mw;			/* Used to store mosnters */
+extern WINDOW *msgw;			/* Used to display messages */
 extern bool pool_teleport;		/* just teleported from a pool */
 extern bool inwhgt;			/* true if from wghtchk() */
 extern bool running;			/* True if player is running */

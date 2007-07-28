@@ -99,7 +99,7 @@ bool get_spells;
     register int i, j, add = 0;
     register unsigned long exp;
     long retval;	/* Return value */
-    int nsides;
+    int nsides = 0;
 
     /* See if we are past the doubling stage */
     exp = e_levels[player.t_ctype].cap;
@@ -119,7 +119,7 @@ bool get_spells;
     }
     if (++i > pstats.s_lvl) {
 	switch (player.t_ctype) {
-	    when C_FIGHTER:	nsides = 10;
+	    case C_FIGHTER:	nsides = 10;
 	    when C_MAGICIAN:	nsides = 4;
 	    when C_CLERIC:	nsides = 8;
 	    when C_THIEF:	nsides = 6;
@@ -466,7 +466,7 @@ int range;
 			    ret.y < 1 || ret.y > MY_LINES - 3)
 				continue; /* off the screen? */
 
-			ch = winat(ret.y, ret.x);
+			ch = CCHAR( winat(ret.y, ret.x) );
 
 			/*
 			 * Check to make certain the spot is valid
@@ -555,7 +555,7 @@ get_dir()
 	gotit = TRUE;
 	switch (readchar())
 	{
-	    when 'h': case'H': delta.y =  0; delta.x = -1;
+	    case 'h': case'H': delta.y =  0; delta.x = -1;
 	    when 'j': case'J': delta.y =  1; delta.x =  0;
 	    when 'k': case'K': delta.y = -1; delta.x =  0;
 	    when 'l': case'L': delta.y =  0; delta.x =  1;
@@ -606,7 +606,7 @@ register struct object *obj;
     /* Is it a "current" relic? */
     if (obj->o_type == RELIC) {
 	switch (obj->o_which) {
-	    when MUSTY_DAGGER:
+	    case MUSTY_DAGGER:
 	    case EMORI_CLOAK:
 	    case HEIL_ANKH:
 	    case YENDOR_AMULET:
@@ -673,14 +673,14 @@ bool runend;	/* At end of a run -- for mazes */
 	    if (y < 1 || y > MY_LINES - 3) continue;
 
 	    /* See what's there -- ignore monsters, just see what they're on */
-	    savech = mvwinch(mw, y, x);
+	    savech = CCHAR( mvwinch(mw, y, x) );
 	    waddch(mw, ' ');
 	    ch = show(y, x);
 	    mvwaddch(mw, y, x, savech);	/* Restore monster */
 
 	    if (do_blank && (y != hero.y || x != hero.x))
 		switch (ch) {
-		    when DOOR:
+		    case DOOR:
 		    case SECRETDOOR:
 		    case PASSAGE:
 		    case STAIRS:
@@ -747,7 +747,7 @@ bool runend;	/* At end of a run -- for mazes */
 			msg("Beware!  You may not be familiar with the %s nearby.", monsters[tp->t_index].m_name);
 			mon_know[tp->t_index] = TRUE;
 		}
-		tp->t_oldch = mvinch(y, x);
+		tp->t_oldch = CCHAR( mvinch(y, x) );
 		if (isatrap(tp->t_oldch)) {
 		    register struct trap *trp = trap_at(y, x);
 
@@ -792,7 +792,7 @@ bool runend;	/* At end of a run -- for mazes */
 	    {
 		switch (runch)
 		{
-		    when 'h':
+		    case 'h':
 			if (x == hero.x + 1)
 			    continue;
 		    when 'j':
@@ -869,7 +869,7 @@ bool runend;	/* At end of a run -- for mazes */
     if (do_light && !running && lit_room(rp)) light(&hero);
 
     if (punished) {
-		ch = winat(heavy_ball.y, heavy_ball.x);
+		ch = CCHAR( winat(heavy_ball.y, heavy_ball.x) );
 		if (!isalpha(ch))
 			mvwaddch(cw, heavy_ball.y, heavy_ball.x, HEAVY_BALL);
 		else
@@ -891,7 +891,7 @@ bool runend;	/* At end of a run -- for mazes */
 raise_level(get_spells)
 bool get_spells;
 {
-    long test;	/* Next level -- be sure it is not an overflow */
+    unsigned long test;	/* Next level -- be sure it is not an overflow */
 
     test = check_level(FALSE);	/* Get next boundary */
 
@@ -927,7 +927,7 @@ int adj;		/* saving throw adjustment */
     level = who->t_stats.s_lvl;
     need = st_matrix[who->t_ctype][which];
     switch (who->t_ctype) {
-    when C_FIGHTER:
+    case C_FIGHTER:
 	need -= (level-1) / 2;
     when C_MAGICIAN:
 	need -= 2 * (level-1) / 5;
@@ -993,14 +993,12 @@ register char *s1, *s2;
 register int len;
 {
     register char *sp;
-#if USG5_0
-    char *unctrl();
-#endif
 
     while (len--)
     {
-	strcpy(s1, (sp = (char*) unctrl(*s2++)));
+	strcpy(s1, (sp = (char *) unctrl(*s2)));
 	s1 += strlen(sp);
+        s2++;
     }
     *s1 = '\0';
 }
@@ -1014,11 +1012,11 @@ char *
 tr_name(ch)
 char ch;
 {
-    register char *s;
+    register char *s = NULL;
 
     switch (ch)
     {
-	when TRAPDOOR:
+	case TRAPDOOR:
 	    s = terse ? "A trapdoor." : "You found a trapdoor.";
 	when BEARTRAP:
 	    s = terse ? "A beartrap." : "You found a beartrap.";

@@ -116,7 +116,7 @@ totalenc()
 
 	wtotal = NORMENCB + playenc();
 	switch(hungry_state) {
-		case F_OK:
+		case F_OKAY:
 		case F_HUNGRY:	;			/* no change */
 		when F_WEAK:	wtotal -= wtotal / 10;	/* 10% off weak */
 		when F_FAINT:	wtotal /= 2;		/* 50% off faint */
@@ -142,7 +142,7 @@ wghtchk()
 
 	inwhgt = TRUE;
 	if (pstats.s_pack > pstats.s_carry) {
-	    ch = mvwinch(stdscr, hero.y, hero.x);
+	    ch = CCHAR( mvwinch(stdscr, hero.y, hero.x) );
 	    if((ch != FLOOR && ch != PASSAGE)) {
 		extinguish(wghtchk);
 		fuse(wghtchk,TRUE,1,AFTER);

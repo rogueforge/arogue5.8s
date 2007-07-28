@@ -2018,7 +2018,8 @@ rs_write_thing(FILE *savef, struct thing *t)
         t_dest can be:
         0,0: NULL
         0,1: location of hero
-        0,3: global coord 'delta'
+	0,2: location of shop_door
+        0,3: location of shk_pos
         1,i: location of a thing (monster)
         2,i: location of an object
         3,i: location of gold in a room
@@ -2031,6 +2032,16 @@ rs_write_thing(FILE *savef, struct thing *t)
     {
         rs_write_int(savef,0);
         rs_write_int(savef,1);
+    }
+    else if (t->t_dest == &shop_door)
+    {
+        rs_write_int(savef,0);
+	rs_write_int(savef,2);
+    }
+    else if (t->t_dest == &shk_pos)
+    {
+        rs_write_int(savef,0);
+	rs_write_int(savef,3);
     }
     else if (t->t_dest != NULL)
     {
@@ -2103,6 +2114,8 @@ rs_read_thing(int inf, struct thing *t)
 	t_dest can be (listid,index):
 	    0,0: NULL
             0,1: location of hero
+	    0,2: location of shop_door
+            0,3: location of shk_pos
             1,i: location of a thing (monster)
             2,i: location of an object
             3,i: location of gold in a room
@@ -2119,6 +2132,10 @@ rs_read_thing(int inf, struct thing *t)
     {
 	if (index == 1)
 	    t->t_dest = &hero;
+	else if (index == 2)
+	    t->t_dest = &shop_door;
+	else if (index == 3)
+	    t->t_dest = &shk_pos;
         else
 	    t->t_dest = NULL;
     }

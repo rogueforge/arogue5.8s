@@ -18,7 +18,6 @@
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
-#include <term.h>
 
 #define	NUM_OPTS	(sizeof optlist / sizeof (OPTION))
 
@@ -29,7 +28,7 @@
 struct optstruct {
     char	*o_name;	/* option name */
     char	*o_prompt;	/* prompt for interactive entry */
-    int		*o_opt;		/* pointer to thing to set */
+    int 	*o_opt;		/* pointer to thing to set */
     int		(*o_putfunc)();	/* function to print value */
     int		(*o_getfunc)();	/* function to get value interactively */
 };
@@ -118,7 +117,7 @@ register int oy, ox;
     {
 	wmove(win, oy, ox);
 	draw(win);
-	switch (readchar())
+	switch (wgetch(win))
 	{
 	    case '\n':
 	    case '\r':
@@ -158,7 +157,7 @@ WINDOW *win;
     {
 	wmove(win, oy, ox);
 	draw(win);
-	switch (readchar())
+	switch (wgetch(win))
 	{
 	    case 't':
 	    case 'T':
@@ -208,7 +207,7 @@ WINDOW *win;
      * loop reading in the string, and put it in a temporary buffer
      */
     for (sp = buf;
-	(c = readchar()) != '\n'	&& 
+	(c = wgetch(win)) != '\n'	&& 
 	c != '\r'			&& 
 	c != '\033'			&& 
 	c != '\007'			&&
@@ -217,19 +216,19 @@ WINDOW *win;
     {
 	if (c == -1)
 	    continue;
-	else if (c == cur_term->Nttyb.c_cc[VERASE]) /* process erase character */
+	else if (c == md_erasechar()) /* process erase character */
 	{
 	    if (sp > buf)
 	    {
 		register int i;
 
 		sp--;
-		for (i = strlen(unctrl(*sp)); i; i--)
+		for (i = (int) strlen(unctrl(*sp)); i; i--)
 		    waddch(win, '\b');
 	    }
 	    continue;
 	}
-	else if (c == cur_term->Nttyb.c_cc[VKILL])  /* process kill character */
+	else if (c == md_killchar()) /* process kill character */
 	{
 	    sp = buf;
 	    wmove(win, oy, ox);
@@ -256,7 +255,7 @@ WINDOW *win;
     waddch(win, '\n');
     draw(win);
     if (win == cw)
-	mpos += sp - buf;
+	mpos += (int)(sp - buf);
     if (c == '-')
 	return MINUS;
     else if (c == '\033' || c == '\007')
@@ -280,7 +279,7 @@ option()
     /*
      * Display current values of options
      */
-    for (op = optlist; op < &optlist[NUM_OPTS]; op++)
+    for (op = optlist; op <= &optlist[NUM_OPTS-1]; op++)
     {
 	waddstr(hw, op->o_prompt);
 	(*op->o_putfunc)(op->o_opt, hw);
@@ -290,14 +289,14 @@ option()
      * Set values
      */
     wmove(hw, 0, 0);
-    for (op = optlist; op < &optlist[NUM_OPTS]; op++)
+    for (op = optlist; op <= &optlist[NUM_OPTS-1]; op++)
     {
 	waddstr(hw, op->o_prompt);
 	if ((retval = (*op->o_getfunc)(op->o_opt, hw)))
 	    if (retval == QUIT)
 		break;
 	    else if (op > optlist) {	/* MINUS */
-		wmove(hw, (op - optlist) - 1, 0);
+		wmove(hw, (int)(op - optlist) - 1, 0);
 		op -= 2;
 	    }
 	    else	/* trying to back up beyond the top */
@@ -312,7 +311,7 @@ option()
      */
     mvwaddstr(hw, MY_LINES-1, 0, spacemsg);
     draw(hw);
-    wait_for(' ');
+    wait_for(hw,' ');
     clearok(cw, TRUE);
     touchwin(cw);
     after = FALSE;
@@ -340,11 +339,11 @@ register char *str;
 	 */
 	for (sp = str; isalpha(*sp); sp++)
 	    continue;
-	len = sp - str;
+	len = (int)(sp - str);
 	/*
 	 * Look it up and deal with it
 	 */
-	for (op = optlist; op < &optlist[NUM_OPTS]; op++)
+	for (op = optlist; op <= &optlist[NUM_OPTS-1]; op++)
 	    if (EQSTR(str, op->o_name, len))
 	    {
 		if (op->o_putfunc == put_bool)	/* if option is a boolean */
@@ -380,9 +379,9 @@ register char *str;
 			strcpy((char *)op->o_opt, value);
 
 		    else if (*op->o_opt == -1) { /* Only init ability once */
-			register int len = strlen(value);
+			register int len = (int) strlen(value);
 
-			if (isupper(value[0])) value[0] = _tolower(value[0]);
+			if (isupper(value[0])) value[0] = tolower(value[0]);
 			if (EQSTR(value, "fighter", len))
 				*op->o_opt = C_FIGHTER;
 			else if (EQSTR(value, "magic", min(len, 5)))
@@ -425,7 +424,7 @@ WINDOW *win;
     char *abil;
 
     switch (*ability) {
-	when C_MAGICIAN:abil = "Magic User";
+	case C_MAGICIAN:abil = "Magic User";
 	when C_FIGHTER:	abil = "Fighter";
 	when C_CLERIC:	abil = "Cleric";
 	when C_THIEF:	abil = "Thief";

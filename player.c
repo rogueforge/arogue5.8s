@@ -63,7 +63,7 @@ affect()
 
     /* Can cleric kill it? */
     if (pstats.s_lvl >= 3 * tp->t_stats.s_lvl) {
-	long test;	/* For overflow check */
+	unsigned long test;	/* For overflow check */
 
 	msg("You have destroyed %s%s.", see ? "the " : "it", see ? mname : "");
 	test = pstats.s_exp + tp->t_stats.s_exp;
@@ -78,7 +78,7 @@ affect()
     /* Can cleric turn it? */
     if (rnd(100) + 1 >
 	 (100 * ((2 * tp->t_stats.s_lvl) - pstats.s_lvl)) / pstats.s_lvl) {
-	long test;	/* Overflow test */
+	unsigned long test;	/* Overflow test */
 
 	/* Make the monster flee */
 	turn_on(*tp, WASTURNED);	/* No more fleeing after this */
@@ -220,7 +220,7 @@ cast()
     }
 
     if (!nohw) {
-	which_spell = (int) (readchar() - 'a');
+	which_spell = (int) (wgetch(hw) - 'a');
 	while (which_spell < 0 || which_spell >= num_spells) {
 	    if (which_spell == (int) ESCAPE - (int) 'a') {
 		after = FALSE;
@@ -230,7 +230,7 @@ cast()
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed spells. ");
 	    draw(hw);
-	    which_spell = (int) (readchar() - 'a');
+	    which_spell = (int) (wgetch(hw) - 'a');
 	}
     }
 
@@ -244,7 +244,7 @@ cast()
 	mvwaddstr(hw, 0, 0, "Your spell is successful.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw,' ');
     }
     if (magic_spells[which_spell].s_type == TYP_POTION)
         quaff(	magic_spells[which_spell].s_which,
@@ -427,7 +427,7 @@ pray()
     }
 
     if (!nohw) {
-	which_prayer = (int) (readchar() - 'a');
+	which_prayer = (int) (wgetch(hw) - 'a');
 	while (which_prayer < 0 || which_prayer >= num_prayers) {
 	    if (which_prayer == (int) ESCAPE - (int) 'a') {
 		after = FALSE;
@@ -437,7 +437,7 @@ pray()
 	    wclrtoeol(hw);
 	    mvwaddstr(hw, 0, 0, "Please enter one of the listed prayers.");
 	    draw(hw);
-	    which_prayer = (int) (readchar() - 'a');
+	    which_prayer = (int) (wgetch(hw) - 'a');
 	}
     }
 
@@ -453,7 +453,7 @@ pray()
 	mvwaddstr(hw, 0, 0, "Your prayer has been granted.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw,' ');
     }
     if (cleric_spells[which_prayer].s_type == TYP_POTION)
 	quaff(		cleric_spells[which_prayer].s_which,
@@ -523,7 +523,7 @@ steal()
 	 5*(tp->t_stats.s_lvl - 3))) {
 	register struct linked_list *s_item, *pack_ptr;
 	int count = 0;
-	long test;	/* Overflow check */
+	unsigned long test;	/* Overflow check */
 
 	s_item = NULL;	/* Start stolen goods out as nothing */
 
@@ -575,7 +575,6 @@ steal()
 		if (!isinvisible)
 		    msg("The %s looks insulted and leaves", mname);
 		killed(item, FALSE, FALSE);
-		monst_dead = item;
 	    }
 	    else
 	        runto(tp, &hero);

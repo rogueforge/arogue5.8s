@@ -35,8 +35,10 @@ msg(char *fmt, ...)
      */
     if (*fmt == '\0')
     {
-	wmove(cw, 0, 0);
-	wclrtoeol(cw);
+	overwrite(cw,msgw);
+	wmove(msgw, 0, 0);
+	clearok(msgw, FALSE);
+	draw(msgw);
 	mpos = 0;
 	return;
     }
@@ -44,7 +46,7 @@ msg(char *fmt, ...)
      * otherwise add to the message and flush it out
      */
     va_start(ap,fmt);
-    doadd(fmt,ap);
+    doadd(fmt, ap);
     va_end(ap);
     endmsg();
 }
@@ -56,7 +58,7 @@ addmsg(char *fmt, ...)
 {
     va_list ap;
     va_start(ap,fmt);
-    doadd(fmt,ap);
+    doadd(fmt, ap);
     va_end(ap);
 }
 
@@ -66,28 +68,45 @@ addmsg(char *fmt, ...)
  */
 endmsg()
 {
-    strcpy(huh, msgbuf);
+    strncpy(huh, msgbuf, sizeof(huh));
+
+    huh[ sizeof(huh) - 1 ] = 0;
+
     if (mpos)
     {
-	wmove(cw, 0, mpos);
-	waddstr(cw, morestr);
+	wmove(msgw, 0, mpos);
+	waddstr(msgw, morestr);
 	draw(cw);
-	wait_for(' ');
+	draw(msgw);
+	wait_for(msgw,' ');
+	overwrite(cw,msgw);
+	wmove(msgw,0,0);
+	touchwin(cw);
     }
-    mvwaddstr(cw, 0, 0, msgbuf);
-    wclrtoeol(cw);
+    else {
+	overwrite(cw,msgw);
+	wmove(msgw,0,0);
+    }
+    waddstr(msgw, msgbuf);
     mpos = newpos;
     newpos = 0;
+    msgbuf[0] = '\0';
     draw(cw);
+    clearok(msgw, FALSE);
+    draw(msgw);
 }
 
 doadd(char *fmt, va_list ap)
 {
     /*
-     * Do the printf into buf
+     * Do the sprintf into newmsg and append to msgbuf
      */
+#ifdef HAVE_VSNPRINTF
     vsnprintf(&msgbuf[newpos], sizeof(msgbuf)-newpos-1, fmt, ap);
-    newpos = strlen(msgbuf);
+#else
+    vsprintf(&msgbuf[newpos], fmt, ap);
+#endif
+    newpos = (int) strlen(msgbuf);
 }
 
 /*
@@ -105,12 +124,12 @@ register struct thing *flgptr;
     char ch;
 
     /* What is here?  Don't check monster window if MONSTOK is set */
-    if (can_on_monst == MONSTOK) ch = mvinch(y, x);
-    else ch = winat(y, x);
+    if (can_on_monst == MONSTOK) ch = CCHAR( mvinch(y, x) );
+    else ch = CCHAR( winat(y, x) );
 
     switch (ch)
     {
-	when ' ':
+	case ' ':
 	case '|':
 	case '-':
 	case SECRETDOOR:
@@ -171,25 +190,9 @@ readchar()
         quit(0);
         return(27);
     }
-    
+
     return(ch);
 }
-
-#if USG5_0
-/*
- * unctrl:
- *	Print a readable version of a certain character
- */
-
-char *
-unctrl(ch)
-char ch;
-{
-    extern char *_unctrl[];		/* Defined in curses library */
-
-    return _unctrl[ch&0177];
-}
-#endif
 
 /*
  * status:
@@ -200,7 +203,7 @@ status(display)
 bool display;	/* is TRUE, display unconditionally */
 {
     register struct stats *stat_ptr, *max_ptr;
-    register int oy, ox, temp;
+    register int oy = 0, ox = 0, temp;
     register char *pb;
     static char buf[LINELEN];
     static int hpwidth = 0, s_hungry = -1;
@@ -313,7 +316,7 @@ line_two:
     mvwaddstr(cw, MY_LINES - 1, 0, buf);
     switch (hungry_state)
     {
-	when F_OK: ;
+	case F_OKAY: ;
 	when F_HUNGRY:
 	    waddstr(cw, "  Hungry");
 	when F_WEAK:
@@ -368,16 +371,17 @@ ministat()
  *	Sit around until the guy types the right key
  */
 
-wait_for(ch)
+wait_for(win,ch)
+WINDOW *win;
 register char ch;
 {
     register char c;
 
     if (ch == '\n')
-        while ((c = readchar()) != '\n' && c != '\r')
+        while ((c = wgetch(win)) != '\n' && c != '\r')
 	    continue;
     else
-        while (readchar() != ch)
+        while (wgetch(win) != ch)
 	    continue;
 }
 
@@ -394,7 +398,7 @@ char *message;
     touchwin(scr);
     wmove(scr, hero.y, hero.x);
     draw(scr);
-    wait_for(' ');
+    wait_for(scr,' ');
     clearok(cw, TRUE);
     touchwin(cw);
 }
@@ -409,7 +413,7 @@ char *message;
 {
 	mvwaddstr(scr,MY_LINES-1,0,message);
 	draw(scr);
-	wait_for(' ');	
+	wait_for(scr,' ');	
 }
 
 

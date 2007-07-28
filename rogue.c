@@ -16,21 +16,6 @@
 #include "curses.h"
 #include "rogue.h"
 
-#ifdef BSD
-char
-tolower(c)
-{
-    if (isupper(c)) return(_tolower(c));
-    else return(c);
-}
-char
-toupper(c)
-{
-    if (islower(c)) return(_toupper(c));
-    else return(c);
-}
-#endif
-
 /*
  * Now all the global variables
  */
@@ -43,14 +28,14 @@ struct object *cur_armor;		/* What a well dresssed rogue wears */
 struct object *cur_ring[NUM_FINGERS];	/* Which rings are being worn */
 struct object  *cur_misc[NUM_MM];	/* which MM's are in use */
 int cur_relic[MAXRELIC];		/* Currently used relics */
-struct linked_list *lvl_obj = 0; 
-struct linked_list *mlist = 0;
-struct linked_list *tlist = 0;	/* list of monsters fallen down traps */
-struct linked_list *monst_dead = 0;	/* monster killed by monster	*/
-struct object *cur_weapon = 0;
-struct object *cur_gloves = 0;
-struct object *cur_helmet = 0;
-struct object *cur_shield = 0;
+struct linked_list *lvl_obj = NULL; 
+struct linked_list *mlist = NULL;
+struct linked_list *tlist = NULL;	/* list of monsters fallen down traps */
+struct linked_list *monst_dead = NULL;	/* monster killed by monster	*/
+struct object *cur_weapon = NULL;
+struct object *cur_gloves = NULL;
+struct object *cur_helmet = NULL;
+struct object *cur_shield = NULL;
 int char_type = -1;			/* what type of character is player */
 int foodlev = 1;			/* how fast he eats food */
 int ntraps;				/* Number of traps on this level */
@@ -88,7 +73,7 @@ bool disturbed;
 bool first_time;
 bool not_paid;
 coord shop_door, shk_pos, heavy_ball;
-int hungry_state = F_OK;
+int hungry_state = F_OKAY;
 int infest_dam=0;
 int lost_str=0;
 int lastscore = -1;
@@ -124,6 +109,7 @@ char home[LINELEN];			/* User's home directory */
 WINDOW *cw;				/* Window that the player sees */
 WINDOW *hw;				/* Used for the help command */
 WINDOW *mw;				/* Used to store mosnters */
+WINDOW *msgw;				/* Used to display messages */
 bool pool_teleport = FALSE;		/* just teleported from a pool */
 bool inwhgt = FALSE;			/* true if from wghtchk() */
 bool after;				/* True if we want after daemons */

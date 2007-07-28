@@ -50,7 +50,7 @@ bool drop;
     pb = prbuf;
     pb[0] = '\0';
     switch(obj->o_type) {
-	when SCROLL:
+	case SCROLL:
 	    if (obj->o_count == 1)
 		 sprintf(pb, "A %sscroll ", blesscurse(obj->o_flags));
 	    else
@@ -178,7 +178,7 @@ bool drop;
 	    if (obj->o_flags & ISKNOW)
 		strcpy(pb, rel_magic[obj->o_which].mi_name);
 	    else switch(obj->o_which) {
-		when MUSTY_DAGGER:
+		case MUSTY_DAGGER:
 		    strcpy(pb, "Two very fine daggers marked MDDE");
 		when EMORI_CLOAK:
 		    strcpy(pb, "A silk cloak");
@@ -206,7 +206,7 @@ bool drop;
 
 	    /* Take care of wielding and wearing */
 	    switch (obj->o_which) {
-		when EMORI_CLOAK:
+		case EMORI_CLOAK:
 		    if (cur_armor == NULL && cur_misc[WEAR_CLOAK] == NULL)
 			strcat(pb, " (being worn)");
 		when HEIL_ANKH:
@@ -317,11 +317,11 @@ weap_name(obj)
 register struct object *obj;
 {
     switch (obj->o_type) {
-	when WEAPON:
+	case WEAPON:
 	    return(weaps[obj->o_which].w_name);
 	when RELIC:
 	    switch (obj->o_which) {
-		when MUSTY_DAGGER:
+		case MUSTY_DAGGER:
 		    return("daggers");
 		when YEENOGHU_FLAIL:
 		    return("flail");
@@ -345,12 +345,12 @@ register struct object *obj;
 drop(item)
 struct linked_list *item;
 {
-    register char ch;
+    register char ch = 0;
     register struct linked_list *obj, *nobj;
     register struct object *op;
 
     if (item == NULL) {
-	switch(ch = mvwinch(stdscr, hero.y, hero.x)) {
+	switch(ch = CCHAR( mvwinch(stdscr, hero.y, hero.x) )) {
 	case PASSAGE: 
 	case SCROLL:
 	case POTION:
@@ -444,7 +444,7 @@ register struct object *op;
 	    msg("The artifact turns on you.");
 	    msg("It crushes your mind!!! -- More --");
 	    pstats.s_hpt = -1;
-	    wait_for (' ');
+	    wait_for (cw,' ');
 	    death(D_RELIC);
 	}
 	else {
@@ -472,7 +472,7 @@ register struct object *op;
 	}
 
 	switch (op->o_which) {
-	when R_ADDSTR:    save_max = max_stats.s_str;
+	case R_ADDSTR:    save_max = max_stats.s_str;
 			  chg_str(-op->o_ac);
 			  max_stats.s_str = save_max;
 	when R_ADDHIT:    pstats.s_dext -= op->o_ac;
@@ -487,7 +487,7 @@ register struct object *op;
 			  if (punished) {
 				  char ch;
 
-				  ch = winat(heavy_ball.y, heavy_ball.x);
+				  ch = CCHAR( winat(heavy_ball.y, heavy_ball.x) );
 				  if (!isalpha(ch))
 					  mvwaddch(cw, heavy_ball.y, heavy_ball.x, HEAVY_BALL);
 				  else
@@ -502,7 +502,7 @@ register struct object *op;
 		    	        if (punished) {
 					char ch;
 
-					ch = winat(heavy_ball.y, heavy_ball.x);
+					ch = CCHAR( winat(heavy_ball.y, heavy_ball.x) );
 					if (!isalpha(ch))
 						mvwaddch(cw, heavy_ball.y, heavy_ball.x, HEAVY_BALL);
 					else
@@ -517,7 +517,7 @@ register struct object *op;
     }
     else if (op->o_type == MM) {
 	switch (op->o_which) {
-	    when MM_ADAPTION:
+	    case MM_ADAPTION:
 		turn_off(player, NOGAS);
 
 	    when MM_STRANGLE:
@@ -551,7 +551,8 @@ int thing_type;
     item = new_item(sizeof *cur);
     cur = OBJPTR(item);
     cur->o_hplus = cur->o_dplus = 0;
-    cur->o_damage = cur->o_hurldmg = "0d0";
+    strcpy(cur->o_damage,"0d0");
+    strcpy(cur->o_hurldmg,"0d0");
     cur->o_ac = 0;
     cur->o_count = 1;
     cur->o_group = 0;
@@ -585,7 +586,7 @@ int thing_type;
 	j = pick_one(things, NUMTHINGS);	/* not too many.... */
     switch (j)
     {
-	when TYP_POTION:
+	case TYP_POTION:
 	    cur->o_type = POTION;
 	    cur->o_which = pick_one(p_magic, MAXPOTIONS);
 	    cur->o_weight = things[TYP_POTION].mi_wght;
@@ -661,7 +662,7 @@ int thing_type;
 		cur->o_flags |= ISBLESSED;
 	    switch (cur->o_which)
 	    {
-		when R_ADDSTR:
+		case R_ADDSTR:
 		case R_ADDWISDOM:
 		case R_ADDINTEL:
 		case R_PROTECT:
@@ -693,9 +694,9 @@ int thing_type;
 	    else if (blesschance < m_magic[cur->o_which].mi_bless)
 		cur->o_flags |= ISBLESSED;
 	    switch (cur->o_which) {
-		when MM_JUG:
+		case MM_JUG:
 		    switch(rnd(7)) {
-			when 0: cur->o_ac = P_PHASE;
+			case 0: cur->o_ac = P_PHASE;
 			when 1: cur->o_ac = P_CLEAR;
 			when 2: cur->o_ac = P_SEEINVIS;
 			when 3: cur->o_ac = P_HEALING;
@@ -730,7 +731,7 @@ int thing_type;
 	    }
 	otherwise:
 	    debug("Picked a bad kind of object");
-	    wait_for(' ');
+	    wait_for(msg,' ');
     }
     return item;
 }
@@ -752,7 +753,8 @@ int type, which, hit, damage;
     obj->contents = NULL;
     obj->o_type = type;
     obj->o_which = which;
-    obj->o_damage = obj->o_hurldmg = "0d0";
+    strcpy(obj->o_damage,"0d0");
+    strcpy(obj->o_hurldmg,"0d0");
     obj->o_hplus = 0;
     obj->o_dplus = 0;
     obj->o_flags = 0;
@@ -763,7 +765,7 @@ int type, which, hit, damage;
 
     /* Handle special characteristics */
     switch (type) {
-	when WEAPON:
+	case WEAPON:
 	    init_weapon(obj, which);
 	    obj->o_hplus = hit;
 	    obj->o_dplus = damage;
@@ -780,7 +782,7 @@ int type, which, hit, damage;
 	when RING:
 	    obj->o_ac = hit;
 	    switch (obj->o_which) {
-		when R_ADDSTR:
+		case R_ADDSTR:
 		case R_ADDWISDOM:
 		case R_ADDINTEL:
 		case R_PROTECT:
@@ -837,7 +839,7 @@ int nitems;
 	}
 	magic = start;
     }
-    return magic - start;
+    return (int)(magic - start);
 }
 
 

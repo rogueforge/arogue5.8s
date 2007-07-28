@@ -22,21 +22,21 @@
 
 char *rainbow[NCOLORS] = {
 
-"Amber",		"Aquamarine",		"Beige",
-"Black",		"Blue",			"Brown",
-"Clear",		"Crimson",		"Ecru",
-"Gold",			"Green",		"Grey",
-"Indigo",		"Khaki",		"Lavender",
-"Magenta",		"Orange",		"Pink",
-"Plaid",		"Purple",		"Red",
-"Silver",		"Saffron",		"Scarlet",
-"Tan",			"Tangerine", 		"Topaz",
-"Turquoise",		"Vermilion",		"Violet",
-"White",		"Yellow", 		"Bubbly",	
-"Glowing",		"Smoky",		"Puce",
-"Swirly",		"Purple-red",		"Ruby",		
-"Dark green", 		"Emerald",		"Sky blue",
-"Brilliant",		"Clear",		"Ebony",
+"amber",		"aquamarine",		"beige",
+"black",		"blue",			"brown",
+"clear",		"crimson",		"ecru",
+"gold",			"green",		"grey",
+"indigo",		"khaki",		"lavender",
+"magenta",		"orange",		"pink",
+"plaid",		"purple",		"red",
+"silver",		"saffron",		"scarlet",
+"tan",			"tangerine", 		"topaz",
+"turquoise",		"vermilion",		"violet",
+"white",		"yellow", 		"bubbly",	
+"glowing",		"smoky",		"puce",
+"swirly",		"purple-red",		"ruby",		
+"dark green", 		"emerald",		"sky blue",
+"brilliant",		"clear",		"ebony",
 };
 
 char *sylls[NSYLLS] = {
@@ -60,46 +60,46 @@ char *sylls[NSYLLS] = {
 };
 
 char *stones[NSTONES] = {
-	"Agate",		"Alexandrite",		"Amethyst",
-	"Azurite",		"Bloodstone",		"Cairngorm",
-	"Carnelian",		"Chalcedony",		"Chrysoberyl",
-	"Chrysolite",		"Chrysoprase",		"Citrine",
-	"Coral",		"Diamond",		"Emerald",
-	"Garnet",		"Heliotrope",		"Hematite",
-	"Hyacinth",		"Jacinth",		"Jade",
-	"Jargoon",		"Jasper",		"Kryptonite",
-	"Lapus lazuli",		"Malachite",		"Mocca stone",
-	"Moonstone",		"Obsidian",		"Olivine",
-	"Onyx",			"Opal",			"Pearl",
-	"Peridot",		"Quartz",		"Rhodochrosite",
-	"Rhodolite",		"Ruby",			"Sapphire",
-	"Sardonyx",		"Serpintine",		"Spinel",
-	"Tiger eye",		"Topaz",		"Tourmaline",
-	"Turquoise",		"Zircon", 		"Gold",
-	"Copper", 		"Silver",		"Granite",
-	"Wire",			"Iron",			"Ivory",
-	"Blackened",		"Wooden",		"Shining",
-	"Black Onyx",
+	"agate",		"alexandrite",		"amethyst",
+	"azurite",		"bloodstone",		"cairngorm",
+	"carnelian",		"chalcedony",		"chrysoberyl",
+	"chrysolite",		"chrysoprase",		"citrine",
+	"coral",		"diamond",		"emerald",
+	"garnet",		"heliotrope",		"hematite",
+	"hyacinth",		"hacinth",		"jade",
+	"jargoon",		"jasper",		"kryptonite",
+	"lapus lazuli",		"malachite",		"mocca stone",
+	"moonstone",		"obsidian",		"olivine",
+	"onyx",			"opal",			"pearl",
+	"peridot",		"quartz",		"rhodochrosite",
+	"rhodolite",		"ruby",			"sapphire",
+	"sardonyx",		"serpintine",		"spinel",
+	"tiger eye",		"topaz",		"tourmaline",
+	"turquoise",		"zircon", 		"gold",
+	"copper", 		"silver",		"granite",
+	"wire",			"iron",			"ivory",
+	"blackened",		"wooden",		"shining",
+	"black Onyx",
 };
 
 char *wood[NWOOD] = {
-	"Avocado wood",	"Balsa",	"Banyan",	"Birch",
-	"Cedar",	"Cherry",	"Cinnibar",	"Dogwood",
-	"Driftwood",	"Ebony",	"Eucalyptus",	"Hemlock",
-	"Ironwood",	"Mahogany",	"Manzanita",	"Maple",
-	"Oak",		"Pine",		"Redwood",	"Rosewood",
-	"Teak",		"Walnut",	"Zebra wood", 	"Persimmon wood",
-	"Curved",	"Short",	"Long", 	"Runed",
-	"Oak",
+	"avocado wood",	"balsa",	"banyan",	"birch",
+	"cedar",	"cherry",	"cinnibar",	"dogwood",
+	"driftwood",	"ebony",	"eucalyptus",	"hemlock",
+	"ironwood",	"mahogany",	"manzanita",	"maple",
+	"oak",		"pine",		"redwood",	"rosewood",
+	"teak",		"walnut",	"zebra wood", 	"persimmon wood",
+	"curved",	"short",	"long", 	"runed",
+	"oak",
 };
 
 char *metal[NMETAL] = {
-	"Aluminium",	"Bone",		"Brass",	"Bronze",
-	"Copper",	"Chromium",	"Iron",		"Lead",
-	"Magnesium",	"Pewter",	"Platinum",	"Silver",
-	"Steel",	"Tin",		"Titanium",	"Zinc",
-	"Iridium", 	"Curved",	"Short",	"Long",
-	"Runed", 	"Glass",	"Silver",
+	"aluminium",	"bone",		"brass",	"bronze",
+	"copper",	"chromium",	"iron",		"lead",
+	"magnesium",	"pewter",	"platinum",	"silver",
+	"steel",	"tin",		"titanium",	"zinc",
+	"iridium", 	"curved",	"short",	"long",
+	"runed", 	"glass",	"silver",
 };
 
 
@@ -123,7 +123,7 @@ register int bound;
 	printf("%4d%% %s\n", magic->mi_prob, magic->mi_name);
     printf(retstr);
     fflush(stdout);
-    while (readchar() != '\n')
+    while (getchar() != '\n')
 	continue;
 }
 
@@ -134,16 +134,19 @@ register int bound;
 
 init_colors()
 {
-    register int i;
-    register char *str;
+    register int i, j;
+    bool used[NCOLORS];
+
+    for(i = 0; i < NCOLORS; i++)
+        used[i] = FALSE;
 
     for (i = 0 ; i < MAXPOTIONS ; i++)
     {
 	do
-	    str = rainbow[rnd(NCOLORS)];
-	until (isupper(*str));
-	*str = tolower(*str);
-	p_colors[i] = str;
+	    j = rnd(NCOLORS);
+        until (!used[j]);
+        used[j] = TRUE;
+	p_colors[i] = rainbow[j];
 	p_know[i] = FALSE;
 	p_guess[i] = NULL;
 	if (i > 0)
@@ -159,27 +162,45 @@ init_colors()
 
 init_materials()
 {
-    register int i;
+    register int i, j;
     register char *str;
+    bool metused[NMETAL], woodused[NWOOD];
+
+    for(i = 0; i < NWOOD; i++)
+        woodused[i] = FALSE;
+
+    for(i = 0; i < NMETAL; i++)
+        metused[i] = FALSE;
 
     for (i = 0 ; i < MAXSTICKS ; i++)
     {
-	do
+        for (;;)
 	    if (rnd(100) > 50)
-	    {
-		str = metal[rnd(NMETAL)];
-		if (isupper(*str))
-			ws_type[i] = "wand";
-	    }
-	    else
-	    {
-		str = wood[rnd(NWOOD)];
-		if (isupper(*str))
-			ws_type[i] = "staff";
-	    }
-	until (isupper(*str));
-	*str = tolower(*str);
-	ws_made[i] = str;
+	    { 
+                j = rnd(NMETAL);
+
+                if (!metused[j])
+                {
+                    ws_type[i] = "wand";
+                    str = metal[j];
+                    metused[j] = TRUE;
+                    break;
+                }
+            }
+            else
+            {
+                j = rnd(NWOOD);
+
+                if (!woodused[j])
+                {
+                    ws_type[i] = "staff";
+                    str = wood[j];
+                    woodused[j] = TRUE;
+                    break;
+                }
+            }
+
+        ws_made[i] = str;
 	ws_know[i] = FALSE;
 	ws_guess[i] = NULL;
 	if (i > 0)
@@ -251,7 +272,7 @@ init_names()
 
 init_player()
 {
-    int stat_total, ch, wpt, i, j;
+    int stat_total, ch = 0, wpt = 0, i, j;
     struct linked_list *weap_item, *armor_item, *food_item;
     struct object *obj;
     char *class;
@@ -265,11 +286,11 @@ init_player()
 	mvwaddstr(hw,2,0,"[1] Fighter\n[2] Magician\n[3] Cleric\n[4] Thief");
 	mvwaddstr(hw, 0, 0, "What character class do you desire? ");
 	draw(hw);
-	char_type = (readchar() - '0');
+	char_type = (wgetch(hw) - '0');
 	while (char_type < 1 || char_type > 4) {
 	    mvwaddstr(hw,0,0,"Please enter a character type between 1 and 4: ");
 	    draw(hw);
-	    char_type = (readchar() - '0');
+	    char_type = (wgetch(hw) - '0');
 	}
 	char_type--;
     }
@@ -281,7 +302,7 @@ init_player()
     /* 
      * allow me to describe a super character 
      */
-    if (wizard && getuid() == AUTHOR && strcmp(getenv("SUPER"),"YES") == 0) {
+    if (wizard && md_getuid() == AUTHOR && strcmp(getenv("SUPER"),"YES") == 0) {
 	    pstats.s_str = 25;
 	    pstats.s_intel = 25;
 	    pstats.s_wisdom = 25;
@@ -292,7 +313,7 @@ init_player()
 	    pstats.s_lvl = 20;
 	    pstats.s_hpt = 500;
 	    pstats.s_carry = totalenc();
-	    pstats.s_dmg = "3d4";
+	    strcpy(pstats.s_dmg,"3d4");
 	    if (player.t_ctype == C_FIGHTER)
 		weap_item = spec_item(WEAPON, TWOSWORD, 5, 5);
 	    else
@@ -338,12 +359,12 @@ init_player()
 
 	    /* Now for the special ability */
 	    switch (char_type) {
-		when C_FIGHTER:  pstats.s_str	= (rnd(10) == 7) ? 18 : 16;
+		case C_FIGHTER:  pstats.s_str	= (rnd(10) == 7) ? 18 : 16;
 		when C_MAGICIAN: pstats.s_intel	= (rnd(10) == 7) ? 18 : 16;
 		when C_CLERIC:   pstats.s_wisdom= (rnd(10) == 7) ? 18 : 16;
 		when C_THIEF:    pstats.s_dext	= (rnd(10) == 7) ? 18 : 16;
 	    }
-	    pstats.s_dmg = "1d4";
+	    strcpy(pstats.s_dmg,"1d4");
 	    stat_total =pstats.s_str  + pstats.s_intel + pstats.s_wisdom +
 			pstats.s_dext + pstats.s_const;
 	    /*
@@ -360,7 +381,7 @@ init_player()
 	    do {
 		i = rnd(8);	/* number of acceptable weapons */
 		switch(i) {
-		    when 0: ch = 25; wpt = MACE;
+		    case 0: ch = 25; wpt = MACE;
 		    when 1: ch = 25; wpt = SWORD;
 		    when 2: ch = 20; wpt = BATTLEAXE;
 		    when 3: ch = 20; wpt = TRIDENT;
@@ -399,7 +420,7 @@ init_player()
 	    obj->o_flags |= ISKNOW;
 	    obj->o_weight = armors[j].a_wght;
 	    switch(player.t_ctype) {
-		when C_FIGHTER:	class = "fighter";
+		case C_FIGHTER:	class = "fighter";
 		when C_MAGICIAN:class = "magic user";
 		when C_CLERIC:	class = "cleric";
 		when C_THIEF:	class = "thief";
@@ -423,7 +444,7 @@ init_player()
 	    wclrtoeol(hw);
 	    mvwaddstr(hw,0,0,"Would you like to re-roll the character?");
 	    draw(hw);
-	} while(readchar() == 'y');
+	} while(wgetch(hw) == 'y');
 
 	obj = OBJPTR(weap_item);
 	add_pack(weap_item, TRUE);
@@ -455,16 +476,20 @@ init_player()
 
 init_stones()
 {
-    register int i;
-    register char *str;
+    register int i, j;
+    bool used[NSTONES];
+
+    for (i = 0; i < NSTONES; i++)
+        used[i] = FALSE;
 
     for (i = 0 ; i < MAXRINGS ; i++)
     {
 	do
-	    str = stones[rnd(NSTONES)];
-	until (isupper(*str));
-	*str = tolower(*str);
-	r_stones[i] = str;
+            j = rnd(NSTONES);
+        until (!used[j]);
+
+        used[j] = TRUE;
+	r_stones[i] = stones[j];
 	r_know[i] = FALSE;
 	r_guess[i] = NULL;
 	if (i > 0)

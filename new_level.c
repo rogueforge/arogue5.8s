@@ -17,28 +17,22 @@
 #include <ctype.h>
 #define TERRASAVE 3
 
-/*
- * new_level:
- *	Dig and draw a new level
- *
- */
-
 new_level(ltype)
 LEVTYPE	ltype;		/* designates type of level to create */
 {
-    register int rm, i, cnt;
+    register int rm = 0, i, cnt;
     register char ch;
     struct linked_list *ip;
     register struct linked_list *item;
     register struct thing *tp;
     register struct object *obj;
     int waslit = 0;	/* Was the previous outside level lit? */
-    int starty, startx, deltay, deltax;
-    bool fresh=TRUE, vert, top;
+    int starty = 0, startx = 0, deltay = 0, deltax = 0;
+    bool fresh=TRUE, vert = 0, top;
     struct room *rp;
     struct linked_list *nitem, *savmonst=NULL, *savitems=NULL;
     struct object *op;
-    coord stairs;
+    coord stairs = { 0, 0 };
 
     if (wizard) {
 	msg("Turns: %d", turns);	/* Number of turns for last level */
@@ -95,22 +89,22 @@ LEVTYPE	ltype;		/* designates type of level to create */
 		if (vert)
 		    for (j=1; j<MY_COLS-1; j++) {
 			if (top) {
-			    cch = mvinch(i+2, j);
+			    cch = CCHAR( mvinch(i+2, j) );
 			    mvaddch(MY_LINES-6+i, j, cch);
 			}
 			else {
-			    cch = mvinch(MY_LINES-4-i, j);
+			    cch = CCHAR( mvinch(MY_LINES-4-i, j) );
 			    mvaddch(4-i, j, cch);
 			}
 		    }
 		else
 		    for (j=2; j<MY_LINES-3; j++) {
 			if (top) {
-			    cch = mvinch(j, i+1);
+			    cch = CCHAR( mvinch(j, i+1) );
 			    mvaddch(j, MY_COLS-4+i, cch);
 			}
 			else {
-			    cch = mvinch(j, MY_COLS-2-i);
+			    cch = CCHAR( mvinch(j, MY_COLS-2-i) );
 			    mvaddch(j, 3-i, cch);
 			}
 		    }
@@ -222,6 +216,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
     /*
      * Free up the monsters on the last level
      */
+    t_free_list(monst_dead);
     t_free_list(mlist);
     o_free_list(lvl_obj);		/* Free up previous objects (if any) */
     for (rp = rooms; rp < &rooms[MAXROOMS]; rp++)
@@ -275,7 +270,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
 		rnd_pos(&rooms[rm], &tp->t_pos);
 	    } until (cnt++ > 5000 || winat(tp->t_pos.y, tp->t_pos.x) == FLOOR);
 	    mvwaddch(mw, tp->t_pos.y, tp->t_pos.x, tp->t_type);
-	    tp->t_oldch = mvwinch(cw, tp->t_pos.y, tp->t_pos.x);
+	    tp->t_oldch = CCHAR( mvwinch(cw, tp->t_pos.y, tp->t_pos.x) );
 
 	    /*
 	     * If it has a fire, mark it
@@ -288,7 +283,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
 		attach(rooms[rm].r_fires, fire_item);
 		rm_turn_on(&(rooms[rm]), HASFIRE);
 	    }
-
+	    turn_off(*tp, ISELSEWHERE);
 	    detach(tlist, item);
 	    attach(mlist, item);
     }
@@ -298,7 +293,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
 	nitem = next(item);
 	tp = THINGPTR(item);
 	mvwaddch(mw, tp->t_pos.y, tp->t_pos.x, tp->t_type);
-	tp->t_oldch = mvwinch(cw, tp->t_pos.y, tp->t_pos.x);
+	tp->t_oldch = CCHAR( mvwinch(cw, tp->t_pos.y, tp->t_pos.x) );
 
 	/*
 	 * If it has a fire, mark it
@@ -354,7 +349,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
 		else ch = (char) rnd(8);
 
 		switch((int) ch) {
-		    when 0: ch = TRAPDOOR;
+		    case 0: ch = TRAPDOOR;
 		    when 1: ch = BEARTRAP;
 		    when 2: ch = SLEEPTRAP;
 		    when 3: ch = ARROWTRAP;
@@ -419,7 +414,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
 	aggravate();
     light(&hero);
     if (punished) {
-	ch = winat(heavy_ball.y, heavy_ball.x);
+	ch = CCHAR( winat(heavy_ball.y, heavy_ball.x) );
     	wmove(cw, heavy_ball.y, heavy_ball.x);
 	if (!isalpha(ch))
     		waddch(cw, HEAVY_BALL);
@@ -462,10 +457,9 @@ LEVTYPE	ltype;		/* designates type of level to create */
 {
     register int i, rm, cnt;
     register struct object *cur;
-    register struct linked_list *item, *exitptr;
+    register struct linked_list *item;
     bool got_unique = FALSE;
-    int length, width;
-    coord tp, *exit;
+    coord tp;
 
     /*
      * The only way to get new stuff is to go down into the dungeon.

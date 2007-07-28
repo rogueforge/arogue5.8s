@@ -131,13 +131,14 @@ dist.cygwin:
 #
 dist.mingw32:
 	@$(MAKE) --no-print-directory RM="cmd /c del" clean
-	@$(MAKE) --no-print-directory CRLIB="-lpdcurses" $(PROGRAM)
+	@$(MAKE) $(MAKEFILE) --no-print-directory CPPFLAGS="-I../pdcurses" CRLIB="../pdcurses/pdcurses.a" $(PROGRAM)
+	#@$(MAKE) --no-print-directory CRLIB="-lpdcurses" $(PROGRAM)
 	cmd /c del $(DISTNAME)-mingw32.zip
 	zip $(DISTNAME)-mingw32.zip $(PROGRAM).exe LICENSE.TXT $(DOCS)
 	
 dist.msys:
-	@$(MAKE) --no-print-directory clean
-	@$(MAKE) --no-print-directory CRLIB="-lcurses" $(PROGRAM)
+	@$(MAKE) $(MAKEFILE) --no-print-directory clean
+	@$(MAKE) $(MAKEFILE) --no-print-directory CRLIB="-lcurses" $(PROGRAM)
 	tar cf $(DISTNAME)-msys.tar $(PROGRAM).exe LICENSE.TXT $(DOCS)
 	gzip -f $(DISTNAME)-msys.tar
 	
@@ -146,8 +147,8 @@ debug.djgpp:
 	$(MAKE) $(MAKEFILE) CFGLAGS="-g3 -DWIZARD" LDFLAGS="-L$(DJDIR)/LIB" CRLIB="-lpdcurses" $(PROGRAM)
 
 dist.djgpp: 
-	$(MAKE) $(MAKEFILE) clean
-	$(MAKE) $(MAKEFILE) LDFLAGS="-L$(DJDIR)/LIB" CRLIB="-lpdcurses" $(PROGRAM)
+	@$(MAKE) $(MAKEFILE) --no-print-directory clean
+	@$(MAKE) $(MAKEFILE) --no-print-directory LDFLAGS="-L$(DJDIR)/LIB" CRLIB="-lpdcurses" $(PROGRAM)
 	rm -f $(DISTNAME)-djgpp.zip
 	zip $(DISTNAME)-djgpp.zip $(PROGRAM).exe LICENSE.TXT $(DOCS)
 
@@ -160,8 +161,8 @@ debug.win32:
 	n$(MAKE) $(MAKEFILE) O="obj" CC="CL" CRLIB="..\pdcurses\pdcurses.lib shfolder.lib user32.lib Advapi32.lib" CFLAGS="-DWIZARD -nologo -I..\pdcurses -Ox -wd4033 -wd4716" $(PROGRAM)
 
 dist.win32:
-	n$(MAKE) $(MAKEFILE) O="obj" RM="-del" clean
-	n$(MAKE) $(MAKEFILE) O="obj" CC="CL" CRLIB="..\pdcurses\pdcurses.lib shfolder.lib user32.lib Advapi32.lib" CFLAGS="-nologo -I..\pdcurses -Ox -wd4033 -wd4716" $(PROGRAM)
+	$(MAKE) $(MAKEFILE) O="obj" RM="-del" clean
+	$(MAKE) $(MAKEFILE) O="obj" CC="CL" CRLIB="..\pdcurses\pdcurses.lib shfolder.lib user32.lib Advapi32.lib" CFLAGS="-nologo -I..\pdcurses -Ox -wd4033 -wd4716" $(PROGRAM)
 	-del $(DISTNAME)-win32.zip
 	zip $(DISTNAME)-win32.zip $(PROGRAM).exe LICENSE.TXT $(DOCS)
 

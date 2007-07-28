@@ -97,7 +97,7 @@ wear()
     obj = OBJPTR(item);
 
     switch (obj->o_type) {
-	when ARMOR:
+	case ARMOR:
 	    if (cur_armor != NULL) {
     	        if ((obj->o_which != SHIELD) &&
     	           (obj->o_which != HELMET) &&
@@ -186,7 +186,7 @@ wear()
 	     * when wearing the boots of elvenkind the player will not
 	     * set off any traps
 	     */
-	    when MM_ELF_BOOTS:
+	    case MM_ELF_BOOTS:
 		if (cur_misc[WEAR_BOOTS] != NULL)
 		    msg("already wearing a pair of boots");
 		else {

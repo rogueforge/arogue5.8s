@@ -13,10 +13,9 @@
  */
 
 #include <ctype.h>
+#include <limits.h>
 #include "curses.h"
 #include "rogue.h"
-#define	MAXINT	32767
-#define	MININT	-32768
 
 coord ch_ret;				/* Where chasing takes you */
 
@@ -90,7 +89,7 @@ register struct thing *tp;
 	mvwaddch(cw, tp->t_pos.y, tp->t_pos.x, tp->t_oldch);
 
 	/* Move it to the new space */
-	tp->t_oldch = mvwinch(cw, y, x);
+	tp->t_oldch = CCHAR( mvwinch(cw, y, x) );
 
 	/* Display the creature if our hero can see it */
 	if (cansee(y, x) &&
@@ -107,7 +106,7 @@ register struct thing *tp;
 	tp->t_pos.x = x;
 
 	/* If the monster is on a trap, trap it */
-	rch = mvinch(y, x);
+	rch = CCHAR( mvinch(y, x) );
 	if (isatrap(rch)) {
 	    if (cansee(y, x)) tp->t_oldch = rch;
 	    be_trapped(tp, &(tp->t_pos));
@@ -149,19 +148,23 @@ register coord *er, *ee;
  *	FALSE if we reach the goal.
  */
 
-chase(tp, ee, flee)
+chase(tp, ee, flee, mdead)
 register struct thing *tp;
 register coord *ee;
 bool flee; /* True if destination (ee) is player and monster is running away
 	    * or the player is in a wall and the monster can't get to it
 	    */
+bool *mdead;
 {
-    int damage, dist, thisdist, monst_dist = MAXINT; 
+    int damage, dist, thisdist, monst_dist = INT_MAX; 
     struct linked_list *weapon;
     register coord *er = &tp->t_pos; 
     coord *shoot_dir;
     char ch, mch;
     bool next_player = FALSE;
+
+    if (mdead != NULL)
+	*mdead = 0;
 
     /* 
      * set the distance from the chas(er) to the chas(ee) here and then
@@ -207,7 +210,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
 	     (shoot_dir = can_shoot(er, ee))	&&
 	     !on(player, ISINWALL)		&&
 	     (rnd(100) < 75)) {
-		register char *breath;
+		register char *breath = NULL;
 
 		damage = tp->t_stats.s_hpt;
 		/* Will it breathe at random */
@@ -217,7 +220,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
 
 		    /* Select type of breath */
 		    switch (rnd(10)) {
-		    when 0: breath = "acid";
+		    case 0: breath = "acid";
 			    turn_on(*tp, NOACID);
 		    when 1: breath = "flame";
 			    turn_on(*tp, NOFIRE);
@@ -298,12 +301,12 @@ bool flee; /* True if destination (ee) is player and monster is running away
 		}
 
 		/* Now breathe -- sets "monst_dead" if it kills someone */
-		shoot_bolt(	tp, *er, *shoot_dir, FALSE, 
+		*mdead = shoot_bolt(	tp, *er, *shoot_dir, FALSE, 
 				tp->t_index, breath, damage);
 
 		ch_ret = *er;
 		running = FALSE;
-		if (monst_dead != NULL) return(TRUE);
+		if (*mdead) return(TRUE);
     }
 
     /* We may shoot missiles if we can */
@@ -313,7 +316,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
 	    (rnd(100) < 75)) {
 	    static struct object missile =
 	    {
-		MISSILE, {0, 0}, "", 0, 0, "0d4 " , NULL, 0, WS_MISSILE, 100, 1
+		MISSILE, {0, 0}, "", 0, "", "0d4 " , NULL, 0, WS_MISSILE, 100, 1
 	    };
 
 	    sprintf(missile.o_hurldmg, "%dd4", tp->t_stats.s_lvl);
@@ -332,7 +335,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
 	    (rnd(100) < 50)) {
 	    static struct object blast =
 	    {
-		MISSILE, {0, 0}, "", 0, 0, "150" , NULL, 0, 0, 0, 0
+		MISSILE, {0, 0}, "", 0, "", "150" , NULL, 0, 0, 0, 0
 	    };
 
 	    turn_off(*tp, CANSONIC);
@@ -374,7 +377,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
     else {
 	register int ey, ex, x, y;
 	register struct room *rer, *ree;
-	int dist_to_old = MININT; /* Dist from goal to old position */
+	int dist_to_old = INT_MIN; /* Dist from goal to old position */
 
 	/* Get rooms */
 	rer = roomin(er);	/* Room the chasER (monster) is in */	
@@ -384,7 +387,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
 	 * This will eventually hold where we move to get closer
 	 * If we can't find an empty spot, we stay where we are.
 	 */
-	dist = flee ? 0 : MAXINT;
+	dist = flee ? 0 : INT_MAX;
 	ch_ret = *er;
 
 	/* Are we at our goal already? */
@@ -416,7 +419,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
 		 * Don't look in our spot or where we were.
 		 */
 		if (!ce(tryp, *er) && !ce(tryp, tp->t_oldpos) &&
-		    isalpha(mch = mvwinch(mw, y, x))) {
+		    isalpha(mch = CCHAR( mvwinch(mw, y, x) ) )) {
 		    int test_dist;
 
 		    test_dist = DISTANCE(y, x, ee->y, ee->x);
@@ -432,7 +435,7 @@ bool flee; /* True if destination (ee) is player and monster is running away
 		/* Can we move onto the spot? */	
 		if (!diag_ok(er, &tryp, tp)) continue;
 
-		ch = mvwinch(cw, y, x);	/* Screen character */
+		ch = CCHAR( mvwinch(cw, y, x) );	/* Screen character */
 
 		/* Stepping on player is NOT okay if we are fleeing */
 		if (step_ok(y, x, NOMONST, tp) &&
@@ -499,14 +502,14 @@ bool flee; /* True if destination (ee) is player and monster is running away
 	/* If we can't get closer to the player (if that's our goal)
 	 * because other monsters are in the way, just stay put
 	 */
-	if (!flee && ce(hero, *ee) && monst_dist < MAXINT &&
+	if (!flee && ce(hero, *ee) && monst_dist < INT_MAX &&
 	    DISTANCE(er->y, er->x, hero.y, hero.x) < dist)
 		ch_ret = *er;
 
 	/* Do we want to go back to the last position? */
-	else if (dist_to_old != MININT &&      /* It is possible to move back */
+	else if (dist_to_old != INT_MIN &&      /* It is possible to move back */
 	    ((flee && dist == 0) ||	/* No other possible moves */
-	     (!flee && dist == MAXINT))) {
+	     (!flee && dist == INT_MAX))) {
 	    /* Do we move back or just stay put (default)? */
 	    dist = DISTANCE(er->y, er->x, ee->y, ee->x); /* Current distance */
 	    if (!flee || (flee && (dist_to_old > dist))) ch_ret = tp->t_oldpos;
@@ -529,10 +532,11 @@ register bool flee; /* True if running away or player is inaccessible in wall */
     register struct room *rer, *ree,	/* room of chaser, room of chasee */
 			 *orig_rer,	/* Original room of chaser */
 			 *new_room;	/* new room of monster */
-    int dist = MININT;
-    int mindist = MAXINT, maxdist = MININT;
+    int dist = INT_MIN;
+    int mindist = INT_MAX, maxdist = INT_MIN;
     bool stoprun = FALSE,		/* TRUE means we are there */
 	 rundoor;			/* TRUE means run to a door */
+    bool mdead = 0;
     char rch, sch;
     coord *last_door=0,			/* Door we just came from */
 	   this;			/* Temporary destination for chaser */
@@ -562,7 +566,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
     /*
      * We don't count monsters on doors as inside rooms for this routine
      */
-    if ((sch = mvwinch(stdscr, th->t_pos.y, th->t_pos.x)) == DOOR ||
+    if ((sch = CCHAR( mvwinch(stdscr, th->t_pos.y, th->t_pos.x) )) == DOOR ||
 	sch == PASSAGE) {
 	rer = NULL;
     }
@@ -587,7 +591,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
 	char dch='\0';				/* Door character */
 
 	if (th->t_doorgoal)
-	    dch = mvwinch(stdscr, th->t_doorgoal->y, th->t_doorgoal->x);
+	    dch = CCHAR( mvwinch(stdscr, th->t_doorgoal->y, th->t_doorgoal->x) );
 	    
 	/* Do we have a valid goal? */
 	if ((dch == PASSAGE || dch == DOOR) &&  /* A real door */
@@ -606,7 +610,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
 	    exitx = exit->x;
 
 	    /* Make sure it is a real door */
-	    dch = mvwinch(stdscr, exity, exitx);
+	    dch = CCHAR( mvwinch(stdscr, exity, exitx) );
 	    if (dch == PASSAGE || dch == DOOR) {
 		/* Don't count a door if we are fleeing from the player and
 		 * he is standing on it
@@ -637,7 +641,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
 	}
 
 	/* Could we not find a door? */
-	if (dist == MININT) {
+	if (dist == INT_MIN) {
 	    /* If we were on a door, go ahead and use it */
 	    if (last_door) {
 		th->t_doorgoal = last_door;
@@ -648,7 +652,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
 	}
 
 	/* Indicate that we do not want to flee from the door */
-	if (dist != MININT) flee = FALSE;
+	if (dist != INT_MIN) flee = FALSE;
     }
     else th->t_doorgoal = 0;	/* Not going to any door */
 
@@ -657,7 +661,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
      * so we run to it.  If we hit it we either want to fight it
      * or stop running
      */
-    if (!chase(th, &this, flee)) {
+    if (!chase(th, &this, flee, &mdead)) {
 	if (ce(ch_ret, hero)) {
 	    /* merchants try to sell something --> others attack */
 	    if (on(*th, CANSELL)) sell(th);
@@ -668,7 +672,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
 	    stoprun = TRUE;
     }
 
-    if (monst_dead != NULL) return;	/* Did monster kill someone? */
+    if (mdead) return;	/* Did monster kill someone? */
 
     if (on(*th, NOMOVE)) return;
 
@@ -706,8 +710,8 @@ register bool flee; /* True if running away or player is inaccessible in wall */
     }
 
     mvwaddch(cw, th->t_pos.y, th->t_pos.x, th->t_oldch);
-    sch = mvwinch(cw, ch_ret.y, ch_ret.x); /* What player sees */
-    rch = mvwinch(stdscr, ch_ret.y, ch_ret.x); /* What's really there */
+    sch = CCHAR( mvwinch(cw, ch_ret.y, ch_ret.x) ); /* What player sees */
+    rch = CCHAR( mvwinch(stdscr, ch_ret.y, ch_ret.x) ); /* What's really there */
 
     /* Get new room of monster */
     new_room=roomin(&ch_ret);
@@ -813,7 +817,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
     th->t_pos = ch_ret;		/* Mark the monster's new position */
 
     /* If the monster is on a trap, trap it */
-    sch = mvinch(ch_ret.y, ch_ret.x);
+    sch = CCHAR( mvinch(ch_ret.y, ch_ret.x) );
     if (isatrap(sch)) {
 	if (cansee(ch_ret.y, ch_ret.x)) th->t_oldch = sch;
 	be_trapped(th, &ch_ret);
@@ -844,7 +848,7 @@ register struct thing *tp;
     for (pitem=tp->t_pack; pitem; pitem=next(pitem))
 	if ((OBJPTR(pitem))->o_type == WEAPON)
 	    switch ((OBJPTR(pitem))->o_which) {
-		when BOW:	bow = TRUE;
+		case BOW:	bow = TRUE;
 		when CROSSBOW:	crossbow = TRUE;
 		when SLING:	sling = TRUE;
 		when ROCK:	rock = pitem;
@@ -866,8 +870,8 @@ register struct thing *tp;
 
 runners()
 {
-    register struct linked_list *item, *nitem;
-    register struct thing *tp;
+    register struct linked_list *item;
+    register struct thing *tp = NULL;
 
     /*
      * loop thru the list of running (wandering) monsters and see what
@@ -880,9 +884,24 @@ runners()
      *	     end in case he killed the next one.
      */
 
-    for (item = mlist; item != NULL; item = nitem) {
-	nitem = next(item); /* Get next item now since monster may disappear */
+    for (item = mlist; item != NULL; item = next(item)) {
 	tp = THINGPTR(item);
+	turn_on(*tp, ISREADY);
+    }
+
+    for (;;) {
+	for (item = mlist; item != NULL; item = next(item)) {
+	    tp = THINGPTR(item);
+
+	    if (on(*tp, ISREADY))
+		break;
+	}
+
+	if (item == NULL)
+	    break;
+
+	turn_off(*tp, ISREADY);
+
 	if (on(*tp, ISHELD) && rnd(tp->t_stats.s_lvl) > 11) {
 	    turn_off(*tp, ISHELD);
 	    turn_on(*tp, ISRUN);
@@ -897,8 +916,6 @@ runners()
 	if (off(*tp, ISHELD) && on(*tp, ISRUN)) {
 	    register bool flee;
 
-	    monst_dead = NULL; /* Indicate that this monster is alive */
-
 	    /* Should monster run away? */
 	    flee = on(*tp, ISFLEE) ||
 		((tp->t_dest == &hero) && on(player, ISINWALL) &&
@@ -908,16 +925,14 @@ runners()
 		doctor(tp);
 		do_chase(tp, flee);
 	    }
-	    if (monst_dead != item && on(*tp, ISHASTE)) {
+	    if (off(*tp, ISDEAD) && off(*tp, ISELSEWHERE) && on(*tp, ISHASTE)) {
 		doctor(tp);
 		do_chase(tp, flee);
 	    }
-	    if (monst_dead != item) {
+	    if (off(*tp, ISDEAD) && off(*tp, ISELSEWHERE)) {
 		tp->t_turn ^= TRUE;
 		tp->t_wasshot = FALSE;	/* Not shot anymore */
 	    }
-	    if (monst_dead != item)	/* get next monster if this one valid */
-		nitem = next(item);
 	}
     }
 }
@@ -975,7 +990,7 @@ register coord *shooting;
     ery += dy;
     erx += dx;
     while ((ery != eey) || (erx != eex)) {
-	switch (ch = winat(ery, erx)) {
+	switch (ch = CCHAR( winat(ery, erx) )) {
 	    case '|':
 	    case '-':
 	    case WALL:

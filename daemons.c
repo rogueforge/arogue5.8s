@@ -38,7 +38,7 @@ register struct thing *tp;
     }
     tp->t_quiet++;
     switch (tp->t_ctype) {
-	when C_MAGICIAN:
+	case C_MAGICIAN:
 	    limit = 8 - curp->s_lvl;
 	    new_points = curp->s_lvl - 3;
 	when C_THIEF:
@@ -357,7 +357,7 @@ stomach()
     register int oldfood, old_hunger, food_use, i;
 
     old_hunger = hungry_state;
-    hungry_state = F_OK;
+    hungry_state = F_OKAY;
     if (food_left <= 0)
     {
 	/*
@@ -398,7 +398,7 @@ stomach()
 	}
 	else if (food_left < 2 * MORETIME) {
 	    if (oldfood >= 2 * MORETIME)
-	    	msg(terse ? "Getting hungry" : "You are starting to get hungry");
+	    msg(terse ? "Getting hungry" : "You are starting to get hungry");
 	    running = FALSE;
 	    hungry_state = F_HUNGRY;
 	}
@@ -473,7 +473,7 @@ unchoke()
 alchemy(obj)
 register struct object *obj;
 {
-    register struct object *tobj;
+    register struct object *tobj = NULL;
     register struct linked_list *item;
 
     /*
@@ -503,7 +503,7 @@ register struct object *obj;
 	return;
     
     switch(rnd(9)) {
-	when 0: tobj->o_ac = P_PHASE;
+	case 0: tobj->o_ac = P_PHASE;
 	when 1: tobj->o_ac = P_CLEAR;
 	when 2: tobj->o_ac = P_SEEINVIS;
 	when 3: tobj->o_ac = P_HEALING;

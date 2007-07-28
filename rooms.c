@@ -22,7 +22,7 @@ do_rooms()
     register struct room *rp;
     register struct linked_list *item;
     register struct thing *tp;
-    register int left_out, c;
+    register int left_out;
     coord top;
     coord bsze;
     coord mp;

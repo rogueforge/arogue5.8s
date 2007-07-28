@@ -16,12 +16,7 @@
 #include <string.h>
 #include "curses.h"
 #include <signal.h>
-#include <pwd.h>
-#ifdef BSD
-#include <sys/time.h>
-#else
 #include <time.h>
-#endif
 #include "mach_dep.h"
 #include "network.h"
 #include "rogue.h"
@@ -49,20 +44,16 @@ char **argv;
 char **envp;
 {
     register char *env;
-    register struct passwd *pw;
     int lowtime;
-    long now;
+    time_t now;
+
+    md_init();
 
     /*
      * get home and options from environment
      */
-    if ((env = getenv("HOME")) != NULL)
-	strcpy(home, env);
-    else if ((pw = getpwuid(getuid())) != NULL)
-	strcpy(home, pw->pw_dir);
-    else
-	home[0] = '\0';
-    strcat(home, "/");
+
+    strncpy(home,md_gethomedir(),LINELEN);
 
     /* Get default save file */
     strcpy(file_name, home);
@@ -73,20 +64,18 @@ char **envp;
 
     if ((env = getenv("ROGUEOPTS")) != NULL)
 	parse_opts(env);
+
     if (env == NULL || whoami[0] == '\0')
-	if ((pw = getpwuid(getuid())) == NULL)
-	{
-	    printf("Say, who the hell are you?\n");
-	    exit(1);
-	}
-	else
-	    strucpy(whoami, pw->pw_name, strlen(pw->pw_name));
+	strucpy(whoami, md_getusername(), strlen(md_getusername()));
+
+    if (whoami[0] == '\0') 
+    {
+	printf("Say, who the hell are you?\n");
+	exit(1);
+    }
+
     if (env == NULL || fruit[0] == '\0') {
-#ifdef BSD
-	srand((long)(getpid()+rnd(127)));
-#else
-	srand48((long)(getpid()+time(0)));
-#endif
+	md_srand((long)(getpid()+time(0)));
 	strcpy(fruit, funfruit[rnd(NFRUIT)]);
     }
 
@@ -161,11 +150,7 @@ char **envp;
 	printf("Hello %s, just a moment while I dig the dungeon...", whoami);
     fflush(stdout);
     seed = dnum;
-#ifdef BSD
-    srand(seed);
-#else
-    srand48(seed);
-#endif
+    md_srand(seed);
 
     init_things();			/* Set up probabilities of things */
     init_colors();			/* Set up colors of potions */
@@ -176,7 +161,7 @@ char **envp;
     init_misc();			/* Set up miscellaneous magic */
     if (MY_LINES < 24 || MY_COLS < 80) {
 	printf("\nERROR: screen size to small for rogue\n");
-	byebye();
+	byebye(-1);
     }
     setup();
     /*
@@ -185,6 +170,9 @@ char **envp;
     cw = newwin(MY_LINES, MY_COLS, 0, 0);
     mw = newwin(MY_LINES, MY_COLS, 0, 0);
     hw = newwin(MY_LINES, MY_COLS, 0, 0);
+    msgw = newwin(4, MY_COLS, 0, 0);
+    keypad(cw,1);
+    keypad(msgw,1);
 
     init_player();			/* Roll up the rogue */
     waswizard = wizard;
@@ -218,6 +206,7 @@ char **envp;
 void
 endit(int sig)
 {
+    NOOP(sig);
     fatal("Ok, if you want to exit that badly, I'll have to allow it\n");
 }
 
@@ -246,11 +235,7 @@ char *s;
 rnd(range)
 register int range;
 {
-#ifdef BSD
-    return(range == 0 ? 0 : rand() % range);
-#else
-    return(range == 0 ? 0 : (lrand48() % range) & 0x7fffffff);
-#endif
+    return(range == 0 ? 0 : md_rand() % range);
 }
 
 /*
@@ -281,10 +266,11 @@ tstp(int sig)
     signal(SIGTSTP, tstp);
     crmode();
     noecho();
+    keypad(cw,1);
     clearok(curscr, TRUE);
     touchwin(cw);
     draw(cw);
-    md_flushinp();
+    flushinp();
 }
 # endif
 
@@ -295,24 +281,38 @@ setup()
 #endif
 
 #ifndef DUMP
+#ifdef SIGHUP
     signal(SIGHUP, auto_save);
+#endif
     signal(SIGILL, bugkill);
+#ifdef SIGTRAP
     signal(SIGTRAP, bugkill);
+#endif
+#ifdef SIGIOT
     signal(SIGIOT, bugkill);
+#endif
 #ifdef SIGEMT
     signal(SIGEMT, bugkill);
 #endif
     signal(SIGFPE, bugkill);
+#ifdef SIGBUS
     signal(SIGBUS, bugkill);
+#endif
     signal(SIGSEGV, bugkill);
+#ifdef SIGSYS
     signal(SIGSYS, bugkill);
+#endif
+#ifdef SIGPIPE
     signal(SIGPIPE, bugkill);
+#endif
     signal(SIGTERM, auto_save);
 #endif
 
     signal(SIGINT, quit);
 #ifndef DUMP
+#ifdef SIGQUIT
     signal(SIGQUIT, endit);
+#endif
 #endif
 #ifdef SIGTSTP
     signal(SIGTSTP, tstp);
@@ -380,7 +380,7 @@ too_much()
  */
 author()
 {
-	switch (getuid()) {
+	switch (md_getuid()) {
 #if AUTHOR
 		case AUTHOR:
 #endif
@@ -491,11 +491,7 @@ ucount()
 	up = &buf;
 	count = 0;
 	while (fread(up, 1, sizeof (*up), utmp) > 0)
-#ifdef BSD
-		if (buf.ut_line[0] == 't')	/* On a tty */
-#else
 		if (buf.ut_type == USER_PROCESS)
-#endif
 			count++;
 	fclose(utmp);
 	return count;
@@ -508,7 +504,7 @@ ucount()
  */
 holiday()
 {
-	long now;
+	time_t now;
 	struct tm *localtime();
 	reg struct tm *ntime;
 

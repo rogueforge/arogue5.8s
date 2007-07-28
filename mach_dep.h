@@ -20,7 +20,7 @@
 /*
  * define if you want to limit scores to one per class per userid
  */
-#define LIMITSCORE 1
+#undef LIMITSCORE 
 
 /*
  * where scorefile should live
@@ -35,7 +35,7 @@
 #undef	MAXUSERS	/*40*/	/* max number of users for this game */
 #undef	MAXLOAD		/*40*/	/* 10 * max 15 minute load average */
 
-#undef	CHECKTIME	/*15*/	/* # of minutes between load checks */
+#undef	CHECKTIME	/*15*/	/* number of minutes between load checks */
 				/* if not defined checks are only on startup */
 
 #ifdef MAXLOAD

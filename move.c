@@ -42,10 +42,10 @@ register struct thing *th;
 register coord *tc;
 {
     register struct trap *tp;
-    register char ch, *mname;
+    register char ch, *mname = NULL;
     register bool is_player = (th == &player),
 	          can_see;
-    register struct linked_list *mitem;
+    register struct linked_list *mitem = NULL;
 
     if ((is_player) && (ISWEARING(R_FLOAT) || on(player, ISFLOAT)))
 	return '\0';
@@ -81,7 +81,7 @@ register coord *tc;
 	mvwaddch(cw, tp->tr_pos.y, tp->tr_pos.x, tp->tr_type);
     }
     switch (ch = tp->tr_type) {
-	when TRAPDOOR:
+	case TRAPDOOR:
 	    if (is_player) {
 		level++;
 		pstats.s_hpt -= roll(1, 10);
@@ -95,7 +95,6 @@ register coord *tc;
 		/* See if the fall killed the monster */
 		if ((th->t_stats.s_hpt -= roll(1, 10)) <= 0) {
 		    killed(mitem, FALSE, FALSE);
-		    monst_dead = mitem;
 		}
 		else {	/* Just move monster to next level */
 		    check_residue(th);
@@ -104,7 +103,7 @@ register coord *tc;
 		    if (isalpha(mvwinch(cw, th->t_pos.y, th->t_pos.x)))
 			mvwaddch(cw, th->t_pos.y, th->t_pos.x, th->t_oldch);
 		    mvwaddch(mw, th->t_pos.y, th->t_pos.x, ' ');
-		    monst_dead = mitem;
+		    turn_on(*th, ISELSEWHERE);
 		    detach(mlist, mitem);
 		    attach(tlist, mitem);	/* remember him next level */
 		}
@@ -154,7 +153,6 @@ register coord *tc;
 		    if ((th->t_stats.s_hpt -= roll(1, 6)) <= 0) {
 			if (can_see) msg("The arrow killed the %s.", mname);
 			killed(mitem, FALSE, FALSE);
-			monst_dead = mitem;
 		    }
 		}
 	    }
@@ -221,7 +219,7 @@ register coord *tc;
 
 		/* Put it there */
 		mvwaddch(mw, th->t_pos.y, th->t_pos.x, th->t_type);
-		th->t_oldch = mvwinch(cw, th->t_pos.y, th->t_pos.x);
+		th->t_oldch = CCHAR( mvwinch(cw, th->t_pos.y, th->t_pos.x) );
 		/*
 		 * check to see if room that creature appears in should
 		 * light up
@@ -267,14 +265,12 @@ register coord *tc;
 		    if ((th->t_stats.s_hpt -= roll(1,4)) <= 0) {
 			if (can_see) msg("The dart killed the %s.", mname);
 			killed(mitem, FALSE, FALSE);
-		        monst_dead = mitem;
 		    }
 		    if (!save(VS_POISON, th, 0)) {
 			th->t_stats.s_hpt /= 2;
 			if (th->t_stats.s_hpt <= 0) {
 			    if (can_see) msg("The dart killed the %s.", mname);
 			    killed(mitem, FALSE, FALSE);
-			    monst_dead = mitem;
 			}
 		    }
 		}
@@ -311,7 +307,7 @@ register coord *tc;
 		    }
 		    else if(i > 95) {
 			msg("Oh no!!! You drown in the pool!!! --More--");
-			wait_for(' ');
+			wait_for(cw,' ');
 			death(D_DROWN);
 		    }
 		}
@@ -326,7 +322,6 @@ register coord *tc;
 			else msg("The %s disappeared!", mname);
 		    }
 		    killed(mitem, FALSE, FALSE);
-		    monst_dead = mitem;
 		}
 	    }
 	}
@@ -341,7 +336,6 @@ register coord *tc;
 	}
 	else {
 	    if (can_see) msg("The %s fell into a trap!", mname);
-	    monst_dead = mitem;
 	    killed(mitem, FALSE, FALSE);
 	}
     }
@@ -349,7 +343,7 @@ register coord *tc;
     /* Move the cursor back onto the hero */
     wmove(cw, hero.y, hero.x);
 
-    md_flushinp();
+    flushinp(); /* flush typeahead */
     return(ch);
 }
 
@@ -424,7 +418,7 @@ int dy, dx;
 {
     int legal=0;		/* Number of legal alternatives */
     register int y, x,		/* Indexes though possible positions */
-		 locy, locx;	/* Hold delta of chosen location */
+		 locy = 0, locx = 0;	/* Hold delta of chosen location */
 
     /* New position */
     nh.y = hero.y + dy;
@@ -539,7 +533,7 @@ dip_it()
 	    switch(ob->o_type) {
 		case WEAPON:
 		    if(i < 50) {		/* enchant weapon here */
-			if ((ob->o_flags & ISCURSED) == FALSE) {
+			if ((ob->o_flags & ISCURSED) == 0) {
 				ob->o_hplus += 1;
 				ob->o_dplus += 1;
 			}
@@ -551,7 +545,7 @@ dip_it()
 		        msg("The %s glows blue for a moment.",weaps[wh].w_name);
 		    }
 		    else if(i < 70) {	/* curse weapon here */
-			if ((ob->o_flags & ISCURSED) == FALSE) {
+			if ((ob->o_flags & ISCURSED) == 0) {
 				ob->o_hplus = -(rnd(2)+1);
 				ob->o_dplus = -(rnd(2)+1);
 			}
@@ -566,7 +560,7 @@ dip_it()
 			msg(nothing);
 		when ARMOR:
 		    if (i < 50) {	/* enchant armor */
-			if((ob->o_flags & ISCURSED) == FALSE)
+			if((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac -= rnd(2) + 1;
 			else
 			    ob->o_ac = -rnd(3)+ armors[wh].a_class;
@@ -574,7 +568,7 @@ dip_it()
 		        msg("The %s glows blue for a moment",armors[wh].a_name);
 		    }
 		    else if(i < 75){	/* curse armor */
-			if ((ob->o_flags & ISCURSED) == FALSE)
+			if ((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac = rnd(3)+ armors[wh].a_class;
 			else
 			    ob->o_ac += rnd(2) + 1;
@@ -616,14 +610,14 @@ dip_it()
 		    msg("The %s potion bubbles for a moment.",p_colors[wh]);
 		when RING:
 		    if(i < 50) {	 /* enchant ring */
-			if ((ob->o_flags & ISCURSED) == FALSE)
+			if ((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac += rnd(2) + 1;
 			else
 			    ob->o_ac = rnd(2) + 1;
 			ob->o_flags &= ~ISCURSED;
 		    }
 		    else if(i < 80) { /* curse ring */
-			if ((ob->o_flags & ISCURSED) == FALSE)
+			if ((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac = -(rnd(2) + 1);
 			else
 			    ob->o_ac -= (rnd(2) + 1);
@@ -637,14 +631,14 @@ dip_it()
 		    case MM_BRACERS:
 		    case MM_PROTECT:
 			if(i < 50) {	 /* enchant item */
-			    if ((ob->o_flags & ISCURSED) == FALSE)
+			    if ((ob->o_flags & ISCURSED) == 0)
 				ob->o_ac += rnd(2) + 1;
 			    else
 				ob->o_ac = rnd(2) + 1;
 			    ob->o_flags &= ~ISCURSED;
 			}
 			else if(i < 80) { /* curse item */
-			    if ((ob->o_flags & ISCURSED) == FALSE)
+			    if ((ob->o_flags & ISCURSED) == 0)
 				ob->o_ac = -(rnd(2) + 1);
 			    else
 				ob->o_ac -= (rnd(2) + 1);
@@ -711,7 +705,7 @@ int dy, dx;
     }
     if (running && ce(hero, nh))
 	after = running = FALSE;
-    ch = winat(nh.y, nh.x);
+    ch = CCHAR( winat(nh.y, nh.x) );
 
     /* Take care of hero trying to move close to something frightening */
     if (on(player, ISFLEE)) {
@@ -819,7 +813,7 @@ int dy, dx;
 	if (player.t_ctype == C_FIGHTER)
 	   i += pstats.s_lvl/10;
 	while (i--)
-	    fight(&nh, ch, cur_weapon, FALSE);
+	    fight(&nh, cur_weapon, FALSE);
 	return;
     }
 
@@ -895,22 +889,22 @@ int dy, dx;
 		case 'h':
 		case 'l':
 		    if (old_hero.y + 1 < MY_LINES - 2) {
-			wall_check = winat(old_hero.y + 1, old_hero.x);
+			wall_check = CCHAR( winat(old_hero.y + 1, old_hero.x) );
 			if (!isrock(wall_check)) call_light = TRUE;
 		    }
 		    if (old_hero.y - 1 > 0) {
-			wall_check = winat(old_hero.y - 1, old_hero.x);
+			wall_check = CCHAR( winat(old_hero.y - 1, old_hero.x) );
 			if (!isrock(wall_check)) call_light = TRUE;
 		    }
 		    break;
 		case 'j':
 		case 'k':
 		    if (old_hero.x + 1 < MY_COLS) {
-			wall_check = winat(old_hero.y, old_hero.x + 1);
+			wall_check = CCHAR( winat(old_hero.y, old_hero.x + 1) );
 			if (!isrock(wall_check)) call_light = TRUE;
 		    }
 		    if (old_hero.x - 1 >= 0) {
-			wall_check = winat(old_hero.y, old_hero.x - 1);
+			wall_check = CCHAR( winat(old_hero.y, old_hero.x - 1) );
 			if (!isrock(wall_check)) call_light = TRUE;
 		    }
 		    break;
@@ -933,11 +927,11 @@ int dy, dx;
 
     heavy_ball = old_hero;
     if (punished) {
-    	ch = winat(old_heavy_ball.y, old_heavy_ball.x);
+    	ch = CCHAR( winat(old_heavy_ball.y, old_heavy_ball.x) );
     	wmove(cw,unc(old_heavy_ball));
     	waddch(cw, ch);
     }
-    ch = winat(heavy_ball.y, heavy_ball.x);
+    ch = CCHAR( winat(heavy_ball.y, heavy_ball.x) );
     wmove(cw, unc(heavy_ball));
     if (!isalpha(ch))
     	waddch(cw, punished ? HEAVY_BALL : ch);
@@ -1034,9 +1028,9 @@ coord *cp;
 
 	    /* If we are looking at the hero in a rock, broaden our sights */
 	    if (&hero == cp || &player.t_oldpos == cp) {
-		ch = winat(hero.y, hero.x);
+		ch = CCHAR( winat(hero.y, hero.x) );
 		if (isrock(ch)) see_radius = 2;
-		ch = winat(player.t_oldpos.y, player.t_oldpos.x);
+		ch = CCHAR( winat(player.t_oldpos.y, player.t_oldpos.x) );
 		if (isrock(ch)) see_radius = 2;
 	    }
 
@@ -1054,7 +1048,7 @@ coord *cp;
 	{
 	    for (k = 0; k < rp->r_max.x; k++)
 	    {
-		bool see_here, see_before;
+		bool see_here = 0, see_before = 0;
 
 		/* Is this in the give area -- needed for maze */
 		if ((j < jlow || j >= jhigh) && (k < klow || k >= khigh))
@@ -1114,7 +1108,7 @@ coord *cp;
 			        mon_know[tp->t_index] = TRUE;
 		        }
 
-			tp->t_oldch = mvinch(y, x);
+			tp->t_oldch = CCHAR( mvinch(y, x) );
 		    }
 
 		    /* Previously seen -- now can't see it */
@@ -1147,10 +1141,10 @@ coord *cp;
 		    on(player, ISBLIND) 	||
 		    rm_on(rp, FORCEDARK)	||
 		    (levtype == MAZELEV && !see_here && see_before)) {
-		    sch = mvwinch(cw, y, x);	/* What's seen */
-		    rch = mvinch(y, x);	/* What's really there */
+		    sch = CCHAR( mvwinch(cw, y, x) );	/* What's seen */
+		    rch = CCHAR( mvinch(y, x) );	/* What's really there */
 		    switch (rch) {
-			when DOOR:
+			case DOOR:
 			case SECRETDOOR:
 			case STAIRS:
 			case TRAPDOOR:
@@ -1174,7 +1168,7 @@ coord *cp;
 		    }
 		    /* Take care of our magic bookkeeping. */
 		    switch (sch) {
-			when MAGIC:
+			case MAGIC:
 			case BMAGIC:
 			case CMAGIC:
 			    ch = sch;
@@ -1203,7 +1197,7 @@ register struct room *rp;
     /* Is it lit by fire light? */
     if (rm_on(rp, HASFIRE)) {
 	switch (levtype) {
-	    when MAZELEV:
+	    case MAZELEV:
 		/* See if a fire creature is in line of sight */
 		for (fire_item = rp->r_fires; fire_item != NULL;
 		     fire_item = next(fire_item)) {
@@ -1277,11 +1271,11 @@ register int y, x;
 {
     register bool is_player = (tp == &player);
     register char selection = rnd(7) + '1';
-    register char ch, och;
+    register char ch = 0, och;
     int thief_bonus = 0;
     int s_dext;
 
-    switch (och = mvinch(y, x)) {
+    switch (och = CCHAR( mvinch(y, x) )) {
 	case WALL:
 	case FLOOR:
 	case PASSAGE:
@@ -1378,7 +1372,7 @@ register int y, x;
     }
 
     switch (selection) {
-	when '1': ch = TRAPDOOR;
+	case '1': ch = TRAPDOOR;
 	when '2': ch = BEARTRAP;
 	when '3': ch = SLEEPTRAP;
 	when '4': ch = ARROWTRAP;
@@ -1410,7 +1404,7 @@ register int y, x;
 show(y, x)
 register int y, x;
 {
-    register char ch = winat(y, x);
+    register char ch = CCHAR( winat(y, x) );
     register struct linked_list *it;
     register struct thing *tp;
 
@@ -1432,12 +1426,12 @@ register int y, x;
 	else if (invisible(tp)) {
 	    /* We can't see surprise-type creatures through "see invisible" */
 	    if (off(player,CANSEE) || on(*tp,CANSURPRISE))
-		ch = mvwinch(stdscr, y, x); /* Invisible */
+		ch = CCHAR( mvwinch(stdscr, y, x) ); /* Invisible */
 	    if (off(player,CANSEE) || on(*tp,CANFALL))
-		ch = mvwinch(stdscr, y, x); /* Invisible */
+		ch = CCHAR( mvwinch(stdscr, y, x) ); /* Invisible */
 	}
 	else if (on(*tp, CANINWALL)) {
-	    if (isrock(mvwinch(stdscr, y, x))) ch = winch(stdscr); /* As Xorn */
+	    if (isrock(mvwinch(stdscr, y, x))) ch = CCHAR( winch(stdscr) ); /* As Xorn */
 	}
     }
     return ch;

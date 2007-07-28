@@ -20,14 +20,8 @@
 #include <sys/stat.h>
 #include <signal.h>
 #include "rogue.h"
-#ifdef u370
-#define ENCREAD(b,n,fd) read(fd,b,n)
-#define ENCWRITE(b,n,fd) write(fileno(fd),b,n)
-#endif
-#ifndef ENCREAD
 #define ENCREAD encread
 #define ENCWRITE encwrite
-#endif
 
 typedef struct stat STAT;
 
@@ -35,7 +29,6 @@ typedef struct stat STAT;
 /* extern bool _endwin; */
 #include <errno.h>
 
-char *sbrk();
 
 STAT sbuf;
 
@@ -88,7 +81,7 @@ gotfile:
      */
     if (save_file(savef) == FALSE) {
 	msg("Cannot create save file.");
-	unlink(file_name);
+	md_unlink(file_name);
 	return(FALSE);
     }
     else return(TRUE);
@@ -120,19 +113,16 @@ bool
 save_file(savef)
 register FILE *savef;
 {
-    register unsigned num_to_write, num_written;
+    int ret;
 
     wmove(cw, MY_LINES-1, 0);
     draw(cw);
-    fwrite("junk", 1, 5, savef);
-    fseek(savef, 0L, 0);
-    /* _endwin = TRUE; */
-    fstat(fileno(savef), &sbuf);
-    num_to_write = sbrk(0) - version;
-    num_written = ENCWRITE(version, num_to_write, savef);
+    ENCWRITE(version,strlen(version)+1,savef);
+    sprintf(prbuf,"%d x %d\n", MY_LINES, MY_COLS);
+    ENCWRITE(prbuf,80,savef);
+    ret = rs_save_file(savef);
     fclose(savef);
-    if (num_to_write == num_written) return(TRUE);
-    else return(FALSE);
+    return(ret);
 }
 
 restore(file, envp)
@@ -141,8 +131,7 @@ char **envp;
 {
     register int inf;
     extern char **environ;
-    char buf[LINELEN],
-	 *newterm;		/* For new terminal type */
+    char buf[LINELEN];
     STAT sbuf2;
     int oldcol, oldline;	/* Old number of columns and lines */
 
@@ -162,67 +151,33 @@ char **envp;
 	return FALSE;
     }
 
-    fstat(inf, &sbuf2);
-    fflush(stdout);
-    brk(version + sbuf2.st_size);
-    lseek(inf, 0L, 0);
-    ENCREAD(version, (unsigned int) sbuf2.st_size, inf);
-
     /*
      * Get the lines and columns from the previous game
      */
-    oldcol = MY_COLS;
-    oldline = MY_LINES;
+
+    ENCREAD(buf, 80, inf);
+    sscanf(buf, "%d x %d\n", &oldline, &oldcol);
+    fstat(inf, &sbuf2);
+    fflush(stdout);
 
     /*
      * Set the new terminal and make sure we aren't going to a smaller screen.
      */
-#ifndef USG5_2
-    /* Set columns and lines to 0 so that setterm() will reset the values */
-    /*
-    COLS = 0;
-    LINES = 0;
 
-    if ((newterm = getenv("TERM")) == NULL ||
-	setterm(newterm) == ERR) {
-	printf("Bad or missing terminal type.\n");
-	return FALSE;
-    }
-    */
-#endif
-/* 
- * this code should work but does not because of curses bug 
- * curses fails to turn echo off
- */
-#if 0	
-    if ((newterm = getenv("TERM")) == NULL) {
-	printf("Bad or missing terminal type.\n");
-	return FALSE;
-    }
-    restartterm(newterm, 1, 0);
-#endif
-    /*
+    initscr();
+
     if (MY_COLS < oldcol || MY_LINES < oldline) {
 	printf("Cannot restart the game on a smaller screen.\n");
 	return FALSE;
     }
-    */
 
-    /*
-     * we do not close the file so that we will have a hold of the
-     * inode for as long as possible
-     */
+    cw = newwin(MY_LINES, MY_COLS, 0, 0);
+    mw = newwin(MY_LINES, MY_COLS, 0, 0);
+    hw = newwin(MY_LINES, MY_COLS, 0, 0);
+    msgw = newwin(4, MY_COLS, 0, 0);
+    keypad(cw,1);
+    keypad(msgw,1);
 
-    if (!wizard) {
-	if (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev) {
-	    printf("Sorry, saved game is not in the same file.\n");
-	    return FALSE;
-	}
-	else if (sbuf2.st_ctime - sbuf.st_ctime > 30) {
-	    printf("Sorry, file has been touched.\n");
-	    return FALSE;
-	}
-    }
     mpos = 0;
     mvwprintw(cw, 0, 0, "%s: %s", file, ctime(&sbuf2.st_mtime));
 
@@ -234,10 +189,25 @@ char **envp;
 	    printf("Cannot restore from a linked file\n");
 	    return FALSE;
 	}
-	else if (unlink(file) < 0) {
-	    printf("Cannot unlink file\n");
-	    return FALSE;
-	}
+    }
+
+    if (rs_restore_file(inf) != 0)
+    {
+        endwin();
+        printf("\nCannot restore file\n");
+        return(FALSE);
+    }
+
+    if (!wizard)
+    {
+        if (md_unlink(file) < 0) {
+            close(inf); /* only close if system insists */
+            if (md_unlink(file) < 0) {
+                endwin();
+                printf("\nCannot unlink file\n");
+                return FALSE;
+            }
+        }
     }
 
     environ = envp;
@@ -247,6 +217,7 @@ char **envp;
     touchwin(cw);
     srand(getpid());
     playit();
+    return(FALSE);
     /*NOTREACHED*/
 }
 
