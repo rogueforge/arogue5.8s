@@ -52,12 +52,12 @@
 #include <sys/types.h>
 #include <string.h>
 
-unsigned int md_endian = 0x01020304;
+unsigned int xendian = 0x01020304;
 
 unsigned int
 xntohl(unsigned int x)
 {
-    if ( *((char *)&md_endian) == 0x01 )
+    if ( *((char *)&xendian) == 0x01 )
         return(x);
     else
         return( ((x & 0x000000ffU) << 24) |
@@ -69,7 +69,7 @@ xntohl(unsigned int x)
 unsigned
 xhtonl(unsigned int x)
 {
-    if ( *((char *)&md_endian) == 0x01 )
+    if ( *((char *)&xendian) == 0x01 )
         return(x);
     else
         return( ((x & 0x000000ffU) << 24) |

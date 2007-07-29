@@ -623,33 +623,33 @@ int num_bytes;	/* Number of bytes of input that we want to convert */
 	*lptr |= (((unsigned long) *input++) << 8) & 0x0000ff00L;
 	*lptr |= (((unsigned long) *input++) << 16) & 0x00ff0000L;
 	*lptr |= (((unsigned long) *input++) << 24) & 0xff000000L;
-	*lptr = ntohl(*lptr);
+	*lptr = md_ntohl(*lptr);
 
 	/* The short fields are next -- ordered low to high byte in input */
 	sptr = (unsigned short *) &scores[i].sc_flags;
 	*sptr = ((unsigned short) *input++) & 0xff;
 	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
-	*sptr = ntohs(*sptr);
+	*sptr = md_ntohs(*sptr);
 
 	sptr = (unsigned short *) &scores[i].sc_level;
 	*sptr = ((unsigned short) *input++) & 0xff;
 	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
-	*sptr = ntohs(*sptr);
+	*sptr = md_ntohs(*sptr);
 
 	sptr = (unsigned short *) &scores[i].sc_ctype;
 	*sptr = ((unsigned short) *input++) & 0xff;
 	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
-	*sptr = ntohs(*sptr);
+	*sptr = md_ntohs(*sptr);
 
 	sptr = (unsigned short *) &scores[i].sc_monster;
 	*sptr = ((unsigned short) *input++) & 0xff;
 	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
-	*sptr = ntohs(*sptr);
+	*sptr = md_ntohs(*sptr);
 
 	sptr = (unsigned short *) &scores[i].sc_quest;
 	*sptr = ((unsigned short) *input++) & 0xff;
 	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
-	*sptr = ntohs(*sptr);
+	*sptr = md_ntohs(*sptr);
 
 	/* Finally comes the char fields -- they're easy */
 	cptr = (unsigned char *) scores[i].sc_name;
@@ -680,28 +680,28 @@ unsigned char *output;
 
     for (i=0; i<NUMSCORE; i++) {
 	/* The long fields are first -- ordered low to high byte in input */
-	l = htonl(scores[i].sc_score);
+	l = md_htonl(scores[i].sc_score);
 	for (j = 0; j < sizeof(unsigned int); j++)
 	    *output++ = (unsigned char) ((l >> 8*j) & 0xff);
 
 	/* The short fields are next -- ordered low to high byte in input */
-	s = htons(scores[i].sc_flags);
+	s = md_htons(scores[i].sc_flags);
 	*output++ = (unsigned char) (s & 0xff);
 	*output++ = (unsigned char) ((s >> 8) & 0xff);
 
-	s = htons(scores[i].sc_level);
+	s = md_htons(scores[i].sc_level);
 	*output++ = (unsigned char) (s & 0xff);
 	*output++ = (unsigned char) ((s >> 8) & 0xff);
 
-	s = htons(scores[i].sc_ctype);
+	s = md_htons(scores[i].sc_ctype);
 	*output++ = (unsigned char) (s & 0xff);
 	*output++ = (unsigned char) ((s >> 8) & 0xff);
 
-	s = htons(scores[i].sc_monster);
+	s = md_htons(scores[i].sc_monster);
 	*output++ = (unsigned char) (s & 0xff);
 	*output++ = (unsigned char) ((s >> 8) & 0xff);
 
-	s = htons(scores[i].sc_quest);
+	s = md_htons(scores[i].sc_quest);
 	*output++ = (unsigned char) (s & 0xff);
 	*output++ = (unsigned char) ((s >> 8) & 0xff);
 

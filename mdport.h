@@ -117,3 +117,7 @@ void md_onsignal_autosave();
 void md_onsignal_exit();
 void md_onsignal_default();
 int  md_issymlink(char *sp);
+unsigned int md_htonl(unsigned int);
+unsigned int md_ntohl(unsigned int);
+unsigned short md_htons(unsigned short);
+unsigned short md_ntohs(unsigned short);
