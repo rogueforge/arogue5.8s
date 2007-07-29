@@ -66,7 +66,7 @@ char *stones[NSTONES] = {
 	"chrysolite",		"chrysoprase",		"citrine",
 	"coral",		"diamond",		"emerald",
 	"garnet",		"heliotrope",		"hematite",
-	"hyacinth",		"hacinth",		"jade",
+	"hyacinth",		"jacinth",		"jade",
 	"jargoon",		"jasper",		"kryptonite",
 	"lapus lazuli",		"malachite",		"mocca stone",
 	"moonstone",		"obsidian",		"olivine",
