@@ -25,7 +25,7 @@
 /*
  * where scorefile should live
  */
-#define SCOREFILE	"/usr/games/lib/.roguescore"
+#define SCOREFILE	"arogue58s.scr"
 
 /*
  * Variables for checking to make sure the system isn't too loaded
