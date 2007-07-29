@@ -1409,6 +1409,16 @@ rs_write_daemons(FILE *savef, struct delayed_action *d_list, int count)
             func = 28;
         else if ( d_list[i].d_func == appear)
             func = 29;
+        else if ( d_list[i].d_func == starvation)
+            func = 30;
+        else if ( d_list[i].d_func == hangover)
+            func = 31;
+        else if ( d_list[i].d_func == unpunish)
+            func = 32;
+        else if ( d_list[i].d_func == noholdweapon)
+            func = 33;
+        else if ( d_list[i].d_func == spinach_str)
+            func = 34;
         else if (d_list[i].d_func == NULL)
             func = 0;
         else
@@ -1506,6 +1516,16 @@ rs_read_daemons(int inf, struct delayed_action *d_list, int count)
             case 28: d_list[i].d_func = land;
                      break;
             case 29: d_list[i].d_func = appear;
+                     break;
+            case 30: d_list[i].d_func = starvation;
+                     break;
+            case 31: d_list[i].d_func = hangover;
+                     break;
+            case 32: d_list[i].d_func = unpunish;
+                     break;
+            case 33: d_list[i].d_func = noholdweapon;
+                     break;
+            case 34: d_list[i].d_func = spinach_str;
                      break;
 	    case  0:
             case -1:
@@ -2087,6 +2107,9 @@ rs_read_thing(int inf, struct thing *t)
 {
     int listid = 0, index = -1;
 
+    if (t == NULL)
+        read_error = 1;
+
     if (read_error || format_error)
         return(READSTAT);
 
@@ -2166,6 +2189,14 @@ rs_read_thing(int inf, struct thing *t)
     return(READSTAT);
 }
 
+int
+rs_read_new_thing(int inf, struct thing **t)
+{
+    *t = malloc( sizeof(struct thing *) );
+
+    return rs_read_thing(inf, *t);
+}
+    
 int
 rs_fix_thing(struct thing *t)
 {
@@ -2264,6 +2295,7 @@ rs_save_file(FILE *savef)
 
     rs_write_object_list(savef, lvl_obj);
     rs_write_thing(savef, &player);
+    rs_write_thing(savef, shk);                 /* 5.8s addition */
     rs_write_thing_list(savef, mlist);
     rs_write_thing_list(savef, tlist);
     rs_write_thing_list(savef, monst_dead);
@@ -2283,6 +2315,9 @@ rs_save_file(FILE *savef)
     rs_write_ints(savef, cur_relic, MAXRELIC);
     
     rs_write_object_reference(savef, player.t_pack, cur_weapon); 
+    rs_write_object_reference(savef, player.t_pack, cur_gloves);  /* 5.8s addition */
+    rs_write_object_reference(savef, player.t_pack, cur_helmet);  /* 5.8s addition */
+    rs_write_object_reference(savef, player.t_pack, cur_shield);  /* 5.8s addition */
 
     rs_write_int(savef, char_type);
     rs_write_int(savef, foodlev);
@@ -2290,6 +2325,13 @@ rs_save_file(FILE *savef)
     rs_write_int(savef, trader);
     rs_write_int(savef, curprice);
     rs_write_int(savef, no_move);
+    rs_write_int(savef, minus_enc);             /* 5.8s addition */
+    rs_write_int(savef, punish_dext);           /* 5.8s addition */
+    rs_write_ints(savef, mon_know, NUMMONST+1); /* 5.8s addition */
+    rs_write_int(savef, spinach_strength);      /* 5.8s addition */
+    rs_write_int(savef, punish_str);            /* 5.8s addition */
+    rs_write_int(savef, punished);              /* 5.8s addition */
+    rs_write_int(savef, noholdweap);            /* 5.8s addition */
     rs_write_int(savef, seed);
     rs_write_int(savef, dnum);
     rs_write_int(savef, max_level);
@@ -2300,11 +2342,21 @@ rs_save_file(FILE *savef)
     rs_write_int(savef, purse);
     rs_write_int(savef, inpack);
     rs_write_int(savef, total);
+    rs_write_int(savef, not_seen);              /* 5.8s addition */
     rs_write_int(savef, no_food);
     rs_write_int(savef, foods_this_level);
     rs_write_int(savef, count);
     rs_write_int(savef, food_left);
     rs_write_int(savef, group);
+    rs_write(savef, shkname, 32);               /* 5.8s addition */
+    rs_write(savef, shtype, 32);                /* 5.8s addition */
+    rs_write_boolean(savef, in_shop);           /* 5.8s addition */
+    rs_write_boolean(savef, disturbed);         /* 5.8s addition */
+    rs_write_boolean(savef, first_time);        /* 5.8s addition */
+    rs_write_boolean(savef, not_paid);          /* 5.8s addition */
+    rs_write_coord(savef, shop_door);           /* 5.8s addition */
+    rs_write_coord(savef, shk_pos);             /* 5.8s addition */
+    rs_write_coord(savef, heavy_ball);          /* 5.8s addition */
     rs_write_int(savef, hungry_state);
     rs_write_int(savef, infest_dam);
     rs_write_int(savef, lost_str);
@@ -2385,10 +2437,12 @@ rs_restore_file(int inf)
     
     rs_read_object_list(inf, &lvl_obj);
     rs_read_thing(inf, &player);
+    rs_read_new_thing(inf, &shk);               /* 5.8s addition */
     rs_read_thing_list(inf, &mlist);
     rs_read_thing_list(inf, &tlist);
     rs_read_thing_list(inf, &monst_dead);
 
+    rs_fix_thing(shk);                          /* 5.8s addition */
     rs_fix_thing(&player);
     rs_fix_thing_list(mlist);
     rs_fix_thing_list(tlist);
@@ -2409,6 +2463,9 @@ rs_restore_file(int inf)
     rs_read_ints(inf, cur_relic, MAXRELIC);
 
     rs_read_object_reference(inf, player.t_pack, &cur_weapon);
+    rs_read_object_reference(inf, player.t_pack, &cur_gloves); /* 5.8s addition */
+    rs_read_object_reference(inf, player.t_pack, &cur_helmet); /* 5.8s addition */
+    rs_read_object_reference(inf, player.t_pack, &cur_shield); /* 5.8s addition */
 
     rs_read_int(inf, &char_type);
     rs_read_int(inf, &foodlev);
@@ -2416,6 +2473,13 @@ rs_restore_file(int inf)
     rs_read_int(inf, &trader);
     rs_read_int(inf, &curprice);
     rs_read_int(inf, &no_move);
+    rs_read_int(inf, &minus_enc);               /* 5.8s addition */
+    rs_read_int(inf, &punish_dext);             /* 5.8s addition */
+    rs_read_ints(inf, mon_know, NUMMONST+1);    /* 5.8s addition */
+    rs_read_int(inf, &spinach_strength);        /* 5.8s addition */
+    rs_read_int(inf, &punish_str);              /* 5.8s addition */
+    rs_read_int(inf, &punished);                /* 5.8s addition */
+    rs_read_int(inf, &noholdweap);              /* 5.8s addition */
     rs_read_int(inf, &seed);
     rs_read_int(inf, &dnum);
     rs_read_int(inf, &max_level);
@@ -2426,11 +2490,21 @@ rs_restore_file(int inf)
     rs_read_int(inf, &purse);
     rs_read_int(inf, &inpack);
     rs_read_int(inf, &total);
+    rs_read_int(inf, &not_seen);                /* 5.8s addition */
     rs_read_int(inf, &no_food);
     rs_read_int(inf, &foods_this_level);
     rs_read_int(inf, &count);
     rs_read_int(inf, &food_left);
     rs_read_int(inf, &group);
+    rs_read(inf, shkname, 32);                /* 5.8s addition */
+    rs_read(inf, shtype, 32);                 /* 5.8s addition */
+    rs_read_boolean(inf, &in_shop);           /* 5.8s addition */
+    rs_read_boolean(inf, &disturbed);         /* 5.8s addition */
+    rs_read_boolean(inf, &first_time);        /* 5.8s addition */
+    rs_read_boolean(inf, &not_paid);          /* 5.8s addition */
+    rs_read_coord(inf, &shop_door);           /* 5.8s addition */
+    rs_read_coord(inf, &shk_pos);             /* 5.8s addition */
+    rs_read_coord(inf, &heavy_ball);          /* 5.8s addition */
     rs_read_int(inf, &hungry_state);
     rs_read_int(inf, &infest_dam);
     rs_read_int(inf, &lost_str);
