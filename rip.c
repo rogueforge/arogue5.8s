@@ -42,7 +42,7 @@ static struct network Network[NUMNET] = {
  * scoreout() and scorein() to reflect the change.  Also update SCORELEN.
  */
 struct sc_ent {
-    unsigned long	sc_score;
+    unsigned int	sc_score;
     char	sc_name[LINELEN];
     char	sc_system[SYSLEN];
     char	sc_login[LOGLEN];
@@ -53,7 +53,7 @@ struct sc_ent {
     short	sc_quest;
 };
 #define SCORELEN \
-    (sizeof(unsigned long) + LINELEN + SYSLEN + LOGLEN + 5*sizeof(short))
+    (sizeof(unsigned int) + LINELEN + SYSLEN + LOGLEN + 5*sizeof(short))
 
 static char *rip[] = {
 "                       __________",
@@ -611,7 +611,7 @@ struct sc_ent scores[];
 int num_bytes;	/* Number of bytes of input that we want to convert */
 {
     register int i, j;
-    unsigned long *lptr;
+    unsigned int *lptr;
     unsigned short *sptr;
     unsigned char *cptr;
 
@@ -623,27 +623,33 @@ int num_bytes;	/* Number of bytes of input that we want to convert */
 	*lptr |= (((unsigned long) *input++) << 8) & 0x0000ff00L;
 	*lptr |= (((unsigned long) *input++) << 16) & 0x00ff0000L;
 	*lptr |= (((unsigned long) *input++) << 24) & 0xff000000L;
+	*lptr = ntohl(*lptr);
 
 	/* The short fields are next -- ordered low to high byte in input */
 	sptr = (unsigned short *) &scores[i].sc_flags;
 	*sptr = ((unsigned short) *input++) & 0xff;
 	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
+	*sptr = ntohs(*sptr);
 
 	sptr = (unsigned short *) &scores[i].sc_level;
 	*sptr = ((unsigned short) *input++) & 0xff;
 	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
+	*sptr = ntohs(*sptr);
 
 	sptr = (unsigned short *) &scores[i].sc_ctype;
 	*sptr = ((unsigned short) *input++) & 0xff;
 	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
+	*sptr = ntohs(*sptr);
 
 	sptr = (unsigned short *) &scores[i].sc_monster;
 	*sptr = ((unsigned short) *input++) & 0xff;
 	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
+	*sptr = ntohs(*sptr);
 
 	sptr = (unsigned short *) &scores[i].sc_quest;
 	*sptr = ((unsigned short) *input++) & 0xff;
 	*sptr |= (((unsigned short) *input++) << 8) & 0xff00;
+	*sptr = ntohs(*sptr);
 
 	/* Finally comes the char fields -- they're easy */
 	cptr = (unsigned char *) scores[i].sc_name;
@@ -668,36 +674,36 @@ struct sc_ent scores[];
 unsigned char *output;
 {
     register int i, j;
-    unsigned long *lptr;
-    unsigned short *sptr;
     unsigned char *cptr;
+    unsigned int l;
+    unsigned short s;
 
     for (i=0; i<NUMSCORE; i++) {
 	/* The long fields are first -- ordered low to high byte in input */
-	lptr = &scores[i].sc_score;
-	for (j = 0; j < sizeof(unsigned long); j++)
-	    *output++ = (unsigned char) ((*lptr >> 8*j) & 0xff);
+	l = htonl(scores[i].sc_score);
+	for (j = 0; j < sizeof(unsigned int); j++)
+	    *output++ = (unsigned char) ((l >> 8*j) & 0xff);
 
 	/* The short fields are next -- ordered low to high byte in input */
-	sptr = (unsigned short *) &scores[i].sc_flags;
-	*output++ = (unsigned char) (*sptr & 0xff);
-	*output++ = (unsigned char) ((*sptr >> 8) & 0xff);
+	s = htons(scores[i].sc_flags);
+	*output++ = (unsigned char) (s & 0xff);
+	*output++ = (unsigned char) ((s >> 8) & 0xff);
 
-	sptr = (unsigned short *) &scores[i].sc_level;
-	*output++ = (unsigned char) (*sptr & 0xff);
-	*output++ = (unsigned char) ((*sptr >> 8) & 0xff);
+	s = htons(scores[i].sc_level);
+	*output++ = (unsigned char) (s & 0xff);
+	*output++ = (unsigned char) ((s >> 8) & 0xff);
 
-	sptr = (unsigned short *) &scores[i].sc_ctype;
-	*output++ = (unsigned char) (*sptr & 0xff);
-	*output++ = (unsigned char) ((*sptr >> 8) & 0xff);
+	s = htons(scores[i].sc_ctype);
+	*output++ = (unsigned char) (s & 0xff);
+	*output++ = (unsigned char) ((s >> 8) & 0xff);
 
-	sptr = (unsigned short *) &scores[i].sc_monster;
-	*output++ = (unsigned char) (*sptr & 0xff);
-	*output++ = (unsigned char) ((*sptr >> 8) & 0xff);
+	s = htons(scores[i].sc_monster);
+	*output++ = (unsigned char) (s & 0xff);
+	*output++ = (unsigned char) ((s >> 8) & 0xff);
 
-	sptr = (unsigned short *) &scores[i].sc_quest;
-	*output++ = (unsigned char) (*sptr & 0xff);
-	*output++ = (unsigned char) ((*sptr >> 8) & 0xff);
+	s = htons(scores[i].sc_quest);
+	*output++ = (unsigned char) (s & 0xff);
+	*output++ = (unsigned char) ((s >> 8) & 0xff);
 
 	/* Finally comes the char fields -- they're easy */
 	cptr = (unsigned char *) scores[i].sc_name;
