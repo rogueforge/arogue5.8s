@@ -1095,6 +1095,7 @@ extern int purse;			/* How much gold the rogue has */
 extern int mpos;			/* Where cursor is on top line */
 extern int ntraps;			/* Number of traps on this level */
 extern int no_move;			/* Number of turns held in place */
+extern int minus_enc;
 extern int not_seen;
 extern char shkname[32];
 extern char shtype[32];
