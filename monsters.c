@@ -12,6 +12,7 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <stdlib.h>
 #include "curses.h"
 #include "rogue.h"
 #include <ctype.h>
@@ -150,7 +151,7 @@ genmonsters(int least, int treas)
 		fire_item = creat_item();
 		ldata(fire_item) = (char *) mp;
 		attach(rp->r_fires, fire_item);
-		rm_on(rp, HASFIRE);
+		rm_turn_on(rp, HASFIRE);
 	    }
     }
 }
@@ -773,13 +774,13 @@ wake_monster(int y, int x)
     /*
      * Every time he sees mean monster, it might start chasing him
      */
-    if (on(*tp, ISMEAN)							&& 
+    if ((on(*tp, ISMEAN)							&& 
 	off(*tp, ISHELD)						&& 
 	off(*tp, ISRUN)							&& 
 	rnd(100) > 33							&& 
 	(!is_stealth(&player) || (on(*tp, ISUNIQUE) && rnd(100) > 95))	&&
-	(off(player, ISINVIS) || on(*tp, CANSEE))			||
-	(trp != NULL && rm_on(trp, ISTREAS))) {
+	(off(player, ISINVIS) || on(*tp, CANSEE)))			||
+	(trp != NULL && rm_on(trp, ISTREAS)) ) {
 	tp->t_dest = &hero;
 	turn_on(*tp, ISRUN);
 	turn_off(*tp, ISDISGUISE);

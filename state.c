@@ -63,6 +63,9 @@
 #include <string.h>
 #include "rogue.h"
 
+int rs_write_object_list(FILE *savef, struct linked_list *l);
+int rs_read_object_list(int inf, struct linked_list **list);
+
 #define READSTAT (format_error || read_error )
 #define WRITESTAT (write_error)
 
@@ -93,6 +96,55 @@ rs_read(int inf, void *ptr, int size)
     if (encread(ptr, size, inf) != size)
         read_error = 1;
        
+    return(READSTAT);
+}
+
+int
+rs_write_int(FILE *savef, int c)
+{
+    unsigned char bytes[4];
+    unsigned char *buf = (unsigned char *) &c;
+
+    if (write_error)
+        return(WRITESTAT);
+
+    if (big_endian)
+    {
+        bytes[3] = buf[0];
+        bytes[2] = buf[1];
+        bytes[1] = buf[2];
+        bytes[0] = buf[3];
+        buf = bytes;
+    }
+    
+    rs_write(savef, buf, 4);
+
+    return(WRITESTAT);
+}
+
+int
+rs_read_int(int inf, int *i)
+{
+    unsigned char bytes[4];
+    int input = 0;
+    unsigned char *buf = (unsigned char *)&input;
+    
+    if (read_error || format_error)
+        return(READSTAT);
+
+    rs_read(inf, &input, 4);
+
+    if (big_endian)
+    {
+        bytes[3] = buf[0];
+        bytes[2] = buf[1];
+        bytes[1] = buf[2];
+        bytes[0] = buf[3];
+        buf = bytes;
+    }
+    
+    *i = *((int *) buf);
+
     return(READSTAT);
 }
 
@@ -167,55 +219,6 @@ rs_read_chars(int inf, char *i, int count)
 
     rs_read(inf, i, count);
     
-    return(READSTAT);
-}
-
-int
-rs_write_int(FILE *savef, int c)
-{
-    unsigned char bytes[4];
-    unsigned char *buf = (unsigned char *) &c;
-
-    if (write_error)
-        return(WRITESTAT);
-
-    if (big_endian)
-    {
-        bytes[3] = buf[0];
-        bytes[2] = buf[1];
-        bytes[1] = buf[2];
-        bytes[0] = buf[3];
-        buf = bytes;
-    }
-    
-    rs_write(savef, buf, 4);
-
-    return(WRITESTAT);
-}
-
-int
-rs_read_int(int inf, int *i)
-{
-    unsigned char bytes[4];
-    int input = 0;
-    unsigned char *buf = (unsigned char *)&input;
-    
-    if (read_error || format_error)
-        return(READSTAT);
-
-    rs_read(inf, &input, 4);
-
-    if (big_endian)
-    {
-        bytes[3] = buf[0];
-        bytes[2] = buf[1];
-        bytes[1] = buf[2];
-        bytes[0] = buf[3];
-        buf = bytes;
-    }
-    
-    *i = *((int *) buf);
-
     return(READSTAT);
 }
 
@@ -560,7 +563,42 @@ rs_read_marker(int inf, int id)
     return(READSTAT);
 }
 
+/******************************************************************************/
 
+void *
+get_list_item(struct linked_list *l, int i)
+{
+    int count;
+
+    for(count = 0; l != NULL; count++, l = l->l_next)
+        if (count == i)
+	    return(l->l_data);
+    
+    return(NULL);
+}
+
+int
+find_list_ptr(struct linked_list *l, void *ptr)
+{
+    int count;
+
+    for(count = 0; l != NULL; count++, l = l->l_next)
+        if (l->l_data == ptr)
+            return(count);
+    
+    return(-1);
+}
+
+int
+list_size(struct linked_list *l)
+{
+    int count;
+    
+    for(count = 0; l != NULL; count++, l = l->l_next)
+        ;
+    
+    return(count);
+}
 
 /******************************************************************************/
 
@@ -853,45 +891,6 @@ rs_read_window(int inf, WINDOW *win)
         
     return(READSTAT);
 }
-
-/******************************************************************************/
-
-void *
-get_list_item(struct linked_list *l, int i)
-{
-    int count;
-
-    for(count = 0; l != NULL; count++, l = l->l_next)
-        if (count == i)
-	    return(l->l_data);
-    
-    return(NULL);
-}
-
-int
-find_list_ptr(struct linked_list *l, void *ptr)
-{
-    int count;
-
-    for(count = 0; l != NULL; count++, l = l->l_next)
-        if (l->l_data == ptr)
-            return(count);
-    
-    return(-1);
-}
-
-int
-list_size(struct linked_list *l)
-{
-    int count;
-    
-    for(count = 0; l != NULL; count++, l = l->l_next)
-        ;
-    
-    return(count);
-}
-
-/******************************************************************************/
 
 int
 rs_write_levtype(FILE *savef, LEVTYPE c)
@@ -1278,7 +1277,41 @@ rs_write_daemons(FILE *savef, struct delayed_action *d_list, int count)
 
         rs_write_int(savef, d_list[i].d_type);
         rs_write_int(savef, func);
-        rs_write_int(savef, d_list[i].d_arg);
+
+	if ( d_list[i].d_arg == 0 )
+	{
+	    rs_write_int(savef, 0);
+	    rs_write_int(savef, 0);
+	}
+	else
+	{
+	    struct object *obj = d_list[i].d_arg;
+
+            i = find_list_ptr(player.t_pack, obj);
+
+	    if (i >= 0)
+	    {
+	        rs_write_int(savef,1);
+		rs_write_int(savef,i);
+	    }
+	    else
+	    {
+	        i = find_list_ptr(lvl_obj, obj);
+
+		if (i >= 0)
+		{
+		    rs_write_int(savef,2);
+		    rs_write_int(savef,i);
+		}
+		else /* not necessarily an error condition, could
+		        be that player/level no longer has the object
+			so this reference would get discarded anyway */
+		{
+		    rs_write_int(savef,0);
+		    rs_write_int(savef,0);
+		}
+            }
+        }
         rs_write_int(savef, d_list[i].d_time);
     }
     
@@ -1384,7 +1417,26 @@ rs_read_daemons(int inf, struct delayed_action *d_list, int count)
                      break;
         }   
 
-        rs_read_int(inf, &d_list[i].d_arg);
+        rs_read_int(inf, &value);
+
+	if (value == 0)
+	    rs_read_int(inf, &value);
+	else if (value == 1)
+	{
+	    rs_read_int(inf, &value);
+            d_list[i].d_arg = get_list_item(player.t_pack, value);
+	}
+	else if (value == 2)
+	{
+	    rs_read_int(inf, &value);
+            d_list[i].d_arg = get_list_item(lvl_obj, value);
+	}
+	else
+	{
+	    rs_read_int(inf, &value);
+	    d_list[i].d_arg = NULL;
+        }
+
         rs_read_int(inf, &d_list[i].d_time);
 
 	if (d_list[i].d_func == NULL) 
@@ -1603,6 +1655,8 @@ rs_write_traps(FILE *savef, struct trap *trap,int count)
         rs_write_coord(savef, trap[n].tr_pos);
         rs_write_uint(savef, trap[n].tr_flags);
     }
+
+    return(WRITESTAT);
 }
 
 int
@@ -2049,7 +2103,7 @@ rs_read_new_thing(int inf, struct thing **t)
     return rs_read_thing(inf, *t);
 }
     
-int
+void
 rs_fix_thing(struct thing *t)
 {
     struct thing *tp;
@@ -2128,7 +2182,7 @@ rs_read_thing_list(int inf, struct linked_list **list)
     return(READSTAT);
 }
 
-int
+void
 rs_fix_thing_list(struct linked_list *list)
 {
     struct linked_list *item;

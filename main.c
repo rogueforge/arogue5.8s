@@ -74,7 +74,7 @@ main(int argc, char *argv[], char **envp)
     }
 
     if (env == NULL || fruit[0] == '\0') {
-	md_srand((getpid()+(int)time(0)));
+	md_srand((md_getpid()+(int)time(0)));
 	strcpy(fruit, funfruit[rnd(NFRUIT)]);
     }
 
@@ -141,7 +141,7 @@ main(int argc, char *argv[], char **envp)
     lowtime = (int) time(&now);
     dnum = (wizard && getenv("SEED") != NULL ?
 	atoi(getenv("SEED")) :
-	lowtime + getpid());
+	lowtime + md_getpid());
     if (wizard)
 	printf("Hello %s, welcome to dungeon #%d", whoami, dnum);
     else
@@ -185,15 +185,16 @@ main(int argc, char *argv[], char **envp)
     /*
      * Start up daemons and fuses
      */
-    daemon(doctor, 0, AFTER);
+    start_daemon(doctor, 0, AFTER);
     fuse(swander, 0, WANDERTIME, AFTER);
-    daemon(stomach, 0, AFTER);
-    daemon(runners, 0, AFTER);
+    start_daemon(stomach, 0, AFTER);
+    start_daemon(runners, 0, AFTER);
     if (player.t_ctype == C_THIEF)
-	daemon(trap_look, 0, AFTER);
+	start_daemon(trap_look, 0, AFTER);
 
     mpos = 0;
     playit();
+    return(0);
 }
 
 /*

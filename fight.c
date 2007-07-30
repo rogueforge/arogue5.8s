@@ -12,6 +12,7 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <stdlib.h>
 #include "curses.h"
 #include <ctype.h>
 #include <string.h>
@@ -78,7 +79,7 @@ fight(coord *mp, struct object *weap, int thrown)
 	not_paid++;
 	turn_off(*tp, ISSHK);
 	turn_on(*tp, ISMEAN);
-	runto(&(tp->t_pos),&hero);
+	runto(tp,&hero);
     }
     if (on(*tp, CANSURPRISE) && off(player, ISBLIND) && !ISWEARING(R_ALERT)) {
 	msg("Wait! There's a %s!", monsters[tp->t_index].m_name);

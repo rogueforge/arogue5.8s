@@ -148,7 +148,7 @@ wghtchk()
 	    ch = CCHAR( mvwinch(stdscr, hero.y, hero.x) );
 	    if((ch != FLOOR && ch != PASSAGE)) {
 		extinguish(wghtchk);
-		fuse(wghtchk,TRUE,1,AFTER);
+		fuse(wghtchk,0,1,AFTER);
 		inwhgt = FALSE;
 		return;
 	    }

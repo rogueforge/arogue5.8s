@@ -113,7 +113,7 @@ death(int monst)
     while (*dp)
 	printw("%s\n", *dp++);
     mvaddstr(14, 28-(((int)strlen(whoami)+1)/2), whoami);
-    sprintf(buf, "%lu Points", pstats.s_exp );
+    sprintf(buf, "%u Points", pstats.s_exp );
     mvaddstr(15, 28-(((int)strlen(buf)+1)/2), buf);
     killer = killname(monst);
     mvaddstr(17, 28-(((int)strlen(killer)+1)/2), killer);
@@ -535,7 +535,7 @@ score(unsigned int amount, int flags, int monst)
 		/* Make sure we have an in-bound reason */
 		if (scp->sc_flags > REASONLEN) scp->sc_flags = REASONLEN;
 
-		printf("%3d %10lu\t%s (%s)", scp - top_ten + 1,
+		printf("%3d %10u\t%s (%s)", (int)(scp - top_ten) + 1,
 		    scp->sc_score, scp->sc_name, class);
 		    
 		if (prflags == REALLIFE) printf(" [in real life %.*s!%.*s]",
@@ -585,7 +585,7 @@ score(unsigned int amount, int flags, int monst)
 		else printf("\n");
 	    }
 	}
-/*	if (prflags == EDITSCORE) endwin();	/* End editing windowing */
+/*	if (prflags == EDITSCORE) endwin();	*//* End editing windowing */
     }
     fseek(outf, 0L, 0);
     /*

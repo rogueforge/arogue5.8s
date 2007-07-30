@@ -705,7 +705,7 @@ md_rand()
 #endif
 }
 
-int
+void
 md_srand(int seed)
 {
 #ifdef _WIN32

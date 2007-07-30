@@ -106,7 +106,7 @@ doctor(struct thing *tp)
 void
 swander()
 {
-    daemon(rollwand, 0, BEFORE);
+    start_daemon(rollwand, 0, BEFORE);
 }
 
 /*

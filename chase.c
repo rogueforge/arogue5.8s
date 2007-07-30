@@ -12,6 +12,7 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <stdlib.h>
 #include <ctype.h>
 #include <limits.h>
 #include "curses.h"
@@ -522,7 +523,7 @@ chase(struct thing *tp, coord *ee, int flee, int *mdead)
  * do_chase:
  *	Make one thing chase another.
  */
-int
+void
 do_chase(struct thing *th, int flee)
 /* flee = True if running away or player is inaccessible in wall */
 {
@@ -938,7 +939,7 @@ runners()
  * runto:
  *	Set a monster running after something
  */
-int
+void
 runto(struct thing *runner, coord *spot)
 {
     /*

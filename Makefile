@@ -102,7 +102,7 @@ debug.linux:
 
 dist.linux:
 	$(MAKE) $(MAKEFILE) clean
-	$(MAKE) $(MAKEFILE)  $(PROGRAM)
+	$(MAKE) $(MAKEFILE) CFLAGS="-g -pedantic -Wall"  $(PROGRAM)
 	tar cf $(DISTNAME)-linux.tar $(PROGRAM) LICENSE.TXT $(DOCS)
 	gzip -f $(DISTNAME)-linux.tar
 	

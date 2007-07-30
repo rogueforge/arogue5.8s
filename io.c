@@ -27,7 +27,7 @@ static char msgbuf[BUFSIZ];
 static int newpos = 0;
 
 /*VARARGS1*/
-int
+void
 msg(char *fmt, ...)
 {
     va_list ap;
@@ -68,7 +68,7 @@ addmsg(char *fmt, ...)
  * Display a new msg (giving him a chance to see the previous one if it
  * is up there with the --More--)
  */
-int
+void
 endmsg()
 {
     strncpy(huh, msgbuf, sizeof(huh));
@@ -202,7 +202,7 @@ readchar()
  * status:
  *	Display the important stats line.  Keep the cursor where it was.
  */
-int
+void
 status(int display) /* display is TRUE, display unconditionally */
 {
     register struct stats *stat_ptr, *max_ptr;
@@ -334,7 +334,7 @@ line_two:
     wmove(cw, oy, ox);
 }
 
-int
+void
 ministat()
 {
     register int oy, ox, temp;
@@ -392,7 +392,7 @@ wait_for(WINDOW *win, int ch)
  * show_win:
  *	function used to display a window and wait before returning
  */
-int
+void
 show_win(WINDOW *scr, char *message)
 {
     mvwaddstr(scr, 0, 0, message);
@@ -408,7 +408,7 @@ show_win(WINDOW *scr, char *message)
  * dbotline:
  *	Displays message on bottom line and waits for a space to return
  */
-int
+void
 dbotline(WINDOW *scr, char *message)
 {
 	mvwaddstr(scr,MY_LINES-1,0,message);
@@ -421,7 +421,7 @@ dbotline(WINDOW *scr, char *message)
  * restscr:
  *	Restores the screen to the terminal
  */
-int
+void
 restscr(WINDOW *scr)
 {
 	clearok(scr,TRUE);

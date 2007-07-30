@@ -13,6 +13,8 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <stdlib.h>
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
@@ -22,13 +24,13 @@
  * create_obj:
  *	Create any object for wizard, scroll, magician, or cleric
  */
-int
+void
 create_obj(int prompt, int which_item, int which_type)
 {
     reg struct linked_list *item;
     reg struct object *obj;
-    reg int wh;
-    reg char ch, whc, msz, *pt;
+    reg int wh,whc;
+    reg char ch, msz, *pt;
     WINDOW *thiswin;
 	int newitem, newtype = 0;
 
@@ -555,7 +557,7 @@ teleport()
 				msg("As you leave the %s shop, %s becomes angry.", shtype, shkname);
 				turn_off(*shk, ISSHK);
 				turn_on(*shk, ISMEAN);
-				runto(&(shk->t_pos), &hero);
+				runto(shk, &hero);
 			}
     	}
     }
@@ -604,7 +606,7 @@ teleport()
  * whatis:
  *	What a certin object is
  */
-int
+void
 whatis(struct linked_list *what)
 {
     register struct object *obj;

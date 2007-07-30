@@ -105,10 +105,12 @@ inv_name(struct object *obj, int drop)
 		else
 		    sprintf(prbuf, "%d carrots", obj->o_count);
 	    else if (obj->o_which == 4)
+	    {
 		if (obj->o_count == 1)
 		    strcpy(prbuf, "A lump of royal jelly");
 		else
 		    sprintf(prbuf, "%d lumps of royal jelly", obj->o_count);
+            }
 	when WEAPON:
 	    if (obj->o_count > 1)
 		sprintf(pb, "%d ", obj->o_count);

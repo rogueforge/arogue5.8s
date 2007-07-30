@@ -12,6 +12,7 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <stdlib.h>
 #include <string.h>
 #include "curses.h"
 #include <ctype.h>
@@ -209,7 +210,7 @@ read_scroll(int which, int flag, int is_scroll)
 				not_paid++;
 				turn_off(*th, ISSHK);
 				turn_on(*th, ISMEAN);
-				runto(&(th->t_pos),&hero);
+				runto(th,&hero);
 			}
 			turn_off(*th, ISRUN);
 			turn_on(*th, ISHELD);

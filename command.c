@@ -401,10 +401,12 @@ command()
 	 * unless its a trading post
 	 */
 	if (auto_pickup && take != 0)
+	{
 	    if (!moving)
 	    	pick_up(take);
 	    else
 		show_floor();
+	}
 	if (!running)
 	    door_stop = FALSE;
 
@@ -499,7 +501,7 @@ bugkill(int sig)
  *	Player gropes about him to find hidden things.
  */
 
-int
+void
 search(int is_thief, int door_chime)
 {
     coord found_loc;	/* the coordinate location */

@@ -12,6 +12,8 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include "mdport.h"
+
 #define reg	register	/* register abbr.	*/
 #define NOOP(x) (x += 0)
 #define CCHAR(x) ( (char) (x & A_CHARTEXT) )
@@ -782,7 +784,7 @@
 struct delayed_action {
 	int d_type;
 	void (*d_func)();
-	int d_arg;
+	void *d_arg;
 	int d_time;
 };
 
@@ -1001,11 +1003,12 @@ struct spells {
 };
 
 struct linked_list *get_hurl(struct thing *tp); /* chase.c */
-int do_chase(struct thing *th, int flee);
+void do_chase(struct thing *th, int flee);
 int chase(struct thing *tp, coord *ee, int flee, int *mdead);
 int straight_shot(int ery, int erx, int eey, int eex, coord *shooting);
 coord *can_shoot(coord *er, coord *ee);
 int can_blink(struct thing *tp);
+void runto(struct thing *runner, coord *spot);
 
 void quit(int sig); /* command.c */
 void help(void);
@@ -1015,10 +1018,18 @@ void u_level(void);
 void shell(void);
 void call(int mark);
 void bugkill(int sig);
-int search(int is_thief, int door_chime);
+void search(int is_thief, int door_chime);
+void command(void);
 
 void kill_daemon(void (*func)()); /* daemon.c */
-void daemon(void (*func)(), int arg, int type);
+void start_daemon(void (*func)(), void *arg, int type);
+void extinguish(void (*func)());
+void do_daemons(int flag);
+void do_fuses(int flag);
+void activity(void);
+void fuse(void (*func)(), void *arg, int time, int type);
+void lengthen(void (*func)(), int xtime);
+struct delayed_action *find_slot(void (*func)());
 
 void doctor(struct thing *tp); /* daemons.c */
 void swander(void);
@@ -1095,9 +1106,17 @@ void init_things(void);
 int readchar(void); /* io.c */
 void doadd(char *fmt, va_list ap);
 int dex_compute(void);
-int status(int display);
+void status(int display);
 void wait_for(WINDOW *win, int ch);
-
+int step_ok(int y, int x, int can_on_monst, struct thing *flgptr);
+void msg(char *fmt, ...);
+void addmsg(char *fmt, ...);
+void endmsg(void);
+void ministat(void);
+void show_win(WINDOW *scr, char *message);
+void dbotline(WINDOW *scr, char *message);
+void restscr(WINDOW *scr);
+int shoot_ok(int ch);
 
 struct linked_list *new_item(int size); /* list.c */
 struct linked_list *creat_item(void);
@@ -1117,6 +1136,8 @@ void setup(void);
 void playit(void);
 int author(void);
 int holiday(void);
+void endit(int sig);
+void tstp(int sig);
 
 void crankout(void); /* maze.c */
 void do_maze(void);
@@ -1165,15 +1186,15 @@ void new_level(LEVTYPE ltype); /* new_level.c */
 int rnd_room(void);
 void put_things(LEVTYPE ltype);
 
-int get_abil(int *abil, WINDOW *win); /* options.c */
-int get_quest(int *quest, WINDOW *win);
+int get_abil(void *vp, WINDOW *win); /* options.c */
+int get_quest(void *vp, WINDOW *win);
 int get_ro(WINDOW *win, int oy, int ox);
-int get_bool(int *bp, WINDOW *win);
-int get_str(char *opt, WINDOW *win);
-void put_bool(int *b, WINDOW *win);
-void put_str(char *str, WINDOW *win);
-void put_abil(int *ability, WINDOW *win);
-void put_quest(int *quest, WINDOW *win);
+int get_bool(void *vp, WINDOW *win);
+int get_str(void *vp, WINDOW *win);
+void put_bool(void *b, WINDOW *win);
+void put_str(void *str, WINDOW *win);
+void put_abil(void *ability, WINDOW *win);
+void put_quest(void *quest, WINDOW *win);
 void parse_opts(char *str);
 void option(void);
 
@@ -1181,6 +1202,7 @@ void do_terrain(int basey, int basex, int deltay, int deltax, int fresh); /* out
 int get_terrain(int one, int two, int three, int four);
 int rnd_terrain(void);
 void lake_check(coord *place);
+void init_terrain(void);
 
 struct linked_list *get_item(struct linked_list *list, char *purpose, int type); /* pack.c */
 int add_pack(struct linked_list *item, int silent);
@@ -1194,6 +1216,7 @@ int is_type(struct object *obj, int type);
 void del_pack(struct linked_list *item);
 void carry_obj(struct thing *mp, int chance);
 void show_floor(void);
+void picky_inven(void);
 
 void do_passages(void); /* passages.c */
 void conn(int r1, int r2);
@@ -1243,6 +1266,7 @@ int save_file(FILE *savef);
 int restore(char *file, char **envp);
 int encwrite(char *start, unsigned size, FILE *outf);
 int encread(char *start, unsigned size, int inf);
+int save_game(void);
 
 void genocide(void); /* scrolls.c */
 void read_scroll(int which, int flag, int is_scroll);
@@ -1252,6 +1276,9 @@ void treasure_room(void);
 void shop_room(void);
 void special_zoo(void);
 void throne_room(void);
+
+int rs_save_file(FILE *savef); /* state.c */
+int rs_restore_file(int inf);
 
 int do_zap(int gotdir, int which, int flag); /* sticks.c */
 void drain(int ymin, int ymax, int xmin, int xmax);
@@ -1293,7 +1320,8 @@ char *vowelstr(char *str);
 int get_dir(void);
 void waste_time(void);
 void look(int wakeup, int runend);
-
+int save(int which, struct thing *who, int adj);
+int ac_compute(void);
 
 char *num(int n1, int n2); /* weapons.c */
 void do_motion(struct object *obj, int ydelta, int xdelta, struct thing *tp);
@@ -1308,28 +1336,17 @@ void wear(void);
 
 int makemonster(int create); /* wizard.c */
 int getdeath(void);
-int create_obj(int prompt, int which_item, int which_type);
+void create_obj(int prompt, int which_item, int which_type);
+int passwd(void);
+void whatis(struct linked_list *what);
+int teleport(void);
+int getbless(void);
 
 unsigned int netread();
 
 #ifdef CHECKTIME
 int checkout();
 #endif
-extern char *md_getusername(); /* mdport.c */
-extern char *md_gethomedir();
-extern void md_flushinp();
-extern char *md_getshell();
-extern char *md_gethostname();
-extern void md_dobinaryio();
-extern char *md_getpass();
-extern char *md_crypt();
-extern char *md_getroguedir();
-extern void md_init();
-extern int md_srand(int seed);
-extern unsigned short md_htons(unsigned short);
-extern unsigned short md_ntohs(unsigned short);
-extern unsigned int md_htonl(unsigned int);
-extern unsigned int md_ntohl(unsigned int);
 
 /*
  * Now all the global variables

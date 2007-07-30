@@ -22,7 +22,7 @@ struct cell {
 };
 
 struct bordercells {
-	char num_pos;		/* number of frontier cells next to you */
+	int num_pos;		/* number of frontier cells next to you */
 	struct cell conn[4];	/* the y,x position of above cell */
 } border_cells;
 

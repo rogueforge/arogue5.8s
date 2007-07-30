@@ -8,6 +8,7 @@
  * See the file LICENSE.TXT for full copyright and licensing information.
  */
 
+#include <stdlib.h>
 #include <string.h>
 #include "curses.h"
 #include <ctype.h>
@@ -700,7 +701,7 @@ use_mm(int which)
 		 * if he becomes a thief then add the trap_look() daemon
 		 */
 		if (obj->o_ac == C_THIEF)
-		    daemon(trap_look, 0, AFTER);
+		    start_daemon(trap_look, 0, AFTER);
 		char_type = player.t_ctype = obj->o_ac;
 		save = pstats.s_hpt;
 		max_stats.s_hpt = pstats.s_hpt = 0;

@@ -873,7 +873,7 @@ do_move(int dy, int dx)
 			msg("As you leave the %s shop, %s becomes angry.", shtype, shkname);
 			turn_off(*shk, ISSHK);
 			turn_on(*shk, ISMEAN);
-			runto(&(shk->t_pos), &hero);
+			runto(shk, &hero);
 		}
     }
 
