@@ -37,13 +37,12 @@ static char Moves[3][3] = {
  *	The guy stepped on a trap.... Make him pay.
  */
 
-be_trapped(th, tc)
-register struct thing *th;
-register coord *tc;
+int
+be_trapped(struct thing *th, coord *tc)
 {
     register struct trap *tp;
     register char ch, *mname = NULL;
-    register bool is_player = (th == &player),
+    register int is_player = (th == &player),
 	          can_see;
     register struct linked_list *mitem = NULL;
 
@@ -352,12 +351,11 @@ register coord *tc;
  *	magically light up a room (or level or make it dark)
  */
 
-bool
-blue_light(blessed, cursed)
-bool blessed, cursed;
+int
+blue_light(int blessed, int cursed)
 {
     register struct room *rp;
-    bool ret_val=FALSE;	/* Whether or not affect is known */
+    int ret_val=FALSE;	/* Whether or not affect is known */
 
     rp = roomin(&hero);	/* What room is hero in? */
 
@@ -413,8 +411,8 @@ bool blessed, cursed;
  * 	If not, if player came from a legal place, then try to turn him.
  */
 
-corr_move(dy, dx)
-int dy, dx;
+void
+corr_move(int dy, int dx)
 {
     int legal=0;		/* Number of legal alternatives */
     register int y, x,		/* Indexes though possible positions */
@@ -491,6 +489,7 @@ int dy, dx;
  * dip_it:
  *	Dip an object into a magic pool
  */
+void
 dip_it()
 {
 	reg struct linked_list *what;
@@ -665,11 +664,11 @@ dip_it()
  * consequences (fighting, picking up, etc.)
  */
 
-do_move(dy, dx)
-int dy, dx;
+void
+do_move(int dy, int dx)
 {
     register struct room *rp, *orp;
-    register char ch;
+    register int ch;
     coord old_hero, old_heavy_ball;
     int i, wasfirstmove;
 
@@ -786,7 +785,7 @@ int dy, dx;
 	case RELIC:
 	case STICK:
 	    running = FALSE;
-	    take = ch;
+	    take = (char) ch;
 	    break;
     	case DOOR:
     	case STAIRS:
@@ -880,7 +879,7 @@ int dy, dx;
 
     /* Unlight any possible cross-corridor */
     if (levtype == MAZELEV) {
-	register bool call_light = FALSE;
+	register int call_light = FALSE;
 	register char wall_check;
 
 	if (wasfirstmove && lit_room(&rooms[0])) {
@@ -946,13 +945,13 @@ int dy, dx;
  *	Start the hero running
  */
 
-do_run(ch)
-char ch;
+void
+do_run(int ch)
 {
     firstmove = TRUE;
     running = TRUE;
     after = FALSE;
-    runch = ch;
+    runch = (char) ch;
 }
 
 /*
@@ -961,12 +960,10 @@ char ch;
  *	y and x delta corresponding to it in the remaining arguments.
  *	Returns TRUE if it could find it, FALSE otherwise.
  */
-bool
-getdelta(match, dy, dx)
-char match;
-int *dy, *dx;
+int
+getdelta(int match, int *dy, int *dx)
 {
-    register y, x;
+    register int y, x;
 
     for (y = 0; y < 3; y++)
 	for (x = 0; x < 3; x++)
@@ -983,8 +980,9 @@ int *dy, *dx;
  * isatrap:
  *	Returns TRUE if this character is some kind of trap
  */
-isatrap(ch)
-reg char ch;
+
+int
+isatrap(int ch)
 {
 	switch(ch) {
 		case DARTTRAP:
@@ -1004,8 +1002,8 @@ reg char ch;
  * If it is dark, remove anything that might move.
  */
 
-light(cp)
-coord *cp;
+void
+light(coord *cp)
 {
     register struct room *rp;
     register int j, k, x, y;
@@ -1048,7 +1046,7 @@ coord *cp;
 	{
 	    for (k = 0; k < rp->r_max.x; k++)
 	    {
-		bool see_here = 0, see_before = 0;
+		int see_here = 0, see_before = 0;
 
 		/* Is this in the give area -- needed for maze */
 		if ((j < jlow || j >= jhigh) && (k < klow || k >= khigh))
@@ -1077,7 +1075,7 @@ coord *cp;
 		    }
 		}
 
-		ch = show(y, x);
+		ch = (char) show(y, x);
 		wmove(cw, y, x);
 		/*
 		 * Figure out how to display a secret door
@@ -1185,9 +1183,8 @@ coord *cp;
  * 	Called to see if the specified room is lit up or not.
  */
 
-bool
-lit_room(rp)
-register struct room *rp;
+int
+lit_room(struct room *rp)
 {
     register struct linked_list *fire_item;
     register struct thing *fire_creature;
@@ -1223,8 +1220,7 @@ register struct room *rp;
  */
 
 coord *
-rndmove(who)
-struct thing *who;
+rndmove(struct thing *who)
 {
     register int x, y;
     register int ex, ey, nopen = 0;
@@ -1265,12 +1261,11 @@ struct thing *who;
  *	set a trap at (y, x) on screen.
  */
 
-set_trap(tp, y, x)
-register struct thing *tp;
-register int y, x;
+void
+set_trap(struct thing *tp, int y, int x)
 {
-    register bool is_player = (tp == &player);
-    register char selection = rnd(7) + '1';
+    register int is_player = (tp == &player);
+    register char selection = (char) (rnd(7) + '1');
     register char ch = 0, och;
     int thief_bonus = 0;
     int s_dext;
@@ -1301,7 +1296,7 @@ register int y, x;
 
 	msg("Which kind of trap do you wish to set? (* for a list): ");
 	do {
-	    selection = tolower(readchar());
+	    selection = (char) tolower(readchar());
 	    switch (selection) {
 		case '*':
 		  if (state != 1) {
@@ -1401,8 +1396,8 @@ register int y, x;
  *	returns what a certain thing will display as to the un-initiated
  */
 
-show(y, x)
-register int y, x;
+int
+show(int y, int x)
 {
     register char ch = CCHAR( winat(y, x) );
     register struct linked_list *it;
@@ -1416,7 +1411,7 @@ register int y, x;
     else if (isalpha(ch)) {
 	if ((it = find_mons(y, x)) == NULL) {
 	    msg("Can't find monster in show");
-	    return(mvwinch(stdscr, y, x));
+	    return(CCHAR(mvwinch(stdscr, y, x)));
 	}
 	tp = THINGPTR(it);
 
@@ -1444,8 +1439,7 @@ register int y, x;
  */
 
 struct trap *
-trap_at(y, x)
-register int y, x;
+trap_at(int y, int x)
 {
     register struct trap *tp, *ep;
 

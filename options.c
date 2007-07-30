@@ -29,34 +29,25 @@ struct optstruct {
     char	*o_name;	/* option name */
     char	*o_prompt;	/* prompt for interactive entry */
     int 	*o_opt;		/* pointer to thing to set */
-    int		(*o_putfunc)();	/* function to print value */
-    int		(*o_getfunc)();	/* function to get value interactively */
+    void	(*o_putfunc)(void *, WINDOW *);	/* function to print value */
+    int 	(*o_getfunc)(void *, WINDOW *);	/* function to get value interactively */
 };
 
 typedef struct optstruct	OPTION;
 
-int	put_bool(), 
-	get_bool(),
-	put_str(),
-	get_str(),
-	put_abil(),
-	get_abil(),
-	get_quest(),
-	put_quest();
-
 OPTION	optlist[] = {
     {"terse",	 "Terse output: ",
-		 (int *) &terse,	put_bool,	get_bool	},
+		 &terse,	put_bool,	get_bool	},
     {"flush",	 "Flush typeahead during battle: ",
-		 (int *) &fight_flush,	put_bool,	get_bool	},
+		 &fight_flush,	put_bool,	get_bool	},
     {"jump",	 "Show position only at end of run: ",
-		 (int *) &jump,		put_bool,	get_bool	},
+		 &jump,		put_bool,	get_bool	},
     {"step",	"Do inventories one line at a time: ",
-		(int *) &slow_invent,	put_bool,	get_bool	},
+		 &slow_invent,	put_bool,	get_bool	},
     {"askme",	"Ask me about unidentified things: ",
-		(int *) &askme,		put_bool,	get_bool	},
+		&askme,		put_bool,	get_bool	},
     {"pickup", "Pick things up automatically: ",
-		(int *) &auto_pickup,	put_bool,	get_bool	},
+		&auto_pickup,	put_bool,	get_bool	},
     {"name",	 "Name: ",
 		(int *) whoami,		put_str,	get_str		},
     {"fruit",	 "Fruit: ",
@@ -74,9 +65,8 @@ OPTION	optlist[] = {
 /*
  * The ability field is read-only
  */
-get_abil(abil, win)
-int *abil;
-WINDOW *win;
+int
+get_abil(int *abil, WINDOW *win)
 {
     register int oy, ox;
 
@@ -88,9 +78,8 @@ WINDOW *win;
 /*
  * The quest field is read-only
  */
-get_quest(quest, win)
-int *quest;
-WINDOW *win;
+int
+get_quest(int *quest, WINDOW *win)
 {
     register int oy, ox;
 
@@ -104,12 +93,11 @@ WINDOW *win;
  *	"Get" a read-only value.
  */
 
-get_ro(win, oy, ox)
-WINDOW *win;
-register int oy, ox;
+int
+get_ro(WINDOW *win, int oy, int ox)
 {
     register int ny, nx;
-    register bool op_bad;
+    register int op_bad;
     
     op_bad = TRUE;
     getyx(win, ny, nx);
@@ -143,12 +131,11 @@ register int oy, ox;
  * allow changing a boolean option and print it out
  */
 
-get_bool(bp, win)
-bool *bp;
-WINDOW *win;
+int
+get_bool(int *bp, WINDOW *win)
 {
     register int oy, ox;
-    register bool op_bad;
+    register int op_bad;
 
     op_bad = TRUE;
     getyx(win, oy, ox);
@@ -193,9 +180,8 @@ WINDOW *win;
 /*
  * set a string option
  */
-get_str(opt, win)
-register char *opt;
-WINDOW *win;
+int
+get_str(char *opt, WINDOW *win)
 {
     register char *sp;
     register int c, oy, ox;
@@ -244,12 +230,12 @@ WINDOW *win;
 		sp += strlen(home);
 		continue;
 	    }
-	*sp++ = c;
+	*sp++ = (char) c;
 	waddstr(win, unctrl(c));
     }
     *sp = '\0';
     if (sp > buf)	/* only change option if something has been typed */
-	strucpy(opt, buf, strlen(buf));
+	strucpy(opt, buf, (int) strlen(buf));
     wmove(win, oy, ox);
     waddstr(win, opt);
     waddch(win, '\n');
@@ -269,6 +255,7 @@ WINDOW *win;
 /*
  * print and then set options from the terminal
  */
+void
 option()
 {
     register OPTION	*op;
@@ -292,7 +279,8 @@ option()
     for (op = optlist; op <= &optlist[NUM_OPTS-1]; op++)
     {
 	waddstr(hw, op->o_prompt);
-	if ((retval = (*op->o_getfunc)(op->o_opt, hw)))
+	retval = (*op->o_getfunc)(op->o_opt, hw);
+	if (retval)
 	    if (retval == QUIT)
 		break;
 	    else if (op > optlist) {	/* MINUS */
@@ -325,8 +313,8 @@ option()
  * or the end of the entire option string.
  */
 
-parse_opts(str)
-register char *str;
+void
+parse_opts(char *str)
 {
     register char *sp;
     register OPTION *op;
@@ -347,7 +335,7 @@ register char *str;
 	    if (EQSTR(str, op->o_name, len))
 	    {
 		if (op->o_putfunc == put_bool)	/* if option is a boolean */
-		    *(bool *)op->o_opt = TRUE;
+		    *op->o_opt = TRUE;
 		else				/* string option */
 		{
 		    register char *start;
@@ -372,7 +360,7 @@ register char *str;
 		     */
 		    for (sp = str + 1; *sp && *sp != ','; sp++)
 			continue;
-		    strucpy(start, str, sp - str);
+		    strucpy(start, str, (int)(sp - str));
 
 		    /* Put the value into the option field */
 		    if (op->o_putfunc != put_abil) 
@@ -381,7 +369,7 @@ register char *str;
 		    else if (*op->o_opt == -1) { /* Only init ability once */
 			register int len = (int) strlen(value);
 
-			if (isupper(value[0])) value[0] = tolower(value[0]);
+			if (isupper(value[0])) value[0] = (char) tolower(value[0]);
 			if (EQSTR(value, "fighter", len))
 				*op->o_opt = C_FIGHTER;
 			else if (EQSTR(value, "magic", min(len, 5)))
@@ -400,7 +388,7 @@ register char *str;
 	    else if (op->o_putfunc == put_bool
 	      && EQSTR(str, "no", 2) && EQSTR(str + 2, op->o_name, len - 2))
 	    {
-		*(bool *)op->o_opt = FALSE;
+		*op->o_opt = FALSE;
 		break;
 	    }
 
@@ -417,9 +405,8 @@ register char *str;
 /*
  * print the character type
  */
-put_abil(ability, win)
-int *ability;
-WINDOW *win;
+void
+put_abil(int *ability, WINDOW *win)
 {
     char *abil;
 
@@ -438,9 +425,8 @@ WINDOW *win;
  * print out the quest
  */
 
-put_quest(quest, win)
-int *quest;
-WINDOW *win;
+void
+put_quest(int *quest, WINDOW *win)
 {
     waddstr(win, rel_magic[*quest].mi_name);
 }
@@ -449,9 +435,9 @@ WINDOW *win;
 /*
  * put out a boolean
  */
-put_bool(b, win)
-bool	*b;
-WINDOW *win;
+
+void
+put_bool(int *b, WINDOW *win)
 {
     waddstr(win, *b ? "True" : "False");
 }
@@ -462,9 +448,8 @@ WINDOW *win;
 /*
  * put out a string
  */
-put_str(str, win)
-char *str;
-WINDOW *win;
+void
+put_str(char *str, WINDOW *win)
 {
     waddstr(win, str);
 }

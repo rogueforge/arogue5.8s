@@ -11,8 +11,6 @@
 #include "curses.h"
 #include "rogue.h"
 
-extern char rnd_terrain(), get_terrain();
-
 /*
  * init_terrain:
  *	Get the single "outside room" set up correctly
@@ -38,11 +36,9 @@ init_terrain()
 
 
 void
-do_terrain(basey, basex, deltay, deltax, fresh)
-int basey, basex, deltay, deltax;
-bool fresh;
+do_terrain(int basey, int basex, int deltay, int deltax, int fresh)
 {
-    register cury, curx;	/* Current y and x positions */
+    register int cury, curx;	/* Current y and x positions */
 
     /* Lay out the boundary */
     for (cury=1; cury<MY_LINES-2; cury++) {	/* Vertical "walls" */
@@ -56,7 +52,7 @@ bool fresh;
 
     /* If we are not continuing, let's start out with a line of terrain */
     if (fresh) {
-	char ch;	/* Next char to add */
+	int ch;	/* Next char to add */
 
 	/* Move to the starting point (should be (1, 0)) */
 	move(basey, basex);
@@ -109,7 +105,7 @@ bool fresh;
 	/* Get the next y coordinate */
 	cury += deltay;
     }
-    genmonsters(5, (bool) 0);
+    genmonsters(5, 0);
 }
 
 
@@ -124,7 +120,7 @@ bool fresh;
  *	return a weighted, random type of outside terrain
  */
 
-char
+int
 rnd_terrain()
 {
     int chance = rnd(100);
@@ -148,13 +144,12 @@ rnd_terrain()
  *	return a terrain weighted by what is surrounding
  */
 
-char
-get_terrain(one, two, three, four)
-char one, two, three, four;
+int
+get_terrain(int one, int two, int three, int four)
 {
     register int i;
     int forest = 0, mountain = 0, lake = 0, meadow = 0, total = 0;
-    char surrounding[4];
+    int surrounding[4];
 
     surrounding[0] = one;
     surrounding[1] = two;
@@ -203,8 +198,7 @@ char one, two, three, four;
  */
 
 void
-lake_check(place)
-coord *place;
+lake_check(coord *place)
 {
     NOOP(place);
 }

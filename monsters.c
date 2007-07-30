@@ -21,8 +21,8 @@
 /*
  * Check_residue takes care of any effect of the monster 
  */
-check_residue(tp)
-register struct thing *tp;
+void
+check_residue(struct thing *tp)
 {
     /*
      * Take care of special abilities
@@ -65,11 +65,9 @@ register struct thing *tp;
  * Creat_mons creates the specified monster -- any if 0 
  */
 
-bool
-creat_mons(person, monster, report)
-struct thing *person;	/* Where to create next to */
-short monster;
-bool report;
+int
+creat_mons(struct thing *person, int monster, int report)
+/* person = Where to create next to */
 {
     struct linked_list *nitem;
     register struct thing *tp;
@@ -119,9 +117,7 @@ bool report;
  */
 
 void
-genmonsters(least, treas)
-register int least;
-bool treas;
+genmonsters(int least, int treas)
 {
     reg int i;
     reg struct room *rp = &rooms[0];
@@ -163,11 +159,10 @@ bool treas;
  * id_monst returns the index of the monster given its letter
  */
 
-short
-id_monst(monster)
-register char monster;
+int
+id_monst(int monster)
 {
-    register short result;
+    register int result;
 
     result = NLEVMONS*vlevel;
     if (result > NUMMONST) result = NUMMONST;
@@ -185,16 +180,14 @@ register char monster;
  *	Pick a new monster and add it to the list
  */
 
-new_monster(item, type, cp, max_monster)
-struct linked_list *item;
-short type;
-register coord *cp;
-bool max_monster;
+void
+new_monster(struct linked_list *item, int type, coord *cp, int max_monster)
 {
     register struct thing *tp;
     register struct monster *mp;
     register char *ip, *hitp;
-    register int i, min_intel, max_intel;
+    register int i;
+	int min_intel, max_intel;
     register int num_dice, num_sides=8, num_extra=0;
 
     attach(mlist, item);
@@ -287,7 +280,7 @@ bool max_monster;
 	    tp->t_stats.s_intel = min_intel + rnd(max_intel - min_intel);
     }
     if (vlevel > HARDER) 
-	 tp->t_stats.s_intel += ((vlevel - HARDER)/2);
+	 tp->t_stats.s_intel = tp->t_stats.s_intel + ((vlevel - HARDER)/2);
     tp->maxstats = tp->t_stats;
 
     /* If the monster can shoot, it may have a weapon */
@@ -352,7 +345,7 @@ bool max_monster;
 	runto(tp, &hero);
     if (on(*tp, ISDISGUISE))
     {
-	char mch = 0;
+	int mch = 0;
 
 	if (tp->t_pack != NULL)
 	    mch = (OBJPTR(tp->t_pack))->o_type;
@@ -369,7 +362,7 @@ bool max_monster;
 		when 8: mch = monsters[randmonster(FALSE, FALSE)].m_appear;
 		when 9: mch = MM;
 	    }
-	tp->t_disguise = mch;
+	tp->t_disguise = (char) mch;
     }
 }
 
@@ -379,9 +372,8 @@ bool max_monster;
  *	the meaner the monster.
  */
 
-short
-randmonster(wander, no_unique)
-register bool wander, no_unique;
+int
+randmonster(int wander, int no_unique)
 {
     register int d, cur_level, range, i; 
 
@@ -419,8 +411,8 @@ register bool wander, no_unique;
  * to purchase something.
  */
 
-sell(tp)
-register struct thing *tp;
+void
+sell(struct thing *tp)
 {
     register struct linked_list *item;
     register struct object *obj;
@@ -732,14 +724,13 @@ register struct thing *tp;
  * what to do when the hero steps next to a monster
  */
 struct linked_list *
-wake_monster(y, x)
-int y, x;
+wake_monster(int y, int x)
 {
     register struct thing *tp;
     register struct linked_list *it;
     register struct room *trp;
     register char *mname;
-    bool nasty;	/* Will the monster "attack"? */
+    int nasty;	/* Will the monster "attack"? */
     char ch;
 
     if ((it = find_mons(y, x)) == NULL) {
@@ -807,7 +798,8 @@ int y, x;
 	fallpos(&hero, FALSE, 2) != NULL) {
 	char *helpname;
 	int fail;
-	register int which, i;
+	register int i;
+	short which;
 
 	turn_off(*tp, CANSUMMON);
 	helpname = monsters[tp->t_index].m_typesum;
@@ -962,17 +954,18 @@ int y, x;
  *	A wandering monster has awakened and is headed for the player
  */
 
+void
 wanderer()
 {
     register int i;
     register struct room *hr = roomin(&hero);
     register struct linked_list *item;
     register struct thing *tp;
-    register long *attr;	/* Points to monsters' attributes */
+    register unsigned int *attr;	/* Points to monsters' attributes */
     int carry;	/* Chance of wanderer carrying anything */
-    short rmonst;	/* Our random wanderer */
-    bool canteleport = FALSE,	/* Can the monster teleport? */
-	 seehim;	/* Is monster within sight? */
+    int rmonst;	/* Our random wanderer */
+    int canteleport = FALSE;	/* Can the monster teleport? */
+	int seehim;	/* Is monster within sight? */
     coord cp;
 
     rmonst = randmonster(TRUE, FALSE);	/* Choose a random wanderer */

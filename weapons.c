@@ -23,10 +23,8 @@
  * do the actual motion on the screen done by an object traveling
  * across the room
  */
-do_motion(obj, ydelta, xdelta, tp)
-register struct object *obj;
-register int ydelta, xdelta;
-register struct thing *tp;
+void
+do_motion(struct object *obj, int ydelta, int xdelta, struct thing *tp)
 {
 
 	/*
@@ -70,9 +68,8 @@ register struct thing *tp;
  *	Drop an item someplace around here.
  */
 
-fall(item, pr)
-register struct linked_list *item;
-bool pr;
+void
+fall(struct linked_list *item, int pr)
 {
 	register struct object *obj;
 	register struct room *rp;
@@ -120,10 +117,8 @@ bool pr;
  * Does the missile hit the monster
  */
 
-hit_monster(y, x, obj, tp)
-register int y, x;
-struct object *obj;
-register struct thing *tp;
+int
+hit_monster(int y, int x, struct object *obj, struct thing *tp)
 {
 	static coord mp;
 
@@ -148,9 +143,8 @@ register struct thing *tp;
  *	Set up the initial goodies for a weapon
  */
 
-init_weapon(weap, type)
-register struct object *weap;
-char type;
+void
+init_weapon(struct object *weap, int type)
 {
 	register struct init_weps *iwp;
 
@@ -173,14 +167,12 @@ char type;
  *	Fire a missile in a given direction
  */
 
-missile(ydelta, xdelta, item, tp)
-int ydelta, xdelta;
-register struct linked_list *item;
-register struct thing *tp;
+void
+missile(int ydelta, int xdelta, struct linked_list *item, struct thing *tp)
 {
 	register struct object *obj;
 	register struct linked_list *nitem;
-	char ch;
+	int ch;
 
 	/*
 	* Get which thing we are hurling
@@ -260,8 +252,7 @@ register struct thing *tp;
  */
 
 char *
-num(n1, n2)
-register int n1, n2;
+num(int n1, int n2)
 {
 	static char numbuf[LINELEN];
 
@@ -281,6 +272,7 @@ register int n1, n2;
  *	Pull out a certain weapon
  */
 
+void
 wield()
 {
 	register struct linked_list *item;

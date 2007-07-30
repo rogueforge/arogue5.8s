@@ -17,8 +17,8 @@
 #include "rogue.h"
 
 struct cell {
-	char y_pos;
-	char x_pos;
+	int y_pos;
+	int x_pos;
 };
 
 struct bordercells {
@@ -38,6 +38,7 @@ char		*moffset(),
  * crankout:
  *	Does actual drawing of maze to window
  */
+void
 crankout()
 {
 	reg int x, y;
@@ -71,6 +72,7 @@ crankout()
  * domaze:
  *	Draw the maze on this level.
  */
+void
 do_maze()
 {
 	reg int least;
@@ -78,7 +80,7 @@ do_maze()
 	reg struct linked_list *item;
 	reg struct object *obj;
 	int cnt;
-	bool treas;
+	int treas;
 	coord tp;
 
 	for (rp = rooms; rp < &rooms[MAXROOMS]; rp++) {
@@ -95,7 +97,7 @@ do_maze()
 	/*
 	 * add some gold to make it worth looking for 
 	 */
-	item = spec_item(GOLD, NULL, NULL, NULL);
+	item = spec_item(GOLD, 0, 0, 0);
 	obj = OBJPTR(item);
 	obj->o_count *= (rnd(10) + 1);		/* add in one large hunk */
 	attach(lvl_obj, item);
@@ -108,7 +110,7 @@ do_maze()
 	/*
 	 * add in some food to make sure he has enough
 	 */
-	item = spec_item(FOOD, NULL, NULL, NULL);
+	item = spec_item(FOOD, 0, 0, 0);
 	obj = OBJPTR(item);
 	attach(lvl_obj, item);
 	do {
@@ -133,6 +135,7 @@ do_maze()
  * draw_maze:
  *	Generate and draw the maze on the screen
  */
+void
 draw_maze()
 {
 	reg int i, j, more;
@@ -169,8 +172,9 @@ draw_maze()
  * findcells:
  *	Figure out cells to open up 
  */
-findcells(y,x)
-reg int x, y;
+
+int
+findcells(int y, int x)
 {
 	reg int rtpos, i;
 
@@ -221,10 +225,8 @@ reg int x, y;
  *	Calculate memory address for frontier
  */
 char *
-foffset(y, x)
-int y, x;
+foffset(int y, int x)
 {
-
 	return (frontier + (y * cols) + x);
 }
 
@@ -235,12 +237,11 @@ int y, x;
  *	the confines of a maze (within one column or row)
  */
 
-bool
-maze_view(y, x)
-int y, x;
+int
+maze_view(int y, int x)
 {
     register int start, goal, delta, ycheck = 0, xcheck = 0, absy, absx, see_radius;
-    register bool row;
+    register int row;
     char ch;	/* What we are standing on (or near) */
 
     /* Get the absolute value of y and x differences */
@@ -342,22 +343,18 @@ int y, x;
  *	Calculate memory address for bits
  */
 char *
-moffset(y, x)
-int y, x;
+moffset(int y, int x)
 {
-
 	return (bits + (y * (MY_COLS - 1)) + x);
 }
-
-
 
 
 /*
  * rmwall:
  *	Removes appropriate walls from the maze
  */
-rmwall(newy, newx, oldy, oldx)
-int newy, newx, oldy, oldx;
+void
+rmwall(int newy, int newx, int oldy, int oldx)
 {
 	reg int xdif,ydif;
 	

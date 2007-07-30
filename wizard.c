@@ -22,19 +22,19 @@
  * create_obj:
  *	Create any object for wizard, scroll, magician, or cleric
  */
-create_obj(prompt, which_item, which_type)
-bool prompt;
-int which_item, which_type;
+int
+create_obj(int prompt, int which_item, int which_type)
 {
     reg struct linked_list *item;
     reg struct object *obj;
     reg int wh;
-    reg char ch, newitem, newtype = 0, whc, msz, *pt;
+    reg char ch, whc, msz, *pt;
     WINDOW *thiswin;
+	int newitem, newtype = 0;
 
     thiswin = cw;
     if (prompt) {
-	bool nogood = TRUE;
+	int nogood = TRUE;
 
 	thiswin = hw;
 	wclear(hw);
@@ -54,7 +54,7 @@ int which_item, which_type;
 	wprintw(hw,"\n\nWhat do you want to create? ");
 	draw(hw);
 	do {
-	    ch = wgetch(hw);
+	    ch = (char) wgetch(hw);
 	    if (ch == ESCAPE) {
 		restscr(cw);
 		return;
@@ -171,7 +171,7 @@ int which_item, which_type;
 	mvwaddstr(hw,MY_LINES - 1, 0, prbuf);
 	draw(hw);
 	do {
-	    ch = wgetch(hw);
+	    ch = (char) wgetch(hw);
 	    if (ch == ESCAPE) {
 	        restscr(cw);
 	        msg("");
@@ -203,16 +203,16 @@ int which_item, which_type;
     wh = obj->o_which;
     mpos = 0;
     if (!wizard)			/* users get 0 to +3 */
-	whc = rnd(4);
+	whc = (char) rnd(4);
     else			/* wizard gets to choose */
-	whc = getbless();
+	whc = (char) getbless();
     if (whc < 0)
 	obj->o_flags |= ISCURSED;
     switch (obj->o_type) {
 	case WEAPON:
 	case ARMOR:
 	    if (obj->o_type == WEAPON) {
-		init_weapon(obj, wh);
+		init_weapon(obj, (char) wh);
 		obj->o_hplus += whc;
 		obj->o_dplus += whc;
 	    }
@@ -310,9 +310,10 @@ int which_item, which_type;
  * getbless:
  *	Get a blessing for a wizards object
  */
+int
 getbless()
 {
-	reg char bless;
+	reg int bless;
 
 	msg("Blessing? (+,-,n)");
 	bless = readchar();
@@ -327,6 +328,7 @@ getbless()
 /*
  * get a non-monster death type
  */
+int
 getdeath()
 {
     register int i;
@@ -357,17 +359,17 @@ getdeath()
 /*
  * make a monster for the wizard
  */
-makemonster(create) 
-bool create;
+int
+makemonster(int create) 
 {
     register int i;
-    register short which_monst;
+    register int which_monst;
     register int num_monst = NUMMONST, pres_monst=1, num_lines=2*(MY_LINES-3);
     char monst_name[40];
 
     /* Print out the monsters */
     while (num_monst > 0) {
-	register left_limit;
+	register int left_limit;
 
 	if (num_monst < num_lines) left_limit = (num_monst+1)/2;
 	else left_limit = num_lines/2;
@@ -428,10 +430,11 @@ get_monst:
  * passwd:
  *	see if user knows password
  */
-
+int
 passwd()
 {
-    register char *sp, c;
+    register char *sp;
+	int c;
     char buf[LINELEN];
 
     msg("Wizard's Password:");
@@ -443,7 +446,7 @@ passwd()
 	else if (c == md_erasechar() && sp > buf)
 	    sp--;
 	else
-	    *sp++ = c;
+	    *sp++ = (char) c;
     if (sp == buf)
 	return FALSE;
     *sp = '\0';
@@ -455,7 +458,7 @@ passwd()
  * teleport:
  *	Bamf the hero someplace else
  */
-
+int
 teleport()
 {
     register struct room *new_rp, *old_rp = roomin(&hero);
@@ -601,9 +604,8 @@ teleport()
  * whatis:
  *	What a certin object is
  */
-
-whatis(what)
-struct linked_list *what;
+int
+whatis(struct linked_list *what)
 {
     register struct object *obj;
     register struct linked_list *item;

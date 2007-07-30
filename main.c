@@ -39,9 +39,8 @@ static char *funfruit[] = {
 };
 #define NFRUIT (sizeof(funfruit) / sizeof (char *))
 
-main(argc, argv, envp)
-char **argv;
-char **envp;
+int
+main(int argc, char *argv[], char **envp)
 {
     register char *env;
     int lowtime;
@@ -66,7 +65,7 @@ char **envp;
 	parse_opts(env);
 
     if (env == NULL || whoami[0] == '\0')
-	strucpy(whoami, md_getusername(), strlen(md_getusername()));
+	strucpy(whoami, md_getusername(), (int) strlen(md_getusername()));
 
     if (whoami[0] == '\0') 
     {
@@ -75,7 +74,7 @@ char **envp;
     }
 
     if (env == NULL || fruit[0] == '\0') {
-	md_srand((long)(getpid()+time(0)));
+	md_srand((getpid()+(int)time(0)));
 	strcpy(fruit, funfruit[rnd(NFRUIT)]);
     }
 
@@ -94,13 +93,12 @@ char **envp;
      * Check for a network update
      */
     if (argc == 2 && strcmp(argv[1], "-u") == 0) {
-	unsigned long netread();
 	int errcheck, errors = 0;
-	unsigned long amount;
+	unsigned int amount;
 	short monster;
 
 	/* Read in the amount and monster values to pass to score */
-	amount = netread(&errcheck, sizeof(unsigned long), stdin);
+	amount = netread(&errcheck, sizeof(unsigned int), stdin);
 	if (errcheck) errors++;
 
 	monster = (short) netread(&errcheck, sizeof(short), stdin);
@@ -187,7 +185,7 @@ char **envp;
     /*
      * Start up daemons and fuses
      */
-    daemon(doctor, &player, AFTER);
+    daemon(doctor, 0, AFTER);
     fuse(swander, 0, WANDERTIME, AFTER);
     daemon(stomach, 0, AFTER);
     daemon(runners, 0, AFTER);
@@ -215,8 +213,8 @@ endit(int sig)
  *	Exit the program, printing a message.
  */
 
-fatal(s)
-char *s;
+void
+fatal(char *s)
 {
     clear();
     move(MY_LINES-2, 0);
@@ -232,8 +230,8 @@ char *s;
  *	Pick a very random number.
  */
 
-rnd(range)
-register int range;
+int
+rnd(int range)
 {
     return(range == 0 ? 0 : md_rand() % range);
 }
@@ -243,8 +241,8 @@ register int range;
  *	roll a number of dice
  */
 
-roll(number, sides)
-register int number, sides;
+int
+roll(int number, int sides)
 {
     register int dtotal = 0;
 
@@ -274,6 +272,7 @@ tstp(int sig)
 }
 # endif
 
+void
 setup()
 {
 #ifdef CHECKTIME
@@ -335,6 +334,7 @@ setup()
  * refreshing things and looking at the proper times.
  */
 
+void
 playit()
 {
     register char *opts;
@@ -378,6 +378,7 @@ too_much()
  * author:
  *	See if a user is an author of the program
  */
+int
 author()
 {
 	switch (md_getuid()) {
@@ -466,7 +467,7 @@ bad:
 		avg[0] = avg[1] = avg[2] = 0.0;
 		return;
 	}
-	lseek(kmem, (long) avenrun.n_value, 0);
+	lseek(kmem, (off_t) avenrun.n_value, 0);
 	read(kmem, avg, 3 * sizeof (double));
 }
 #endif
@@ -502,6 +503,7 @@ ucount()
  * holiday:
  *	Returns TRUE when it is a good time to play rogue
  */
+int
 holiday()
 {
 	time_t now;

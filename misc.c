@@ -16,10 +16,8 @@
 /*
  * See if a monster has some magic it can use.  Use it and return TRUE if so.
  */
-bool
-m_use_item(monster, monst_pos, defend_pos)
-register struct thing *monster;
-register coord *monst_pos, *defend_pos;
+int
+m_use_item(struct thing *monster, coord *monst_pos, coord *defend_pos)
 {
     register struct linked_list *pitem;
     register struct object *obj;
@@ -95,9 +93,10 @@ register coord *monst_pos, *defend_pos;
 /*
  * add something to the contents of something else
  */
-put_contents(bag, item)
-register struct object *bag;		/* the holder of the items */
-register struct linked_list *item;	/* the item to put inside  */
+void
+put_contents(struct object *bag, struct linked_list *item)
+/* bag = the holder of the items */
+/* item = the item to put inside  */
 {
     register struct linked_list *titem;
     register struct object *tobj;
@@ -123,11 +122,10 @@ register struct linked_list *item;	/* the item to put inside  */
 /*
  * remove something from something else
  */
-take_contents(bag, item)
-register struct object *bag;		/* the holder of the items */
-register struct linked_list *item;
+void
+take_contents(struct object *bag, struct linked_list *item)
+/* bag = the holder of the items */
 {
-
     if (bag->o_ac <= 0) {
 	msg("Nothing to take out");
 	return;
@@ -139,13 +137,13 @@ register struct linked_list *item;
 }
 
 
-do_bag(item)
-register struct linked_list *item;
+void
+do_bag(struct linked_list *item)
 {
 
     register struct linked_list *titem = NULL;
     register struct object *obj;
-    bool doit = TRUE;
+    int doit = TRUE;
 
     obj = OBJPTR(item);
     while (doit) {
@@ -232,6 +230,7 @@ register struct linked_list *item;
     }
 }
 
+void
 do_panic()
 {
     register int x,y;
@@ -271,8 +270,7 @@ do_panic()
  * print miscellaneous magic bonuses
  */
 char *
-misc_name(obj)
-register struct object *obj;
+misc_name(struct object *obj)
 {
     static char buf[LINELEN];
     char buf1[LINELEN];
@@ -339,6 +337,7 @@ register struct object *obj;
     return buf;
 }
 
+void
 use_emori()
 {
     char selection;	/* Cloak function */
@@ -346,7 +345,7 @@ use_emori()
 
     msg("What do you want to do? (* for a list): ");
     do {
-	selection = tolower(readchar());
+	selection = (char) tolower(readchar());
 	switch (selection) {
 	    case '*':
 	      if (state != 1) {
@@ -441,12 +440,12 @@ use_emori()
     }
 }
 
-use_mm(which)
-int which;
+void
+use_mm(int which)
 {
     register struct object *obj = NULL;
     register struct linked_list *item = NULL;
-    bool cursed, blessed, is_mm;
+    int cursed, blessed, is_mm;
     char buf[LINELEN];
 
     cursed = FALSE;
@@ -495,7 +494,7 @@ int which;
 		msg("The jug is empty");
 		break;
 	    }
-	    quaff (obj->o_ac, NULL, FALSE);
+	    quaff (obj->o_ac, 0, FALSE);
 	    obj->o_ac = JUG_EMPTY;
 	    fuse (alchemy, obj, ALCHEMYTIME, AFTER);
 	    if (!(obj->o_flags & ISKNOW))
@@ -669,7 +668,7 @@ int which;
 		 * points and the right level for his exp pts
 		 * drop exp pts by 10%
 		 */
-		long save;
+		int save;
 
 		msg("You feel like a whole new person!");
 		/*

@@ -22,6 +22,7 @@
  *	aggravate all the monsters on this level
  */
 
+void
 aggravate()
 {
     register struct linked_list *mi;
@@ -35,8 +36,8 @@ aggravate()
  *	returns true if the hero can see a certain coordinate.
  */
 
-cansee(y, x)
-register int y, x;
+int
+cansee(int y, int x)
 {
     register struct room *rer;
     register int radius;
@@ -82,23 +83,22 @@ register int y, x;
  */
 #define MAXDOUBLE 14	/* Maximum number of times score is doubled */
 static struct {
-    long base;	/* What it starts out at for doubling */
-    long cap;	/* The maximum before doubling stops */
+    unsigned int base;	/* What it starts out at for doubling */
+    unsigned int cap;	/* The maximum before doubling stops */
 } e_levels[4] = {
 	/* You must change MAXDOUBLE if you change the cap figure */
-	{ 90L,	1474560L },	/* Fighter */
-	{ 130L,	2129920L }, 	/* Magician */
-	{ 110L, 1802240L },	/* cleric */
-	{ 75L,	1228800L }	/* Thief */
+	{ 90,	1474560 },	/* Fighter */
+	{ 130,	2129920 }, 	/* Magician */
+	{ 110, 1802240 },	/* cleric */
+	{ 75,	1228800 }	/* Thief */
 };
 
-long
-check_level(get_spells)
-bool get_spells;
+unsigned int
+check_level(int get_spells)
 {
     register int i, j, add = 0;
-    register unsigned long exp;
-    long retval;	/* Return value */
+    register unsigned int exp;
+    int retval;	/* Return value */
     int nsides = 0;
 
     /* See if we are past the doubling stage */
@@ -147,15 +147,15 @@ bool get_spells;
  * it keeps track of the highest it has been, just in case
  */
 
-chg_str(amt)
-register int amt;
+void
+chg_str(int amt)
 {
     register int ring_str;		/* ring strengths */
     register struct stats *ptr;		/* for speed */
 
     ptr = &pstats;
     ring_str = ring_value(R_ADDSTR);
-    ptr->s_str -= ring_str+spinach_strength;
+    ptr->s_str += ring_str+spinach_strength;
     ptr->s_str += amt;
     if (ptr->s_str > 25)
 	ptr->s_str = 25;
@@ -212,6 +212,7 @@ ac_compute()
 /*
  * this routine computes the players current strength
  */
+int
 str_compute()
 {
     if (cur_misc[WEAR_GAUNTLET] != NULL		&&
@@ -228,6 +229,7 @@ str_compute()
 /*
  * this routine computes the players current dexterity
  */
+int
 dex_compute()
 {
     if (cur_misc[WEAR_GAUNTLET] != NULL		&&
@@ -247,9 +249,8 @@ dex_compute()
  *	Check to see if the move is legal if it is diagonal
  */
 
-diag_ok(sp, ep, flgptr)
-register coord *sp, *ep;
-struct thing *flgptr;
+int
+diag_ok(coord *sp, coord *ep, struct thing *flgptr)
 {
     register int numpaths = 0;
 
@@ -270,11 +271,13 @@ struct thing *flgptr;
  *	He wants to eat something, so let him try
  */
 
+void
 eat()
 {
     register struct linked_list *item;
     register struct object *obj;
-    int prob, save_max, oldfood;
+    int prob, oldfood;
+	int save_max;
 
     if ((item = get_item(pack, "eat", FOOD)) == NULL)
 	return;
@@ -350,7 +353,7 @@ eat()
 			if (food_left < 3000)
 	    			msg("Yuk, this food tastes awful");
 	    		pstats.s_exp++;
-	    		check_level();
+	    		check_level(0);
 		}
 		else
 			if (food_left < 3000)
@@ -387,9 +390,9 @@ eat()
 			turn_on(player, ISCLEAR);
 		}
 		if (rnd(100) > 50) 
-			raise_level();
+			raise_level(0);
 		if (rnd(100) > 50) 
-			raise_level();
+			raise_level(0);
 		if (rnd(100) > 50)
 			add_intelligence(FALSE);
 		if (rnd(100) > 30)
@@ -419,10 +422,7 @@ eat()
  * pick a random position around the give (y, x) coordinates
  */
 coord *
-fallpos(pos, be_clear, range)
-register coord *pos;
-bool be_clear;
-int range;
+fallpos(coord *pos, int be_clear, int range)
 {
 	register int tried, i, j;
 	register char ch;
@@ -501,9 +501,7 @@ int range;
  */
 
 struct linked_list *
-find_mons(y, x)
-register int y;
-register int x;
+find_mons(int y, int x)
 {
     register struct linked_list *item;
     register struct thing *th;
@@ -523,9 +521,7 @@ register int x;
  */
 
 struct linked_list *
-find_obj(y, x)
-register int y;
-register int x;
+find_obj(int y, int x)
 {
     register struct linked_list *obj;
     register struct object *op;
@@ -543,10 +539,11 @@ register int x;
 /*
  * set up the direction co_ordinate for use in varios "prefix" commands
  */
+int
 get_dir()
 {
     register char *prompt;
-    register bool gotit;
+    register int gotit;
 
     prompt = terse ? "Direction?" :  "Which direction? ";
     msg(prompt);
@@ -584,8 +581,8 @@ get_dir()
 /* 
  * see if the object is one of the currently used items
  */
-is_current(obj)
-register struct object *obj;
+int
+is_current(struct object *obj)
 {
     if (obj == NULL)
 	return FALSE;
@@ -625,17 +622,19 @@ register struct object *obj;
  *	A quick glance all around the player
  */
 
-look(wakeup, runend)
-bool wakeup;	/* Should we wake up monsters */
-bool runend;	/* At end of a run -- for mazes */
+void
+look(int wakeup, int runend)
+/* wakeup = Should we wake up monsters */
+/* runend = At end of a run -- for mazes */
 {
     register int x, y, radius;
     register char ch, och;
     register int oldx, oldy;
-    register bool inpass, horiz, vert, do_light = FALSE, do_blank = FALSE;
+    register int horiz, vert, do_blank = FALSE;
     register int passcount = 0, curfloorcount = 0, nextfloorcount = 0;
     register struct room *rp;
     register int ey, ex;
+	int inpass, do_light = FALSE;
 
     inpass = ((rp = roomin(&hero)) == NULL); /* Are we in a passage? */
 
@@ -675,7 +674,7 @@ bool runend;	/* At end of a run -- for mazes */
 	    /* See what's there -- ignore monsters, just see what they're on */
 	    savech = CCHAR( mvwinch(mw, y, x) );
 	    waddch(mw, ' ');
-	    ch = show(y, x);
+	    ch = (char) show(y, x);
 	    mvwaddch(mw, y, x, savech);	/* Restore monster */
 
 	    if (do_blank && (y != hero.y || x != hero.x))
@@ -716,8 +715,8 @@ bool runend;	/* At end of a run -- for mazes */
     if (do_light && lit_room(rp)) light(&player.t_oldpos);
 
     /* Are we coming or going between a wall and a corridor in a maze? */
-    och = show(player.t_oldpos.y, player.t_oldpos.x);
-    ch = show(hero.y, hero.x);
+    och = (char) show(player.t_oldpos.y, player.t_oldpos.x);
+    ch = (char) show(hero.y, hero.x);
     if (levtype == MAZELEV &&
 	((isrock(och) && !isrock(ch)) || (isrock(ch) && !isrock(och)))) {
 	do_light = off(player, ISBLIND); /* Light it up if not blind */
@@ -762,8 +761,8 @@ bool runend;	/* At end of a run -- for mazes */
 	    /*
 	     * Secret doors show as walls
 	     */
-	    if ((ch = show(y, x)) == SECRETDOOR)
-		ch = secretdoor(y, x);
+	    if ((ch = (char) show(y, x)) == SECRETDOOR)
+		ch = (char) secretdoor(y, x);
 	    /*
 	     * Don't show room walls if he is in a passage and
 	     * check for maze turns
@@ -888,14 +887,14 @@ bool runend;	/* At end of a run -- for mazes */
  *	The guy just magically went up a level.
  */
 
-raise_level(get_spells)
-bool get_spells;
+void
+raise_level(int get_spells)
 {
-    unsigned long test;	/* Next level -- be sure it is not an overflow */
+    unsigned int test;	/* Next level -- be sure it is not an overflow */
 
     test = check_level(FALSE);	/* Get next boundary */
 
-    /* Be sure it is higher than what we have no -- else overflow */
+    /* Be sure it is higher than what we have now -- else overflow */
     if (test > pstats.s_exp) pstats.s_exp = test;
     check_level(get_spells);
 }
@@ -917,10 +916,11 @@ static int st_matrix[5][5] = {
  * save:
  *	See if a creature saves against something
  */
-save(which, who, adj)
-int which;		/* which type of save */
-struct thing *who;	/* who is saving */
-int adj;		/* saving throw adjustment */
+int
+save(int which, struct thing *who, int adj)
+/* which = which type of save */
+/* who = who is saving */
+/* adj = saving throw adjustment */
 {
     register int need, level;
 
@@ -964,8 +964,8 @@ int adj;		/* saving throw adjustment */
  *	Figure out what a secret door looks like.
  */
 
-secretdoor(y, x)
-register int y, x;
+int
+secretdoor(int y, int x)
 {
     register int i;
     register struct room *rp;
@@ -988,9 +988,8 @@ register int y, x;
 /*
  * copy string using unctrl for things
  */
-strucpy(s1, s2, len)
-register char *s1, *s2;
-register int len;
+void
+strucpy(char *s1, char *s2, size_t len)
 {
     register char *sp;
 
@@ -1009,8 +1008,7 @@ register int len;
  */
 
 char *
-tr_name(ch)
-char ch;
+tr_name(int ch)
 {
     register char *s = NULL;
 
@@ -1040,8 +1038,7 @@ char ch;
  * for printfs: if string starts with a vowel, return "n" for an "an"
  */
 char *
-vowelstr(str)
-register char *str;
+vowelstr(char *str)
 {
     switch (*str)
     {
@@ -1061,6 +1058,7 @@ register char *str;
  *	Do nothing but let other things happen
  */
 
+void
 waste_time()
 {
     if (inwhgt)			/* if from wghtchk then done */

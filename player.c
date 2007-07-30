@@ -17,12 +17,13 @@
  *	cleric affecting undead
  */
 
+void
 affect()
 {
     register struct linked_list *item;
     register struct thing *tp;
     register char *mname;
-    bool see;
+    int see;
     coord new_pos;
 
     if (player.t_ctype != C_CLERIC && cur_relic[HEIL_ANKH] == 0) {
@@ -63,7 +64,7 @@ affect()
 
     /* Can cleric kill it? */
     if (pstats.s_lvl >= 3 * tp->t_stats.s_lvl) {
-	unsigned long test;	/* For overflow check */
+	unsigned int test;	/* For overflow check */
 
 	msg("You have destroyed %s%s.", see ? "the " : "it", see ? mname : "");
 	test = pstats.s_exp + tp->t_stats.s_exp;
@@ -78,7 +79,7 @@ affect()
     /* Can cleric turn it? */
     if (rnd(100) + 1 >
 	 (100 * ((2 * tp->t_stats.s_lvl) - pstats.s_lvl)) / pstats.s_lvl) {
-	unsigned long test;	/* Overflow test */
+	unsigned int test;	/* Overflow test */
 
 	/* Make the monster flee */
 	turn_on(*tp, WASTURNED);	/* No more fleeing after this */
@@ -117,11 +118,12 @@ annoy:
 /*
  * the magic user is going to try and cast a spell
  */
+void
 cast()
 {
     register int i, num_spells, spell_ability;
     int  which_spell;
-    bool nohw = FALSE;
+    int nohw = FALSE;
 
     i = num_spells = spell_ability = which_spell = 0;
 
@@ -163,7 +165,7 @@ cast()
     if (which_spell >= 0 && which_spell < num_spells) nohw = TRUE;
 
     else if (slow_invent) {
-	register char c;
+	register int c;
 
 	for (i=0; i<num_spells; i++) {
 	    msg("");
@@ -267,6 +269,7 @@ cast()
 
 /* Constitution bonus */
 
+int
 const_bonus()	/* Hit point adjustment for changing levels */
 {
     if (pstats.s_const > 6 && pstats.s_const <= 14) 
@@ -286,6 +289,7 @@ const_bonus()	/* Hit point adjustment for changing levels */
  *	Sense gold
  */
 
+void
 gsense()
 {
     /* Only thieves can do this */
@@ -320,11 +324,12 @@ gsense()
 /* 
  * the cleric asks his deity for a spell
  */
+void
 pray()
 {
     register int i, num_prayers, prayer_ability;
     int which_prayer;
-    bool nohw = FALSE;
+    int nohw = FALSE;
 
     which_prayer = num_prayers = prayer_ability = i = 0;
 
@@ -370,7 +375,7 @@ pray()
     if (which_prayer >= 0 && which_prayer < num_prayers) nohw = TRUE;
 
     else if (slow_invent) {
-	register char c;
+	register int c;
 
 	for (i=0; i<num_prayers; i++) {
 	    msg("");
@@ -481,6 +486,7 @@ pray()
  *	Steal in direction given in delta
  */
 
+void
 steal()
 {
     register struct linked_list *item;
@@ -488,7 +494,7 @@ steal()
     register char *mname;
     coord new_pos;
     int thief_bonus = -50;
-    bool isinvisible = FALSE;
+    int isinvisible = FALSE;
 
     new_pos.y = hero.y + delta.y;
     new_pos.x = hero.x + delta.x;
@@ -509,8 +515,9 @@ steal()
     if ((item = find_mons(new_pos.y, new_pos.x)) == NULL)
 	debug("Steal from what @ %d,%d?", new_pos.y, new_pos.x);
     tp = THINGPTR(item);
-    if (isinvisible = invisible(tp)) mname = "creature";
-    else mname = monsters[tp->t_index].m_name;
+    isinvisible = invisible(tp);
+    if (isinvisible) mname = "creature";
+	else mname = monsters[tp->t_index].m_name;
 
     /* Can player steal something unnoticed? */
     if (player.t_ctype == C_THIEF) thief_bonus = 10;
@@ -523,7 +530,7 @@ steal()
 	 5*(tp->t_stats.s_lvl - 3))) {
 	register struct linked_list *s_item, *pack_ptr;
 	int count = 0;
-	unsigned long test;	/* Overflow check */
+	unsigned int test;	/* Overflow check */
 
 	s_item = NULL;	/* Start stolen goods out as nothing */
 

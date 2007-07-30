@@ -22,8 +22,8 @@
  * Increase player's constitution
  */
 
-add_const(cursed)
-bool cursed;
+void
+add_const(int cursed)
 {
     /* Do the potion */
     if (cursed) {
@@ -46,14 +46,14 @@ bool cursed;
  * Increase player's dexterity
  */
 
-add_dexterity(cursed)
-bool cursed;
+void
+add_dexterity(int cursed)
 {
     int ring_str;	/* Value of ring strengths */
 
     /* Undo any ring changes */
     ring_str = ring_value(R_ADDHIT);
-    pstats.s_dext -= ring_str;
+    pstats.s_dext = pstats.s_dext - ring_str;
 
     /* Now do the potion */
     if (cursed) {
@@ -71,7 +71,7 @@ bool cursed;
 
     /* Now put back the ring changes */
     if (ring_str)
-	pstats.s_dext += ring_str;
+	pstats.s_dext = pstats.s_dext + ring_str;
 }
 
 /*
@@ -79,8 +79,8 @@ bool cursed;
  *	add a haste to the player
  */
 
-add_haste(blessed)
-bool blessed;
+void
+add_haste(int blessed)
 {
     int hasttime;
 
@@ -109,14 +109,14 @@ bool blessed;
 /*
  * Increase player's intelligence
  */
-add_intelligence(cursed)
-bool cursed;
+void
+add_intelligence(int cursed)
 {
     int ring_str;	/* Value of ring strengths */
 
     /* Undo any ring changes */
     ring_str = ring_value(R_ADDINTEL);
-    pstats.s_intel -= ring_str;
+    pstats.s_intel = pstats.s_intel - ring_str;
 
     /* Now do the potion */
     if (cursed) {
@@ -134,12 +134,13 @@ bool cursed;
 
     /* Now put back the ring changes */
     if (ring_str)
-	pstats.s_intel += ring_str;
+	pstats.s_intel = pstats.s_intel + ring_str;
 }
 
 /*
  * this routine makes the hero move slower 
  */
+void
 add_slow()
 {
     if (on(player, ISHASTE)) { /* Already sped up */
@@ -163,8 +164,8 @@ add_slow()
  * Increase player's strength
  */
 
-add_strength(cursed)
-bool cursed;
+void
+add_strength(int cursed)
 {
 
     if (cursed) {
@@ -181,14 +182,14 @@ bool cursed;
  * Increase player's wisdom
  */
 
-add_wisdom(cursed)
-bool cursed;
+void
+add_wisdom(int cursed)
 {
     int ring_str;	/* Value of ring strengths */
 
     /* Undo any ring changes */
     ring_str = ring_value(R_ADDWISDOM);
-    pstats.s_wisdom -= ring_str;
+    pstats.s_wisdom = pstats.s_wisdom - ring_str;
 
     /* Now do the potion */
     if (cursed) {
@@ -206,7 +207,7 @@ bool cursed;
 
     /* Now put back the ring changes */
     if (ring_str)
-	pstats.s_wisdom += ring_str;
+	pstats.s_wisdom = pstats.s_wisdom  + ring_str;
 }
 
 
@@ -214,8 +215,8 @@ bool cursed;
  * Lower a level of experience 
  */
 
-lower_level(who)
-short who;
+void
+lower_level(int who)
 {
     int fewer, nsides = 0;
 
@@ -238,15 +239,14 @@ short who;
 	death(who);
 }
 
-quaff(which, flag, is_potion)
-int which;
-int flag;
-bool is_potion;
+
+void
+quaff(int which, int flag, int is_potion)
 {
     register struct object *obj = NULL;
     register struct linked_list *item, *titem;
     register struct thing *th;
-    bool cursed, blessed;
+    int cursed, blessed;
     char buf[LINELEN];
 
     blessed = FALSE;
@@ -275,8 +275,8 @@ bool is_potion;
 	which = obj->o_which;
     }
     else {
-	cursed = flag & ISCURSED;
-	blessed = flag & ISBLESSED;
+	cursed = (flag & ISCURSED) != 0;
+	blessed = (flag & ISBLESSED) != 0;
     }
 
     switch(which)
@@ -411,7 +411,7 @@ bool is_potion;
 	    {
 		register struct linked_list *mobj;
 		register struct object *tp;
-		bool show;
+		int show;
 
 		show = FALSE;
 		wclear(hw);
@@ -547,7 +547,7 @@ bool is_potion;
 	    if (is_potion) p_know[P_PHASE] = TRUE;
 	when P_FLY: {
 	    int duration;
-	    bool say_message;
+	    int say_message;
 
 	    say_message = TRUE;
 
@@ -661,19 +661,18 @@ bool is_potion;
  *	if called with zero the restore fully
  */
 
-res_dexterity(howmuch)
-int howmuch;
+void
+res_dexterity(int howmuch)
 {
-    short save_max;
-    int ring_str;
+    int save_max, ring_str;
 
     /* Discount the ring value */
     ring_str = ring_value(R_ADDHIT);
-    pstats.s_dext -= ring_str;
+    pstats.s_dext = pstats.s_dext - ring_str;
 
     if (pstats.s_dext < max_stats.s_dext ) {
 	if (howmuch == 0)
-	    pstats.s_dext = max_stats.s_dext - punish_dext;
+	    pstats.s_dext -= punish_dext;
 	else
 	    pstats.s_dext = min(pstats.s_dext+howmuch - punish_dext, max_stats.s_dext - punish_dext);
     }
@@ -681,7 +680,7 @@ int howmuch;
     /* Redo the rings */
     if (ring_str) {
 	save_max = max_stats.s_dext;
-	pstats.s_dext += ring_str;
+	pstats.s_dext = pstats.s_dext + ring_str;
 	max_stats.s_dext = save_max;
     }
 }
@@ -692,21 +691,21 @@ int howmuch;
  *	Restore player's intelligence
  */
 
+void
 res_intelligence()
 {
-    short save_max;
-    int ring_str;
+    int save_max, ring_str;
 
     /* Discount the ring value */
     ring_str = ring_value(R_ADDINTEL);
-    pstats.s_intel -= ring_str;
+    pstats.s_intel = pstats.s_intel - ring_str;
 
     if (pstats.s_intel < max_stats.s_intel ) pstats.s_intel = max_stats.s_intel;
 
     /* Redo the rings */
     if (ring_str) {
 	save_max = max_stats.s_intel;
-	pstats.s_intel += ring_str;
+	pstats.s_intel = pstats.s_intel + ring_str;
 	max_stats.s_intel = save_max;
     }
 }
@@ -716,14 +715,14 @@ res_intelligence()
  *	Restore player's wisdom
  */
 
+void
 res_wisdom()
 {
-    short save_max;
-    int ring_str;
+    int save_max, ring_str;
 
     /* Discount the ring value */
     ring_str = ring_value(R_ADDWISDOM);
-    pstats.s_wisdom -= ring_str;
+    pstats.s_wisdom = pstats.s_wisdom - ring_str;
 
     if (pstats.s_wisdom < max_stats.s_wisdom )
 	pstats.s_wisdom = max_stats.s_wisdom;
@@ -731,7 +730,7 @@ res_wisdom()
     /* Redo the rings */
     if (ring_str) {
 	save_max = max_stats.s_wisdom;
-	pstats.s_wisdom += ring_str;
+	pstats.s_wisdom = pstats.s_wisdom  + ring_str;
 	max_stats.s_wisdom = save_max;
     }
 }

@@ -19,8 +19,8 @@
  * updpack:
  *	Update his pack weight and adjust fooduse accordingly
  */
-updpack(getmax)
-int getmax;
+void
+updpack(int getmax)
 {
 
 	reg int topcarry, curcarry;
@@ -45,6 +45,7 @@ int getmax;
  * packweight:
  *	Get the total weight of the hero's pack
  */
+int
 packweight()
 {
 	reg struct object *obj;
@@ -68,8 +69,8 @@ packweight()
  * itemweight:
  *	Get the weight of an object
  */
-itemweight(wh)
-reg struct object *wh;
+int
+itemweight(struct object *wh)
 {
 	reg int weight;
 	reg int ac;
@@ -99,6 +100,7 @@ reg struct object *wh;
  * playenc:
  *	Get hero's carrying ability above norm
  */
+int
 playenc()
 {
 	return ((str_compute()-8)*50);
@@ -109,6 +111,7 @@ playenc()
  * totalenc:
  *	Get total weight that the hero can carry
  */
+int
 totalenc()
 {
 	extern int minus_enc;
@@ -134,11 +137,11 @@ totalenc()
  *	See if the hero can carry his pack
  */
 
+void
 wghtchk()
 {
 	reg int dropchk, err = TRUE;
 	reg char ch;
-	int wghtchk();
 
 	inwhgt = TRUE;
 	if (pstats.s_pack > pstats.s_carry) {
@@ -173,6 +176,7 @@ wghtchk()
  *			-1 hit for heavy pack weight
  */
 
+int
 hitweight()
 {
 	return(2 - foodlev);

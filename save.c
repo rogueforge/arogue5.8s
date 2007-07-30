@@ -32,7 +32,7 @@ typedef struct stat STAT;
 
 STAT sbuf;
 
-bool
+int
 save_game()
 {
     register FILE *savef;
@@ -97,6 +97,7 @@ auto_save(int sig)
     register FILE *savef;
     register int i;
 
+    NOOP(sig);
     for (i = 0; i < NSIG; i++)
 	signal(i, SIG_IGN);
     if (file_name[0] != '\0'	&& 
@@ -109,15 +110,14 @@ auto_save(int sig)
 /*
  * write the saved game on the file
  */
-bool
-save_file(savef)
-register FILE *savef;
+int
+save_file(FILE *savef)
 {
     int ret;
 
     wmove(cw, MY_LINES-1, 0);
     draw(cw);
-    ENCWRITE(version,strlen(version)+1,savef);
+    ENCWRITE(version,(int)strlen(version)+1,savef);
     sprintf(prbuf,"%d x %d\n", MY_LINES, MY_COLS);
     ENCWRITE(prbuf,80,savef);
     ret = rs_save_file(savef);
@@ -125,9 +125,8 @@ register FILE *savef;
     return(ret);
 }
 
-restore(file, envp)
-register char *file;
-char **envp;
+int
+restore(char *file, char **envp)
 {
     register int inf;
     extern char **environ;
@@ -144,7 +143,7 @@ char **envp;
     }
 
     fflush(stdout);
-    ENCREAD(buf, strlen(version) + 1, inf);
+    ENCREAD(buf, (int)strlen(version) + 1, inf);
     if (strcmp(buf, version) != 0)
     {
 	printf("Sorry, saved game is out of date.\n");
@@ -224,13 +223,11 @@ char **envp;
 /*
  * perform an encrypted write
  */
-encwrite(start, size, outf)
-register char *start;
-register unsigned size;
-register FILE *outf;
+int
+encwrite(char *start, unsigned size, FILE *outf)
 {
     register char *ep;
-    register num_written = 0;
+    register int num_written = 0;
 
     ep = encstr;
 
@@ -248,10 +245,8 @@ register FILE *outf;
 /*
  * perform an encrypted read
  */
-encread(start, size, inf)
-register char *start;
-register unsigned size;
-register int inf;
+int
+encread(char *start, unsigned size, int inf)
 {
     register char *ep;
     register int read_size;

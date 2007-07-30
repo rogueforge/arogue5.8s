@@ -109,10 +109,8 @@ char *metal[NMETAL] = {
  * make sure all the percentages specified in the tables add up to the
  * right amounts
  */
-badcheck(name, magic, bound)
-char *name;
-register struct magic_item *magic;
-register int bound;
+void
+badcheck(char *name, struct magic_item *magic, int bound)
 {
     register struct magic_item *end;
 
@@ -132,10 +130,11 @@ register int bound;
  *	Initialize the potion color scheme for this time
  */
 
+void
 init_colors()
 {
     register int i, j;
-    bool used[NCOLORS];
+    int used[NCOLORS];
 
     for(i = 0; i < NCOLORS; i++)
         used[i] = FALSE;
@@ -160,11 +159,12 @@ init_colors()
  *	Initialize the construction materials for wands and staffs
  */
 
+void
 init_materials()
 {
     register int i, j;
     register char *str;
-    bool metused[NMETAL], woodused[NWOOD];
+    int metused[NMETAL], woodused[NWOOD];
 
     for(i = 0; i < NWOOD; i++)
         woodused[i] = FALSE;
@@ -213,6 +213,7 @@ init_materials()
  * do any initialization for miscellaneous magic
  */
 
+void
 init_misc()
 {
     register int i;
@@ -233,6 +234,7 @@ init_misc()
  *	Generate the names of the various scrolls
  */
 
+void
 init_names()
 {
     register int nsyl;
@@ -255,7 +257,7 @@ init_names()
 	    *cp++ = ' ';
 	}
 	*--cp = '\0';
-	s_names[i] = (char *) new(strlen(prbuf)+1);
+	s_names[i] = (char *) new((int)strlen(prbuf)+1);
 	s_know[i] = FALSE;
 	s_guess[i] = NULL;
 	strcpy(s_names[i], prbuf);
@@ -270,9 +272,11 @@ init_names()
  *	roll up the rogue
  */
 
+void
 init_player()
 {
-    int stat_total, ch = 0, wpt = 0, i, j;
+    int stat_total;
+	int ch = 0, wpt = 0, i, j;
     struct linked_list *weap_item, *armor_item, *food_item;
     struct object *obj;
     char *class;
@@ -474,10 +478,11 @@ init_player()
  *	Initialize the ring stone setting scheme for this time
  */
 
+void
 init_stones()
 {
     register int i, j;
-    bool used[NSTONES];
+    int used[NSTONES];
 
     for (i = 0; i < NSTONES; i++)
         used[i] = FALSE;
@@ -502,9 +507,10 @@ init_stones()
  * init_things
  *	Initialize the probabilities for types of things
  */
+void
 init_things()
 {
-int c;
+    int c;
     register struct magic_item *mp;
 
     for (mp = &things[1] ; mp < &things[NUMTHINGS] ; mp++)

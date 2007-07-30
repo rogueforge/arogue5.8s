@@ -22,6 +22,7 @@
  *	Get the armor off of the players back
  */
 
+void
 take_off()
 {
     register struct object *obj;
@@ -82,6 +83,7 @@ take_off()
  *	The player wants to wear something, so let him/her put it on.
  */
 
+void
 wear()
 {
     register struct linked_list *item;

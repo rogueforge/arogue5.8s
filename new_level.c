@@ -17,8 +17,9 @@
 #include <ctype.h>
 #define TERRASAVE 3
 
-new_level(ltype)
-LEVTYPE	ltype;		/* designates type of level to create */
+void
+new_level(LEVTYPE ltype)
+/* ltype = designates type of level to create */
 {
     register int rm = 0, i, cnt;
     register char ch;
@@ -28,7 +29,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
     register struct object *obj;
     int waslit = 0;	/* Was the previous outside level lit? */
     int starty = 0, startx = 0, deltay = 0, deltax = 0;
-    bool fresh=TRUE, vert = 0, top;
+    int fresh=TRUE, vert = 0, top;
     struct room *rp;
     struct linked_list *nitem, *savmonst=NULL, *savitems=NULL;
     struct object *op;
@@ -232,7 +233,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
     }
     else if (ltype == OUTSIDE) {
 	init_terrain();
-	do_terrain(starty, startx, deltay, deltax, (bool) (fresh || !vert));
+	do_terrain(starty, startx, deltay, deltax, (fresh || !vert));
 	no_food++;
 	put_things(ltype);
 
@@ -434,6 +435,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
  * Pick a room that is really there
  */
 
+int
 rnd_room()
 {
     register int rm;
@@ -452,14 +454,14 @@ rnd_room()
  *	put potions and scrolls on this level
  */
 
-put_things(ltype)
-LEVTYPE	ltype;		/* designates type of level to create */
+void
+put_things(LEVTYPE ltype)
+/* ltype = designates type of level to create */
 {
     register int i, rm, cnt;
     register struct object *cur;
     register struct linked_list *item;
-    bool got_unique = FALSE;
-    coord tp;
+	coord tp = { 0, 0 };
 
     /*
      * The only way to get new stuff is to go down into the dungeon.

@@ -22,6 +22,7 @@
  *	Draw all the passages on a level.
  */
 
+void
 do_passages()
 {
     register struct rdes *r1, *r2 = NULL;
@@ -29,9 +30,9 @@ do_passages()
     register int roomcount;
     static struct rdes
     {
-	bool	conn[MAXROOMS];		/* possible to connect to room i? */
-	bool	isconn[MAXROOMS];	/* connection been made to room i? */
-	bool	ingraph;		/* this room in graph already? */
+	int	conn[MAXROOMS];		/* possible to connect to room i? */
+	int	isconn[MAXROOMS];	/* connection been made to room i? */
+	int	ingraph;		/* this room in graph already? */
     } rdes[MAXROOMS] = {
 	{ { 0, 1, 0, 1, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, 0 },
 	{ { 1, 0, 1, 0, 1, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, 0 },
@@ -130,11 +131,11 @@ do_passages()
  *	Draw a corridor from a room in a certain direction.
  */
 
-conn(r1, r2)
-int r1, r2;
+void
+conn(int r1, int r2)
 {
     register struct room *rpf, *rpt = NULL;
-    register char rmt;
+    register int rmt;
     register int distance = 0, turn_spot = 0, turn_distance = 0;
     register int rm;
     register char direc;
@@ -266,9 +267,8 @@ int r1, r2;
  * also enters the door in the exits array of the room.
  */
 
-door(rm, cp)
-register struct room *rm;
-register coord *cp;
+void
+door(struct room *rm, coord *cp)
 {
     struct linked_list *newroom;
     coord *exit;

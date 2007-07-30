@@ -20,11 +20,12 @@
  * buy_it:
  *	Buy the item on which the hero stands
  */
+void
 buy_it()
 {
 	struct linked_list *item;
 	struct object *obj;
-	long wo;
+	int wo;
 
 	if (purse <= 0) {
 	    msg("You have no money.");
@@ -54,8 +55,9 @@ buy_it()
  * get_worth:
  *	Calculate an objects worth in gold
  */
-get_worth(obj)
-reg struct object *obj;
+
+int
+get_worth(struct object *obj)
 {
 	int worth, wh;
 
@@ -123,6 +125,7 @@ reg struct object *obj;
  * price_it:
  *	Price the object that the hero stands on
  */
+void
 price_it()
 {
 	reg struct linked_list *item;
@@ -146,8 +149,7 @@ price_it()
  * 	Return the name for this type of object
  */
 char *
-typ_name(obj)
-reg struct object *obj;
+typ_name(struct object *obj)
 {
 	static char buff[20];
 	reg int wh;

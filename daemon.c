@@ -69,8 +69,7 @@ f_slot()
  *	Find a particular slot in the table
  */
 struct delayed_action *
-find_slot(func)
-reg int (*func)();
+find_slot(void (*func)())
 {
 	reg int i;
 	reg struct delayed_action *dev;
@@ -86,8 +85,8 @@ reg int (*func)();
  * daemon:
  *	Start a daemon, takes a function.
  */
-daemon(func, arg, type)
-reg int arg, type, (*func)();
+void
+daemon(void (*func)(), int arg, int type)
 {
 	reg struct delayed_action *dev;
 
@@ -106,8 +105,8 @@ reg int arg, type, (*func)();
  * kill_daemon:
  *	Remove a daemon from the list
  */
-kill_daemon(func)
-reg int (*func)();
+void
+kill_daemon(void (*func)())
 {
 	reg struct delayed_action *dev;
 	reg int i;
@@ -133,8 +132,8 @@ reg int (*func)();
  *	Run all the daemons that are active with the current flag,
  *	passing the argument to the function.
  */
-do_daemons(flag)
-reg int flag;
+void
+do_daemons(int flag)
 {
 	reg struct delayed_action *dev;
 
@@ -154,8 +153,8 @@ reg int flag;
  * fuse:
  *	Start a fuse to go off in a certain number of turns
  */
-fuse(func, arg, time, type)
-reg int (*func)(), arg, time, type;
+void
+fuse(int (*func)(), int arg, int time, int type)
 {
 	reg struct delayed_action *wire;
 
@@ -174,8 +173,8 @@ reg int (*func)(), arg, time, type;
  * lengthen:
  *	Increase the time until a fuse goes off
  */
-lengthen(func, xtime)
-reg int (*func)(), xtime;
+void
+lengthen(int (*func)(), int xtime)
 {
 	reg struct delayed_action *wire;
 
@@ -189,8 +188,8 @@ reg int (*func)(), xtime;
  * extinguish:
  *	Put out a fuse
  */
-extinguish(func)
-reg int (*func)();
+void
+extinguish(int (*func)())
 {
 	reg struct delayed_action *wire;
 
@@ -208,8 +207,8 @@ reg int (*func)();
  * do_fuses:
  *	Decrement counters and start needed fuses
  */
-do_fuses(flag)
-reg int flag;
+void
+do_fuses(int flag)
 {
 	reg struct delayed_action *wire;
 
@@ -236,6 +235,7 @@ reg int flag;
  * activity:
  *	Show wizard number of demaons and memory blocks used
  */
+void
 activity()
 {
 	msg("Daemons = %d : Fuses = %d : Memory Items = %d : Memory Used = %d",

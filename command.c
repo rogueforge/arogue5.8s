@@ -26,13 +26,14 @@
  *	Process the user commands
  */
 
+void
 command()
 {
-    register char ch;
+    register int ch;
     register int ntimes = 1;			/* Number of player moves */
-    static char countch, direction, newcount = FALSE;
+    static int countch, direction, newcount = FALSE;
     struct linked_list *item;
-    bool an_after = FALSE;
+    int an_after = FALSE;
     int moving;
 
     if (on(player, ISHASTE)) {
@@ -126,7 +127,7 @@ command()
 		    count = count * 10 + (ch - '0');
 		    ch = readchar();
 		}
-		countch = ch;
+		countch =  ch;
 		/*
 		 * turn off count for commands which don't make sense
 		 * to repeat
@@ -152,7 +153,7 @@ command()
 		case 'y': case 'u': case 'b': case 'n':
 		case 'H': case 'J': case 'K': case 'L':
 		case 'Y': case 'U': case 'B': case 'N':
-		    runch = tolower(ch);
+		    runch = (char) tolower(ch);
 	    }
 
 	    /* Perform the action */
@@ -171,7 +172,7 @@ command()
 		    {
 			case 'h': case 'j': case 'k': case 'l':
 			case 'y': case 'u': case 'b': case 'n':
-			    ch = toupper(ch);
+			    ch = (char) toupper(ch);
 		    }
 		    direction = ch;
 	    }
@@ -223,8 +224,8 @@ command()
 		when 'I' : after = FALSE; picky_inven();
 		when 'd' : drop(NULL);
 		when 'P' : grab(hero.y, hero.x);
-		when 'q' : quaff(-1, NULL, TRUE);
-		when 'r' : read_scroll(-1, NULL, TRUE);
+		when 'q' : quaff(-1, 0, TRUE);
+		when 'r' : read_scroll(-1, 0, TRUE);
 		when 'e' : eat();
 		when 'w' : wield();
 		when 'W' : wear();
@@ -244,7 +245,7 @@ command()
 		when 'G' : gsense();
 		when '^' : set_trap(&player, hero.y, hero.x);
 		when 's' : search(FALSE, FALSE);
-		when 'z' : if (!do_zap(TRUE, NULL, FALSE))
+		when 'z' : if (!do_zap(TRUE, 0, FALSE))
 				after=FALSE;
 		when 'p' : pray();
 		when 'C' : cast();
@@ -463,7 +464,7 @@ quit(int sig)
 	clear();
 	move(MY_LINES-1, 0);
 	draw(stdscr);
-	score(pstats.s_exp + (long) purse, CHICKEN, 0);
+	score(pstats.s_exp + purse, CHICKEN, 0);
 	endwin();
 	exit(0);
     }
@@ -498,8 +499,8 @@ bugkill(int sig)
  *	Player gropes about him to find hidden things.
  */
 
-search(is_thief, door_chime)
-register bool is_thief, door_chime;
+int
+search(int is_thief, int door_chime)
 {
     coord found_loc;	/* the coordinate location */
     register int x_loc, y_loc;
@@ -636,13 +637,14 @@ register bool is_thief, door_chime;
  *	Give single character help, or the whole mess if he wants it
  */
 
+void
 help()
 {
     register struct h_list *strp = helpstr;
 #ifdef WIZARD
     struct h_list *wizp = wiz_help;
 #endif
-    register char helpch;
+    register int helpch;
     register int cnt;
 
     msg("Character you want help for (* for all): ");
@@ -728,9 +730,11 @@ help()
  *	Tell the player what a certain thing is.
  */
 
+void
 identify()
 {
-    register char ch, *str;
+    register int ch;
+	char *str;
 
     msg("What do you want identified? ");
     ch = readchar();
@@ -787,9 +791,10 @@ identify()
  *	He wants to go down a level
  */
 
+void
 d_level()
 {
-    bool no_phase=FALSE;
+    int no_phase=FALSE;
 
 
     if (winat(hero.y, hero.x) != STAIRS) {
@@ -830,9 +835,10 @@ d_level()
  *	He wants to go up a level
  */
 
+void
 u_level()
 {
-    bool no_phase = FALSE;
+    int no_phase = FALSE;
     register struct linked_list *item;
     struct thing *tp;
     struct object *obj;
@@ -888,6 +894,7 @@ u_level()
  * Let him escape for a while
  */
 
+void
 shell()
 {
     /*
@@ -916,8 +923,8 @@ shell()
 /*
  * allow a user to call a potion, scroll, or ring something
  */
-call(mark)
-bool mark;
+void
+call(int mark)
 {
     register struct object *obj;
     register struct linked_list *item;
@@ -964,7 +971,7 @@ bool mark;
 		msg("You can't call that anything.");
 		return;
 	    }
-	    else know = (bool *) 0;
+	    else know = NULL;
     }
     if ((know && know[obj->o_which]) && !mark) {
 	msg("That has already been identified.");

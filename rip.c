@@ -52,6 +52,13 @@ struct sc_ent {
     short	sc_monster;
     short	sc_quest;
 };
+
+void scorein(char *input, struct sc_ent scores[], int num_bytes);
+void scoreout(struct sc_ent scores[], char *output);
+int update(struct sc_ent top_ten[], unsigned int amount, int quest, char *whoami, 
+	   int flags, int level, int monst, int ctype, char *system, 
+	   char *login);
+
 #define SCORELEN \
     (sizeof(unsigned int) + LINELEN + SYSLEN + LOGLEN + 5*sizeof(short))
 
@@ -72,15 +79,8 @@ static char *rip[] = {
     0
 };
 
-char	*killname();
-
-
-
-
-
 void
-byebye(sig)
-int sig;
+byebye(int sig)
 {
     NOOP(sig);
     if (!isendwin()) {
@@ -97,8 +97,8 @@ int sig;
  *	Do something really fun when he dies
  */
 
-death(monst)
-register short monst;
+void
+death(int monst)
 {
     register char **dp = rip, *killer;
     register struct tm *lt;
@@ -126,8 +126,7 @@ register short monst;
 }
 
 char *
-killname(monst)
-register short monst;
+killname(int monst)
 {
     static char mons_name[LINELEN];
     int i;
@@ -163,9 +162,8 @@ register short monst;
  */
 
 /* VARARGS2 */
-score(amount, flags, monst)
-unsigned long amount;
-short monst;
+void
+score(unsigned int amount, int flags, int monst)
 {
     static struct sc_ent top_ten[NUMSCORE];
     register struct sc_ent *scp;
@@ -243,11 +241,11 @@ short monst;
     {
 	scp->sc_score = 0L;
 	for (i = 0; i < 80; i++)
-	    scp->sc_name[i] = rnd(255);
-	scp->sc_quest= RN;
-	scp->sc_flags = RN;
-	scp->sc_level = RN;
-	scp->sc_monster = RN;
+	    scp->sc_name[i] = (unsigned char) rnd(255);
+	scp->sc_quest= (short) RN;
+	scp->sc_flags = (short) RN;
+	scp->sc_level = (short) RN;
+	scp->sc_monster = (short) RN;
 	scp->sc_ctype = 0;
 	strncpy(scp->sc_system, thissys, SYSLEN);
 	scp->sc_login[0] = '\0';
@@ -288,7 +286,6 @@ short monst;
 
     /* Get some values if this is an update */
     if (flags == UPDATE) {
-	unsigned long netread();
 	int errcheck, errors = 0;
 
 	upquest = (short) netread(&errcheck, sizeof(short), stdin);
@@ -328,7 +325,7 @@ short monst;
 	}
 
 	if (flags == UPDATE)
-	    (void) update(top_ten, amount, upquest, whoami, wintype,
+	    update(top_ten, amount, upquest, whoami, wintype,
 		   uplevel, monst, uptype, upsystem, uplogin);
 	else {
 #ifdef WIZARD
@@ -374,7 +371,7 @@ short monst;
 		/* Get the level */
 		move(6, 7);
 		get_str(buffer, stdscr);
-		level = max_level = (short) atoi(buffer);
+		level = max_level = atoi(buffer);
 
 		/* Get the character type */
 		move(7, 11);
@@ -436,8 +433,8 @@ short monst;
 	    }
 #endif
 
-	    if (update(top_ten, amount, (short) quest_item, whoami, flags,
-		    (flags == WINNER) ? (short) max_level : (short) level,
+	    if (update(top_ten, amount,  quest_item, whoami, flags,
+		    (flags == WINNER) ? max_level : level,
 		    monst, player.t_ctype, thissys, login)
 #ifdef NUMNET
 		&& fork() == 0		/* Spin off network process */
@@ -458,30 +455,30 @@ short monst;
 
 			/* Execute the command */
 			if ((rmf=popen(cmd, "w")) != NULL) {
-			    unsigned long temp;	/* Temporary value */
+			    unsigned int temp;	/* Temporary value */
 
 			    /* Write out the parameters */
-			    (void) netwrite((unsigned long) amount,
-					  sizeof(unsigned long), rmf);
+			    (void) netwrite((unsigned int) amount,
+					  sizeof(unsigned int), rmf);
 
-			    (void) netwrite((unsigned long) monst,
+			    (void) netwrite((unsigned int) monst,
 					  sizeof(short), rmf);
 
-			    (void) netwrite((unsigned long) quest_item,
+			    (void) netwrite((unsigned int) quest_item,
 					sizeof(short), rmf);
 
 			    (void) fwrite(whoami, 1, strlen(whoami), rmf);
 			    for (j=strlen(whoami); j<LINELEN; j++)
 				putc('\0', rmf);
 
-			    (void) netwrite((unsigned long) flags,
+			    (void) netwrite((unsigned int) flags,
 					  sizeof(short), rmf);
 
-			    temp = (unsigned long)
+			    temp = (unsigned int)
 				(flags==WINNER ? max_level : level);
 			    (void) netwrite(temp, sizeof(short), rmf);
 
-			    (void) netwrite((unsigned long) player.t_ctype,
+			    (void) netwrite((unsigned int) player.t_ctype,
 					  sizeof(short), rmf);
 
 			    (void) fwrite(thissys, 1,
@@ -569,18 +566,18 @@ short monst;
 			    *sc2 = *(sc2 + 1);
 			top_ten[NUMSCORE-1].sc_score = 0;
 			for (i = 0; i < 80; i++)
-			    top_ten[NUMSCORE-1].sc_name[i] = rnd(255);
-			top_ten[NUMSCORE-1].sc_flags = RN;
-			    top_ten[NUMSCORE-1].sc_level = RN;
-			    top_ten[NUMSCORE-1].sc_monster = RN;
+			    top_ten[NUMSCORE-1].sc_name[i] = (unsigned char) rnd(255);
+			top_ten[NUMSCORE-1].sc_flags = (short) RN;
+			    top_ten[NUMSCORE-1].sc_level = (short) RN;
+			    top_ten[NUMSCORE-1].sc_monster = (short) RN;
 			    scp--;
 		    }
 		    else if (prbuf[0] == 'e') {
 			printf("Death type: ");
 			fgets(prbuf,80,stdin);
 			if (prbuf[0] == 'M' || prbuf[0] == 'm')
-			    scp->sc_monster = makemonster(FALSE);
-			else scp->sc_monster = getdeath();
+			    scp->sc_monster = (short) makemonster(FALSE);
+			else scp->sc_monster = (short) getdeath();
 			clear();
 			refresh();
 		    }
@@ -605,10 +602,9 @@ short monst;
  *	Convert a character string that has been translated from a
  * score file by scoreout() back to a score file structure.
  */
-scorein(input, scores, num_bytes)
-unsigned char *input;
-struct sc_ent scores[];
-int num_bytes;	/* Number of bytes of input that we want to convert */
+void
+scorein(char *input, struct sc_ent scores[], int num_bytes)
+/* num_bytes = Number of bytes of input that we want to convert */
 {
     register int i, j;
     unsigned int *lptr;
@@ -619,10 +615,10 @@ int num_bytes;	/* Number of bytes of input that we want to convert */
     for (i=0; num_bytes > 0 && i < NUMSCORE; num_bytes -= SCORELEN, i++) {
 	/* The long fields are first -- ordered low to high byte in input */
 	lptr = &scores[i].sc_score;
-	*lptr  = ((unsigned long) *input++) & 0x000000ffL;
-	*lptr |= (((unsigned long) *input++) << 8) & 0x0000ff00L;
-	*lptr |= (((unsigned long) *input++) << 16) & 0x00ff0000L;
-	*lptr |= (((unsigned long) *input++) << 24) & 0xff000000L;
+	*lptr  = ((unsigned int) *input++) & 0x000000ffL;
+	*lptr |= (((unsigned int) *input++) << 8) & 0x0000ff00L;
+	*lptr |= (((unsigned int) *input++) << 16) & 0x00ff0000L;
+	*lptr |= (((unsigned int) *input++) << 24) & 0xff000000L;
 	*lptr = md_ntohl(*lptr);
 
 	/* The short fields are next -- ordered low to high byte in input */
@@ -669,9 +665,8 @@ int num_bytes;	/* Number of bytes of input that we want to convert */
  * this for compatibility sake since some machines write out fields in
  * different orders.
  */
-scoreout(scores, output)
-struct sc_ent scores[];
-unsigned char *output;
+void
+scoreout(struct sc_ent scores[], char *output)
 {
     register int i, j;
     unsigned char *cptr;
@@ -721,8 +716,8 @@ unsigned char *output;
  * showpack:
  *	Display the contents of the hero's pack
  */
-showpack(howso)
-char *howso;
+void
+showpack(char *howso)
 {
 	reg char *iname;
 	reg int cnt, packnum;
@@ -751,6 +746,7 @@ char *howso;
 	refresh();
 }
 
+void
 total_winner()
 {
     register struct linked_list *item;
@@ -800,16 +796,15 @@ total_winner()
     }
     mvprintw(c - 'a' + 1, 0,"   %5d  Gold Pieces          ", oldpurse);
     refresh();
-    score(pstats.s_exp + (long) purse, WINNER, '\0');
+    score(pstats.s_exp + purse, WINNER, '\0');
     endwin();
     exit(0);
 }
 
-update(top_ten, amount, quest, whoami, flags, level, monst, ctype, system, login)
-struct sc_ent top_ten[];
-unsigned long amount;
-short quest, flags, level, monst, ctype;
-char *whoami, *system, *login;
+int
+update(struct sc_ent top_ten[], unsigned int amount, int quest, char *whoami, 
+	   int flags, int level, int monst, int ctype, char *system, 
+	   char *login)
 {
     register struct sc_ent *scp, *sc2;
     int retval=0;	/* 1 if a change, 0 otherwise */
@@ -851,12 +846,12 @@ char *whoami, *system, *login;
 	for (sc2 = &top_ten[NUMSCORE-1]; sc2 > scp; sc2--)
 	    *sc2 = *(sc2-1);
 	scp->sc_score = amount;
-	scp->sc_quest = quest;
+	scp->sc_quest = (short) quest;
 	strncpy(scp->sc_name, whoami, LINELEN);
-	scp->sc_flags = flags;
-	scp->sc_level = level;
-	scp->sc_monster = monst;
-	scp->sc_ctype = ctype;
+	scp->sc_flags = (short) flags;
+	scp->sc_level = (short) level;
+	scp->sc_monster = (short) monst;
+	scp->sc_ctype = (short) ctype;
 	strncpy(scp->sc_system, system, SYSLEN);
 	strncpy(scp->sc_login, login, LOGLEN);
     }

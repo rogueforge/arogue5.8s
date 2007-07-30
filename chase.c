@@ -24,13 +24,12 @@ coord ch_ret;				/* Where chasing takes you */
  * try to blink the monster next to the player.
  */
 
-bool
-can_blink(tp)
-register struct thing *tp;
+int
+can_blink(struct thing *tp)
 {
     register int y, x, index=9;
     coord tryp;	/* To hold the coordinates for use in diag_ok */
-    bool spots[9], found_one=FALSE;
+    int spots[9], found_one=FALSE;
 
     /*
      * First, can the monster even blink?  And if so, there is only a 50%
@@ -59,7 +58,7 @@ register struct thing *tp;
 
 	    /* Is it OK to move there? */
 	    if (step_ok(y, x, NOMONST, tp) &&
-		(!isatrap(mvwinch(cw, y, x)) ||
+		(!isatrap(CCHAR(mvwinch(cw, y, x))) ||
 		  rnd(10) >= tp->t_stats.s_intel ||
 		  on(*tp, ISFLY))) {
 		/* OK, we can go here.  But don't go there if
@@ -122,8 +121,7 @@ register struct thing *tp;
  */
 
 coord *
-can_shoot(er, ee)
-register coord *er, *ee;
+can_shoot(coord *er, coord *ee)
 {
     static coord shoot_dir;
 
@@ -147,21 +145,18 @@ register coord *er, *ee;
  *	chasee(ee).  Returns TRUE if we want to keep on chasing later
  *	FALSE if we reach the goal.
  */
-
-chase(tp, ee, flee, mdead)
-register struct thing *tp;
-register coord *ee;
-bool flee; /* True if destination (ee) is player and monster is running away
-	    * or the player is in a wall and the monster can't get to it
-	    */
-bool *mdead;
+int
+chase(struct thing *tp, coord *ee, int flee, int *mdead)
+/* flee = True if destination (ee) is player and monster is running away
+ * or the player is in a wall and the monster can't get to it
+ */
 {
     int damage, dist, thisdist, monst_dist = INT_MAX; 
     struct linked_list *weapon;
     register coord *er = &tp->t_pos; 
     coord *shoot_dir;
     char ch, mch;
-    bool next_player = FALSE;
+    int next_player = FALSE;
 
     if (mdead != NULL)
 	*mdead = 0;
@@ -171,6 +166,7 @@ bool *mdead;
      * we won't have to reset it unless the chas(er) moves (instead of shoots)
      */
     dist = DISTANCE(er->y, er->x, ee->y, ee->x);
+	shoot_dir = can_shoot(er, ee);
 
     /*
      * If the thing is confused or it can't see the player,
@@ -207,7 +203,7 @@ bool *mdead;
     /* If we can breathe, we may do so */
     else if (on(*tp, CANBREATHE)		&&
 	     (dist < BOLT_LENGTH*BOLT_LENGTH)	&&
-	     (shoot_dir = can_shoot(er, ee))	&&
+	     (shoot_dir)	&&
 	     !on(player, ISINWALL)		&&
 	     (rnd(100) < 75)) {
 		register char *breath = NULL;
@@ -301,7 +297,7 @@ bool *mdead;
 		}
 
 		/* Now breathe -- sets "monst_dead" if it kills someone */
-		*mdead = shoot_bolt(	tp, *er, *shoot_dir, FALSE, 
+		*mdead =  shoot_bolt(	tp, *er, *shoot_dir, FALSE, 
 				tp->t_index, breath, damage);
 
 		ch_ret = *er;
@@ -311,7 +307,7 @@ bool *mdead;
 
     /* We may shoot missiles if we can */
     else if (on(*tp, CANMISSILE) 		&& 
-	    (shoot_dir = can_shoot(er, ee))	&&
+	    (shoot_dir)	&&
 	    !on(player, ISINWALL)		&& 
 	    (rnd(100) < 75)) {
 	    static struct object missile =
@@ -330,7 +326,7 @@ bool *mdead;
     /* We may use a sonic blast if we can */
     else if (on(*tp, CANSONIC)			&& 
 	    (dist < BOLT_LENGTH*2)		&&
-	    (shoot_dir = can_shoot(er, ee))	&&
+	    (shoot_dir)	&&
 	    !on(player, ISINWALL)		&& 
 	    (rnd(100) < 50)) {
 	    static struct object blast =
@@ -362,12 +358,14 @@ bool *mdead;
      * If next to player, then 80% prob will fight.
      */
     else if(on(*tp, CANSHOOT)			&&
-	    (shoot_dir = can_shoot(er, ee))	&&
+	    (shoot_dir)	&&
 	    !on(player, ISINWALL)		&&
-	    (dist > 3 || (rnd(100) > 80))	&&
-	    (weapon = get_hurl(tp))) {
+	    (dist > 3 || (rnd(100) > 80)) ) {
+		weapon = get_hurl(tp);
+		if (weapon) {
 		missile(shoot_dir->y, shoot_dir->x, weapon, tp);
 		ch_ret = *er;
+		}
 	}
 
     /*
@@ -524,19 +522,18 @@ bool *mdead;
  * do_chase:
  *	Make one thing chase another.
  */
-
-do_chase(th, flee)
-register struct thing *th;
-register bool flee; /* True if running away or player is inaccessible in wall */
+int
+do_chase(struct thing *th, int flee)
+/* flee = True if running away or player is inaccessible in wall */
 {
     register struct room *rer, *ree,	/* room of chaser, room of chasee */
 			 *orig_rer,	/* Original room of chaser */
 			 *new_room;	/* new room of monster */
     int dist = INT_MIN;
     int mindist = INT_MAX, maxdist = INT_MIN;
-    bool stoprun = FALSE,		/* TRUE means we are there */
+    int stoprun = FALSE,		/* TRUE means we are there */
 	 rundoor;			/* TRUE means run to a door */
-    bool mdead = 0;
+    int mdead = 0;
     char rch, sch;
     coord *last_door=0,			/* Door we just came from */
 	   this;			/* Temporary destination for chaser */
@@ -837,12 +834,11 @@ register bool flee; /* True if running away or player is inaccessible in wall */
  */
 
 struct linked_list *
-get_hurl(tp)
-register struct thing *tp;
+get_hurl(struct thing *tp)
 {
     struct linked_list *arrow, *bolt, *rock;
     register struct linked_list *pitem;
-    bool bow=FALSE, crossbow=FALSE, sling=FALSE;
+    int bow=FALSE, crossbow=FALSE, sling=FALSE;
 
     arrow = bolt = rock = NULL;	/* Don't point to anything to begin with */
     for (pitem=tp->t_pack; pitem; pitem=next(pitem))
@@ -868,6 +864,7 @@ register struct thing *tp;
  *	Make all the running monsters move.
  */
 
+void
 runners()
 {
     register struct linked_list *item;
@@ -914,7 +911,7 @@ runners()
 			monsters[tp->t_index].m_name);
 	}
 	if (off(*tp, ISHELD) && on(*tp, ISRUN)) {
-	    register bool flee;
+	    register int flee;
 
 	    /* Should monster run away? */
 	    flee = on(*tp, ISFLEE) ||
@@ -941,10 +938,8 @@ runners()
  * runto:
  *	Set a monster running after something
  */
-
-runto(runner, spot)
-register struct thing *runner;
-coord *spot;
+int
+runto(struct thing *runner, coord *spot)
 {
     /*
      * Start the beastie running
@@ -965,10 +960,8 @@ coord *spot;
  *	get in the way.  Otherwise, they do not.
  */
 
-bool
-straight_shot(ery, erx, eey, eex, shooting)
-register int ery, erx, eey, eex;
-register coord *shooting;
+int
+straight_shot(int ery, int erx, int eey, int eex, coord *shooting)
 {
     register int dy, dx;	/* Deltas */
     char ch;

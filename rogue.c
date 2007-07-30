@@ -83,7 +83,7 @@ int pray_time = 0;
 int spell_power = 0;
 int turns = 0;				/* Number of turns player has taken */
 int quest_item = 0;			/* Item player is looking for */
-char nfloors = -1;			/* Number of floors in this dungeon */
+int nfloors = -1;			/* Number of floors in this dungeon */
 char curpurch[15];			/* name of item ready to buy */
 char PLAYER = VPLAYER;			/* what the player looks like */
 char take;				/* Thing the rogue is taking */
@@ -123,14 +123,14 @@ bool playing = TRUE;
 bool running = FALSE; 
 bool wizard = FALSE;
 bool notify = TRUE; 
-bool fight_flush = FALSE; 
-bool terse = FALSE; 
-bool auto_pickup = TRUE; 
+int fight_flush = FALSE; 
+int terse = FALSE; 
+int auto_pickup = TRUE; 
 bool door_stop = FALSE;
-bool jump = FALSE; 
-bool slow_invent = FALSE; 
+int jump = FALSE; 
+int slow_invent = FALSE; 
 bool firstmove = FALSE; 
-bool askme = FALSE;
+int askme = FALSE;
 bool in_shell = FALSE; 
 bool daytime = TRUE;
 coord delta;				/* Change indicated to get_dir() */

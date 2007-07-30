@@ -20,6 +20,7 @@
 /*
  * let the hero get rid of some type of monster (but not a UNIQUE!)
  */
+void
 genocide()
 {
     register struct linked_list *ip;
@@ -34,7 +35,7 @@ genocide()
 
     /* Print out the monsters */
     while (num_monst > 0) {
-	register left_limit;
+	register int left_limit;
 
 	if (num_monst < num_lines) left_limit = (num_monst+1)/2;
 	else left_limit = num_lines/2;
@@ -109,16 +110,14 @@ get_monst:
     msg("You have wiped out the %s.", monsters[which_monst].m_name);
 }
 
-read_scroll(which, flag, is_scroll)
-register int which;
-int flag;
-bool is_scroll;
+void
+read_scroll(int which, int flag, int is_scroll)
 {
     register struct object *obj = NULL, *nobj;
     register struct linked_list *item, *nitem;
     register int i,j;
     register char ch, nch;
-    bool cursed, blessed;
+    int cursed, blessed;
     char buf[LINELEN];
 
     blessed = FALSE;
@@ -146,8 +145,8 @@ bool is_scroll;
 	which = obj->o_which;
     }
     else {
-	cursed = flag & ISCURSED;
-	blessed = flag & ISBLESSED;
+	cursed = (flag & ISCURSED) != 0;
+	blessed = (flag & ISBLESSED) != 0;
     }
 
 
@@ -225,7 +224,7 @@ bool is_scroll;
 		 */
 		    register int x,y;
 		    register struct linked_list *mon;
-		    bool gotone=FALSE;
+		    int gotone=FALSE;
 
 		    for (x = hero.x-2; x <= hero.x+2; x++) {
 			for (y = hero.y-2; y <= hero.y+2; y++) {
@@ -285,7 +284,7 @@ bool is_scroll;
 	    	rnd_no = rnd(6);
 		punish_dext = (max_stats.s_dext-rnd_no < 3 ? max_stats.s_dext-3 : rnd_no);
 		max_stats.s_dext -= punish_dext;
-		pstats.s_dext -= punish_dext;
+		pstats.s_dext = pstats.s_dext - punish_dext;
 	    	rnd_no = rnd(6);
 	    	punish_str = (max_stats.s_str-rnd_no < 3 ? max_stats.s_str-3 : rnd_no);
 		max_stats.s_str -= punish_str;
@@ -352,7 +351,7 @@ bool is_scroll;
 		 */
 		    register int x,y;
 		    register struct linked_list *mon;
-		    bool gotone=FALSE;
+		    int gotone=FALSE;
 
 		    for (x = hero.x-2; x <= hero.x+2; x++) {
 			for (y = hero.y-2; y <= hero.y+2; y++) {
@@ -382,7 +381,7 @@ bool is_scroll;
 	     * First look in a circle around him, next try his room
 	     * otherwise give up
 	     */
-	    creat_mons(&player, (short) 0, TRUE);
+	    creat_mons(&player, 0, TRUE);
 	    light(&hero);
 	    if (is_scroll) s_know[S_CREATE] = TRUE;
 	when S_IDENT:
@@ -421,7 +420,7 @@ bool is_scroll;
 		    switch (nch = ch = CCHAR( mvwinch(hw, i, j) ))
 		    {
 			case SECRETDOOR:
-			    nch = secretdoor (i, j);
+			    nch = (char) secretdoor (i, j);
 			    break;
 			case '-':
 			case '|':
@@ -607,7 +606,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 	when S_PROTECT: {
 	    struct linked_list *ll;
 	    struct object *lb;
-	    bool did_it = FALSE;
+	    int did_it = FALSE;
 	    msg("You are granted the power of protection.");
 	    if ((ll = get_item(pack, "protect", PROTECTABLE)) != NULL) {
 		lb = OBJPTR(ll);
@@ -676,7 +675,8 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 	when S_ALLENCH: {
 	    struct linked_list *ll;
 	    struct object *lb;
-	    int howmuch, flags;
+	    short howmuch;
+		int flags;
 	    if (is_scroll && s_know[S_ALLENCH] == FALSE) {
 		msg("You are granted the power of enchantment.");
 		msg("You may enchant anything(weapon,ring,armor,scroll,potion)");
@@ -708,10 +708,10 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 			    lb==cur_ring[RIGHT_1] || lb==cur_ring[RIGHT_2] ||
 			    lb==cur_ring[RIGHT_3] || lb==cur_ring[RIGHT_4]) {
 			    switch (lb->o_which) {
-				case R_ADDWISDOM: pstats.s_wisdom += howmuch;
-				when R_ADDINTEL:  pstats.s_intel += howmuch;
-				when R_ADDSTR:    pstats.s_str += howmuch;
-				when R_ADDHIT:    pstats.s_dext += howmuch;
+				case R_ADDWISDOM: pstats.s_wisdom = pstats.s_wisdom + howmuch;
+				when R_ADDINTEL:  pstats.s_intel = pstats.s_intel + howmuch;
+				when R_ADDSTR:    pstats.s_str = pstats.s_str + howmuch;
+				when R_ADDHIT:    pstats.s_dext = pstats.s_dext + howmuch;
 			    }
 			}
 			msg("Enchanted %s.",inv_name(lb,TRUE));
@@ -794,7 +794,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, cw) == NORM)
 	{
-	    s_guess[which] = new(strlen(buf) + 1);
+	    s_guess[which] = new((int)strlen(buf) + 1);
 	    strcpy(s_guess[which], buf);
 	}
     }

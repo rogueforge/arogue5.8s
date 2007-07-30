@@ -22,8 +22,7 @@
  * print out the number of charges on a stick
  */
 char *
-charge_str(obj)
-register struct object *obj;
+charge_str(struct object *obj)
 {
     static char buf[20];
 
@@ -41,9 +40,7 @@ register struct object *obj;
  *	inventory.
  */
 char *
-inv_name(obj, drop)
-register struct object *obj;
-bool drop;
+inv_name(struct object *obj, int drop)
 {
     register char *pb;
 
@@ -295,9 +292,9 @@ bool drop;
     if (obj->o_flags & ISPROT)
 	strcat(pb, " [protected]");
     if (drop && isupper(prbuf[0]))
-	prbuf[0] = tolower(prbuf[0]);
+	prbuf[0] = (char) tolower(prbuf[0]);
     else if (!drop && islower(*prbuf))
-	*prbuf = toupper(*prbuf);
+	*prbuf = (char) toupper(*prbuf);
     if (!drop)
 	strcat(pb, ".");
     /* 
@@ -313,8 +310,7 @@ bool drop;
  *	Return the name of a weapon.
  */
 char *
-weap_name(obj)
-register struct object *obj;
+weap_name(struct object *obj)
 {
     switch (obj->o_type) {
 	case WEAPON:
@@ -342,8 +338,8 @@ register struct object *obj;
  * drop:
  *	put something down
  */
-drop(item)
-struct linked_list *item;
+int
+drop(struct linked_list *item)
 {
     register char ch = 0;
     register struct linked_list *obj, *nobj;
@@ -426,8 +422,8 @@ struct linked_list *item;
 /*
  * do special checks for dropping or unweilding|unwearing|unringing
  */
-dropcheck(op)
-register struct object *op;
+int
+dropcheck(struct object *op)
 {
     int save_max;
 
@@ -540,8 +536,7 @@ register struct object *op;
  * return a new thing
  */
 struct linked_list *
-new_thing(thing_type)
-int thing_type;
+new_thing(int thing_type)
 {
     register struct linked_list *item;
     register struct object *cur;
@@ -731,7 +726,7 @@ int thing_type;
 	    }
 	otherwise:
 	    debug("Picked a bad kind of object");
-	    wait_for(msg,' ');
+	    wait_for(msgw,' ');
     }
     return item;
 }
@@ -740,8 +735,7 @@ int thing_type;
  * provide a new item tailored to specification
  */
 struct linked_list *
-spec_item(type, which, hit, damage)
-int type, which, hit, damage;
+spec_item(int type, int which, int hit, int damage)
 {
     register struct linked_list *item;
     register struct object *obj;
@@ -817,9 +811,8 @@ int type, which, hit, damage;
 /*
  * pick an item out of a list of nitems possible magic items
  */
-pick_one(magic, nitems)
-register struct magic_item *magic;
-int nitems;
+int
+pick_one(struct magic_item *magic, int nitems)
 {
     register struct magic_item *end;
     register int i;
@@ -848,8 +841,7 @@ int nitems;
  */
 
 char *
-blesscurse(flags)
-int flags;
+blesscurse(int flags)
 {
     if (flags & ISKNOW)  {
 	if (flags & ISCURSED) return("cursed ");
@@ -863,6 +855,7 @@ int flags;
  * extras:
  *	Return the number of extra items to be created
  */
+int
 extras()
 {
 	reg int i;

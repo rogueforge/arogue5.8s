@@ -22,13 +22,16 @@ int between = 0;
  *	A healing daemon that restors hit points after rest
  */
 
-doctor(tp)
-register struct thing *tp;
+void
+doctor(struct thing *tp)
 {
     register int ohp;
     register int limit, new_points;
     register struct stats *curp; /* current stats pointer */
     register struct stats *maxp; /* max stats pointer */
+
+	if (tp == NULL)
+		tp = &player;
 
     curp = &(tp->t_stats);
     maxp = &(tp->maxstats);
@@ -100,6 +103,7 @@ register struct thing *tp;
  *	Called when it is time to start rolling for wandering monsters
  */
 
+void
 swander()
 {
     daemon(rollwand, 0, BEFORE);
@@ -110,6 +114,7 @@ swander()
  *	Called to roll to see if a wandering monster starts up
  */
 
+void
 rollwand()
 {
 
@@ -128,6 +133,7 @@ rollwand()
 /*
  * this function is a daemon called each turn when the character is a thief
  */
+void
 trap_look()
 {
     if (rnd(100) < (2*dex_compute() + 5*pstats.s_lvl))
@@ -139,6 +145,7 @@ trap_look()
  *	Release the poor player from his confusion
  */
 
+void
 unconfuse()
 {
     turn_off(player, ISHUH);
@@ -146,6 +153,7 @@ unconfuse()
 }
 
 
+void
 noholdweapon()
 {
 	noholdweap = FALSE;
@@ -157,6 +165,7 @@ noholdweapon()
  *
  */
 
+void
 starvation()
 {
     if (hungry_state == F_FAINT)
@@ -168,13 +177,14 @@ starvation()
  *
  */
 
- unpunish()
+void
+unpunish()
  {
 	turn_off(player, ISSLOW);
-	max_stats.s_dext += punish_dext;
-	max_stats.s_str += punish_str;
-	pstats.s_dext += punish_dext;
-	pstats.s_str += punish_str;
+	max_stats.s_dext = max_stats.s_dext + punish_dext;
+	max_stats.s_str = max_stats.s_str  + punish_str;
+	pstats.s_dext = pstats.s_dext + punish_dext;
+	pstats.s_str = pstats.s_str + punish_str;
 	punish_dext = 0;
 	punish_str = 0;
 	punished = FALSE;
@@ -186,6 +196,7 @@ starvation()
  *	He lost his see invisible power
  */
 
+void
 unsee()
 {
     if (!ISWEARING(R_SEEINVIS)) {
@@ -199,6 +210,7 @@ unsee()
  *	Remove to-hit handicap from player
  */
 
+void
 unstink()
 {
     turn_off(player, HASSTINK);
@@ -209,6 +221,7 @@ unstink()
  *	Player is no longer immune to confusion
  */
 
+void
 unclrhead()
 {
     turn_off(player, ISCLEAR);
@@ -220,6 +233,7 @@ unclrhead()
  *	Player can no longer walk through walls
  */
 
+void
 unphase()
 {
     turn_off(player, CANINWALL);
@@ -232,6 +246,7 @@ unphase()
  *	Player can no longer fly
  */
 
+void
 land()
 {
     turn_off(player, ISFLY);
@@ -244,6 +259,7 @@ land()
  *
  */
 
+void
 hangover()
 {
 	turn_off(player, ISHUH);
@@ -252,7 +268,7 @@ hangover()
 		r_know[R_ALERT] = TRUE;
 	}
 	else {
-		short odor_str = -(rnd(6)+1);
+		int odor_str = -(rnd(6)+1);
 
 		msg("You suddenly feel very sleepy and pass out.");
 		no_command += 4 + rnd(SLEEPTIME);
@@ -270,6 +286,7 @@ hangover()
  *	He gets his sight back
  */
 
+void
 sight()
 {
     if (on(player, ISBLIND))
@@ -286,6 +303,7 @@ sight()
  *	Restore player's strength
  */
 
+void
 res_strength()
 {
 
@@ -305,6 +323,7 @@ res_strength()
     updpack(TRUE);
 }
 
+void
 spinach_str()
 {
 
@@ -322,6 +341,7 @@ spinach_str()
  *	End the hasting
  */
 
+void
 nohaste()
 {
     turn_off(player, ISHASTE);
@@ -333,6 +353,7 @@ nohaste()
  *	End the slowing
  */
 
+void
 noslow()
 {
     turn_off(player, ISSLOW);
@@ -344,6 +365,7 @@ noslow()
  *	If this gets called, the player has suffocated
  */
 
+void
 suffocate()
 {
     death(D_SUFFOCATION);
@@ -352,6 +374,7 @@ suffocate()
 /*
  * digest the hero's food
  */
+void
 stomach()
 {
     register int oldfood, old_hunger, food_use, i;
@@ -413,6 +436,7 @@ stomach()
 /*
  * daemon for curing the diseased
  */
+void
 cure_disease()
 {
     turn_off(player, HASDISEASE);
@@ -424,6 +448,7 @@ cure_disease()
 /*
  * daemon for adding back dexterity
  */
+void
 un_itch()
 {
     if (--lost_dext < 1) {
@@ -436,6 +461,7 @@ un_itch()
  * appear:
  *	Become visible again
  */
+void
 appear()
 {
     turn_off(player, ISINVIS);
@@ -447,6 +473,7 @@ appear()
  * dust_appear:
  *	dust of disappearance wears off
  */
+void
 dust_appear()
 {
     turn_off(player, ISINVIS);
@@ -458,6 +485,7 @@ dust_appear()
  * unchoke:
  * 	the effects of "dust of choking and sneezing" wear off
  */
+void
 unchoke()
 {
     if (!find_slot(unconfuse))
@@ -470,8 +498,8 @@ unchoke()
 /*
  * make some potion for the guy in the Alchemy jug
  */
-alchemy(obj)
-register struct object *obj;
+void
+alchemy(struct object *obj)
 {
     register struct object *tobj = NULL;
     register struct linked_list *item;
@@ -517,6 +545,7 @@ register struct object *obj;
 /*
  * otto's irresistable dance wears off 
  */
+void
 undance()
 {
     turn_off(player, ISDANCE);
@@ -526,6 +555,7 @@ undance()
 /* 
  * if he has our favorite necklace of strangulation then take damage every turn
  */
+void
 strangle()
 {
      if ((pstats.s_hpt -= 6) <= 0) death(D_STRANGLE);
@@ -533,6 +563,7 @@ strangle()
 /*
  * if he has on the gauntlets of fumbling he might drop his weapon each turn
  */
+void
 fumble()
 {
     register struct linked_list *item;
@@ -551,6 +582,7 @@ fumble()
 /*
  * this is called each turn the hero has the ring of searching on
  */
+void
 ring_search()
 {
     search(FALSE, FALSE);
@@ -558,6 +590,7 @@ ring_search()
 /*
  * this is called each turn the hero has the ring of teleportation on
  */
+void
 ring_teleport()
 {
     if (rnd(100) < 2) teleport();

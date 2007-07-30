@@ -706,8 +706,7 @@ md_rand()
 }
 
 int
-md_srand(seed)
-register int seed;
+md_srand(int seed)
 {
 #ifdef _WIN32
     srand(seed);
@@ -716,7 +715,7 @@ register int seed;
 #endif
 }
 
-long
+unsigned long
 md_memused()
 {
 #ifdef _WIN32
@@ -724,9 +723,9 @@ md_memused()
 
     GlobalMemoryStatus(&stat);
 
-    return((long)stat.dwTotalPageFile);
+    return((unsigned long)stat.dwTotalPageFile);
 #else
-    return( (long)sbrk(0) );
+    return( (unsigned long) sbrk(0) );
 #endif
 }
 

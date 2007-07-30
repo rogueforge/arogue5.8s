@@ -123,9 +123,8 @@ char *shkgeneral[] = {
 };
 #define NSHKGENERAL (sizeof shkgeneral / sizeof (char *))
 
-get_names(type, name, shop_type)
-int type;
-char *name, *shop_type;
+void
+get_names(int type, char *name, char *shop_type)
 {
 	switch(type) {
 		case -1:
@@ -163,12 +162,13 @@ char *name, *shop_type;
 	}
 }
 
+void
 treasure_room() {
-	register  i, j;
+	register int i, j;
 	register struct room *rp;
 	register struct linked_list *item, *exitptr;
 	register struct object *cur;
-	bool got_unique = FALSE;
+	int got_unique = FALSE;
 	int length, width;
 
 	/* Count the number of free spaces */
@@ -242,12 +242,12 @@ treasure_room() {
 }
 
 
+void
 shop_room() {
-	register  i, j;
+	register int i, j;
 	register struct room *rp;
 	register struct linked_list *item;
 	register struct object *cur;
-	bool got_unique = FALSE;
 	int length, width, type, c;
 	coord *exit;
 	int exitx, exity;
@@ -396,7 +396,7 @@ found_shop:
 
 	item = new_item(sizeof *shk);
 	shk = THINGPTR(item);
-	new_monster(item, (short) NUMMONST, &shk_pos, TRUE);
+	new_monster(item, NUMMONST, &shk_pos, TRUE);
 	turn_off(*shk, CANSELL);
 	turn_on(*shk, ISSHK);
 	turn_on(*shk, ISRUN);
@@ -404,14 +404,15 @@ found_shop:
 }
 
 
+void
 special_zoo() {
-	register  i, j;
+	register int i, j;
 	register struct room *rp;
 	register struct linked_list *item, *exitptr;
 	register struct object *cur;
 	coord trp;
-	bool got_unique = FALSE;
-	int length, width, c, monst_num, jelly_set;
+	int length, width, c, jelly_set;
+	int monst_num;
 
 	/* Count the number of free spaces */
 	i = 0;	/* 0 tries */
@@ -437,7 +438,7 @@ special_zoo() {
 			top = 10;
 		}
 		
-		monst_num = randmonster(FALSE, TRUE, &trp, FALSE);
+		monst_num = randmonster(FALSE, TRUE);
 		for (i=0; i<top;i++)
 			if (monsters[monst_num].m_flags[i] == INPACK) 
 				goto found_monst;
@@ -519,7 +520,7 @@ found_monst:
 		if (rm_on(rp, ISORCDEN)) {
 			if (rnd(200) < (MAXTREAS*100/(width*length)) &&
 		    		(mvinch(rp->r_pos.y+j, rp->r_pos.x+i) == FLOOR)) {
-	    			item = spec_item(GOLD, NULL, NULL, NULL);
+	    			item = spec_item(GOLD, 0, 0, 0);
 	    			attach(lvl_obj, item);
 	    			cur = OBJPTR(item);
 	    			rnd_pos(rp, &trp);
@@ -545,7 +546,7 @@ found_monst:
 		if (rm_on(rp, ISHGDEN)) {
 			if (rnd(200) < (MAXTREAS*100/(width*length)) &&
 		    		(mvinch(rp->r_pos.y+j, rp->r_pos.x+i) == FLOOR)) {
-	    			item = spec_item(GOLD, NULL, NULL, NULL);
+	    			item = spec_item(GOLD, 0, 0, 0);
 	    			attach(lvl_obj, item);
 	    			cur = OBJPTR(item);
 	    			rnd_pos(rp, &trp);
@@ -610,15 +611,16 @@ found_monst:
 	    }
 }
 
+void
 throne_room() {
-	register  i, j;
+	register int i, j;
 	register struct room *rp;
 	register struct linked_list *item, *exitptr;
 	register struct object *cur;
 	register struct thing *tp;
 	coord trp;
-	bool got_unique = FALSE;
-	int length, width, c, monst_num;
+	int length, width, c;
+	int monst_num;
 
 	/* Count the number of free spaces */
 	i = 0;	/* 0 tries */
@@ -639,7 +641,7 @@ throne_room() {
 	for (c=0;c<40;c++) {
 		int i;
 
-		monst_num = randmonster(FALSE, FALSE, &trp, FALSE);
+		monst_num = randmonster(FALSE, FALSE);
 		for (i=0; i<10;i++)
 			if (monsters[monst_num].m_flags[i] == ISUNIQUE) 
 				goto found_unique;

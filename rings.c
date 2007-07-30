@@ -19,8 +19,8 @@
 /*
  * how much food does this ring use up?
  */
-ring_eat(hand)
-register int hand;
+int
+ring_eat(int hand)
 {
     if (cur_ring[hand] == NULL)
 	return 0;
@@ -44,8 +44,8 @@ register int hand;
     return 0;
 }
 
-ring_on(obj)
-register struct object *obj;
+void
+ring_on(struct object *obj)
 {
     register int save_max;
     char buf[LINELEN];
@@ -114,8 +114,7 @@ register struct object *obj;
  * print ring bonuses
  */
 char *
-ring_num(obj)
-register struct object *obj;
+ring_num(struct object *obj)
 {
     static char buf[5];
 
@@ -149,7 +148,8 @@ register struct object *obj;
 /* 
  * Return the effect of the specified ring 
  */
-ring_value(type)
+int
+ring_value(int type)
 {
     int result = 0;
 

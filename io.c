@@ -23,10 +23,11 @@
  *	Display a message at the top of the screen.
  */
 
-static unsigned char msgbuf[BUFSIZ];
+static char msgbuf[BUFSIZ];
 static int newpos = 0;
 
 /*VARARGS1*/
+int
 msg(char *fmt, ...)
 {
     va_list ap;
@@ -54,6 +55,7 @@ msg(char *fmt, ...)
 /*
  * add things to the current message
  */
+void
 addmsg(char *fmt, ...)
 {
     va_list ap;
@@ -66,6 +68,7 @@ addmsg(char *fmt, ...)
  * Display a new msg (giving him a chance to see the previous one if it
  * is up there with the --More--)
  */
+int
 endmsg()
 {
     strncpy(huh, msgbuf, sizeof(huh));
@@ -96,6 +99,7 @@ endmsg()
     draw(msgw);
 }
 
+void
 doadd(char *fmt, va_list ap)
 {
     /*
@@ -115,9 +119,8 @@ doadd(char *fmt, va_list ap)
  *	flgptr will be NULL if we don't know what the monster is yet!
  */
 
-step_ok(y, x, can_on_monst, flgptr)
-register int y, x, can_on_monst;
-register struct thing *flgptr;
+int
+step_ok(int y, int x, int can_on_monst, struct thing *flgptr)
 {
     /* can_on_monst = MONSTOK if all we care about are physical obstacles */
     register struct linked_list *item;
@@ -158,7 +161,8 @@ register struct thing *flgptr;
  *	returns true if it is ok for type to shoot over ch
  */
 
-shoot_ok(ch)
+int
+shoot_ok(int ch)
 {
     switch (ch)
     {
@@ -178,7 +182,7 @@ shoot_ok(ch)
  *	flushes stdout so that screen is up to date and then returns
  *	getchar.
  */
-
+int
 readchar()
 {
     int ch;
@@ -198,9 +202,8 @@ readchar()
  * status:
  *	Display the important stats line.  Keep the cursor where it was.
  */
-
-status(display)
-bool display;	/* is TRUE, display unconditionally */
+int
+status(int display) /* display is TRUE, display unconditionally */
 {
     register struct stats *stat_ptr, *max_ptr;
     register int oy = 0, ox = 0, temp;
@@ -209,11 +212,11 @@ bool display;	/* is TRUE, display unconditionally */
     static int hpwidth = 0, s_hungry = -1;
     static int s_lvl = -1, s_pur, s_hp = -1, s_str, maxs_str, 
 		s_ac = 0;
-    static short s_intel, s_dext, s_wisdom, s_const, s_charisma;
-    static short maxs_intel, maxs_dext, maxs_wisdom, maxs_const, maxs_charisma;
-    static unsigned long s_exp = 0;
+    static int s_dext, s_intel, s_wisdom, s_const, s_charisma;
+    static int maxs_intel, maxs_dext, maxs_wisdom, maxs_const, maxs_charisma;
+    static unsigned int s_exp = 0;
     static int s_carry, s_pack;
-    bool first_line=FALSE;
+    int first_line=FALSE;
 
     /* Use a mini status version if we have a small window */
     if (MY_COLS < 80) {
@@ -300,7 +303,7 @@ line_two:
 	for (hpwidth = 0; temp; hpwidth++)
 	    temp /= 10;
     }
-    sprintf(buf, "Lvl:%d  Au:%d  Hp:%*d(%*d)  Ac:%d  Exp:%d/%lu  %s",
+    sprintf(buf, "Lvl:%d  Au:%d  Hp:%*d(%*d)  Ac:%d  Exp:%d/%u  %s",
 	level, purse, hpwidth, stat_ptr->s_hpt, hpwidth, max_ptr->s_hpt,
 	ac_compute() - dext_prot(s_dext),stat_ptr->s_lvl, stat_ptr->s_exp, 
 	cnames[player.t_ctype][min(stat_ptr->s_lvl-1, 10)]);
@@ -331,6 +334,7 @@ line_two:
     wmove(cw, oy, ox);
 }
 
+int
 ministat()
 {
     register int oy, ox, temp;
@@ -371,11 +375,10 @@ ministat()
  *	Sit around until the guy types the right key
  */
 
-wait_for(win,ch)
-WINDOW *win;
-register char ch;
+void
+wait_for(WINDOW *win, int ch)
 {
-    register char c;
+    register int c;
 
     if (ch == '\n')
         while ((c = wgetch(win)) != '\n' && c != '\r')
@@ -389,10 +392,8 @@ register char ch;
  * show_win:
  *	function used to display a window and wait before returning
  */
-
-show_win(scr, message)
-register WINDOW *scr;
-char *message;
+int
+show_win(WINDOW *scr, char *message)
 {
     mvwaddstr(scr, 0, 0, message);
     touchwin(scr);
@@ -407,9 +408,8 @@ char *message;
  * dbotline:
  *	Displays message on bottom line and waits for a space to return
  */
-dbotline(scr,message)
-WINDOW *scr;
-char *message;
+int
+dbotline(WINDOW *scr, char *message)
 {
 	mvwaddstr(scr,MY_LINES-1,0,message);
 	draw(scr);
@@ -421,8 +421,8 @@ char *message;
  * restscr:
  *	Restores the screen to the terminal
  */
-restscr(scr)
-WINDOW *scr;
+int
+restscr(WINDOW *scr)
 {
 	clearok(scr,TRUE);
 	touchwin(scr);
@@ -430,17 +430,14 @@ WINDOW *scr;
 
 /*
  * netread:
- *	Read a byte, short, or long machine independently
- *	Always returns the value as an unsigned long.
+ *	Read a byte, short, or int32 machine independently
+ *	Always returns the value as an unsigned int32.
  */
 
-unsigned long
-netread(error, size, stream)
-int *error;
-int size;
-FILE *stream;
+unsigned int
+netread(int *error, int size, FILE *stream)
 {
-    unsigned long result = 0L,	/* What we read in */
+    unsigned int result = 0L,	/* What we read in */
 		  partial;	/* Partial value */
     int nextc,	/* The next byte */
 	i;	/* To index through the result a byte at a time */
@@ -458,7 +455,7 @@ FILE *stream;
 	    return(0L);
 	}
 	else {
-	    partial = (unsigned long) (nextc & 0xff);
+	    partial = (unsigned int) (nextc & 0xff);
 	    partial <<= 8*i;
 	    result |= partial;
 	}
@@ -472,13 +469,11 @@ FILE *stream;
 
 /*
  * netwrite:
- *	Write out a byte, short, or long machine independently.
+ *	Write out a byte, short, or int32  machine independently.
  */
 
-netwrite(value, size, stream)
-unsigned long value;	/* What to write */
-int size;	/* How much to write out */
-FILE *stream;	/* Where to write it */
+int
+netwrite(unsigned int value, int size, FILE *stream)
 {
     int i;	/* Goes through value one byte at a time */
     char outc;	/* The next character to be written */

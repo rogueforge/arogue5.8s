@@ -22,10 +22,8 @@
 /*
  * zap a stick and see what happens
  */
-do_zap(gotdir, which, flag)
-bool gotdir;
-int which;
-int flag;
+int
+do_zap(int gotdir, int which, int flag)
 {
     register struct linked_list *item;
     register struct object *obj = NULL;
@@ -33,7 +31,7 @@ int flag;
     register int y, x;
     struct linked_list *nitem;
     struct object *nobj;
-    bool cursed, blessed, is_stick;
+    int cursed, blessed, is_stick;
 
     blessed = FALSE;
     cursed = FALSE;
@@ -74,8 +72,8 @@ int flag;
 	}
     }
     else {
-	cursed = flag & ISCURSED;
-	blessed = flag & ISBLESSED;
+	cursed = (flag & ISCURSED) != 0;
+	blessed = (flag & ISBLESSED) != 0;
     }
     switch (which) {	/* no direction for these */
 	case WS_LIGHT:
@@ -771,7 +769,7 @@ int flag;
 				mp.x = m1;	/* create it */
 				mp.y = m2;
 				titem = new_item(sizeof(struct thing));
-				new_monster(titem,(short)tp->t_index,&mp,FALSE);
+				new_monster(titem,tp->t_index,&mp,FALSE);
 				th = THINGPTR(titem);
 				turn_on (*th, ISMEAN);
 				runto(th,&hero);
@@ -868,8 +866,8 @@ int flag;
  *	Do drain hit points from player shtick
  */
 
-drain(ymin, ymax, xmin, xmax)
-int ymin, ymax, xmin, xmax;
+void
+drain(int ymin, int ymax, int xmin, int xmax)
 {
     register int i, j, count;
     register struct thing *ick;
@@ -914,7 +912,7 @@ int ymin, ymax, xmin, xmax;
 		    ick->t_stats.s_hpt -= count;
 		if (ick->t_stats.s_hpt < 1)
 		    killed(item, 
-			   cansee(i,j)&&(!on(*ick,ISINVIS)||on(player,CANSEE)),
+			   (cansee(i,j)&&(!on(*ick,ISINVIS)||on(player,CANSEE))),
 			   TRUE);
 		else {
 		    runto(ick, &hero);
@@ -930,8 +928,8 @@ int ymin, ymax, xmin, xmax;
 /*
  * initialize a stick
  */
-fix_stick(cur)
-register struct object *cur;
+void
+fix_stick(struct object *cur)
 {
     if (EQUAL(ws_type[cur->o_which], "staff")) {
 	cur->o_weight = 100;
@@ -971,19 +969,13 @@ register struct object *cur;
  * shoot_bolt fires a bolt from the given starting point in the
  * 	      given direction
  */
-
-shoot_bolt(shooter, start, dir, get_points, reason, name, damage)
-struct thing *shooter;
-coord start, dir;
-bool get_points;
-short reason;
-char *name;
-int damage;
+int
+shoot_bolt(struct thing *shooter, coord start, coord dir, int get_points, int reason, char *name, int damage)
 {
     register char dirch = 0, ch;
-    register bool used, change;
+    register int used, change;
     register short y, x, bounces;
-    bool mdead = FALSE;
+    int mdead = FALSE;
     coord pos;
     struct {
 	coord place;
@@ -1023,7 +1015,7 @@ int damage;
 		else {
 		    char chx = CCHAR( mvinch(pos.y-dir.y, pos.x) ),
 			 chy = CCHAR( mvinch(pos.y, pos.x-dir.x) );
-		    bool anychange = FALSE; /* Did we change anthing */
+		    int anychange = FALSE; /* Did we change anthing */
 
 		    if (chy == WALL || chy == SECRETDOOR ||
 			chy == '-' || chy == '|') {
@@ -1063,7 +1055,7 @@ int damage;
 		    register struct linked_list *item;
 		    register struct thing *tp;
 		    register char *mname;
-		    bool see_monster = cansee(pos.y, pos.x);
+		    int see_monster = cansee(pos.y, pos.x);
 
 		    item = find_mons(unc(pos));
 		    tp = THINGPTR(item);
