@@ -529,7 +529,7 @@ struct h_list wiz_help[] = {
     {CTRL('I'),	"	inventory of level"},
     {CTRL('J'),	"	teleport"},
     {CTRL('N'),	"	recharge staff"},
-    {'M',	"	make object"},
+    {CTRL('B'),	"	make object"},
     {CTRL('P'),	"	toggle wizard status"},
     {CTRL('U'),	"	up 1 dungeon level"},
     {CTRL('X'),	"	detect monsters"},
