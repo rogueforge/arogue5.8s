@@ -72,8 +72,8 @@ int rs_read_object_list(FILE *inf, struct linked_list **list);
 static int read_error   = FALSE;
 static int write_error  = FALSE;
 static int format_error = FALSE;
-static int endian = 0x01020304;
-#define  big_endian ( *((char *)&endian) == 0x01 )
+static int endian = 1;
+static unsigned char *little_endian = (unsigned char *) &endian;
 
 int
 rs_write(FILE *savef, void *ptr, int size)
@@ -108,7 +108,7 @@ rs_write_int(FILE *savef, int c)
     if (write_error)
         return(WRITESTAT);
 
-    if (big_endian)
+    if (*little_endian)
     {
         bytes[3] = buf[0];
         bytes[2] = buf[1];
@@ -134,7 +134,7 @@ rs_read_int(FILE *inf, int *i)
 
     rs_read(inf, &input, 4);
 
-    if (big_endian)
+    if (*little_endian)
     {
         bytes[3] = buf[0];
         bytes[2] = buf[1];
@@ -333,7 +333,7 @@ rs_write_short(FILE *savef, short c)
     if (write_error)
         return(WRITESTAT);
 
-    if (big_endian)
+    if (*little_endian)
     {
         bytes[1] = buf[0];
         bytes[0] = buf[1];
@@ -357,7 +357,7 @@ rs_read_short(FILE *inf, short *i)
 
     rs_read(inf, &input, 2);
 
-    if (big_endian)
+    if (*little_endian)
     {
         bytes[1] = buf[0];
         bytes[0] = buf[1];
@@ -415,7 +415,7 @@ rs_write_ushort(FILE *savef, unsigned short c)
     if (write_error)
         return(WRITESTAT);
 
-    if (big_endian)
+    if (*little_endian)
     {
         bytes[1] = buf[0];
         bytes[0] = buf[1];
@@ -439,7 +439,7 @@ rs_read_ushort(FILE *inf, unsigned short *i)
 
     rs_read(inf, &input, 2);
 
-    if (big_endian)
+    if (*little_endian)
     {
         bytes[1] = buf[0];
         bytes[0] = buf[1];
@@ -460,7 +460,7 @@ rs_write_uint(FILE *savef, unsigned int c)
     if (write_error)
         return(WRITESTAT);
 
-    if (big_endian)
+    if (*little_endian)
     {
         bytes[3] = buf[0];
         bytes[2] = buf[1];
@@ -486,7 +486,7 @@ rs_read_uint(FILE *inf, unsigned int *i)
 
     rs_read(inf, &input, 4);
 
-    if (big_endian)
+    if (*little_endian)
     {
         bytes[3] = buf[0];
         bytes[2] = buf[1];
@@ -2098,15 +2098,37 @@ rs_read_thing(FILE *inf, struct thing *t)
 int
 rs_read_new_thing(FILE *inf, struct thing **t)
 {
-    *t = malloc( sizeof(struct thing *) );
+	int ret;
+	struct thing *tp;
 
-    return rs_read_thing(inf, *t);
+    tp = malloc( sizeof(struct thing) );
+
+	if (tp == NULL) {
+		read_error = 1;
+		return(READSTAT);
+	}
+
+	tp->t_index = -2;
+
+    ret = rs_read_thing(inf, tp);
+
+	if (tp->t_index == -2) {
+		free(tp);
+		*t = NULL;
+	}
+	else
+		*t = tp;
+
+	return(ret);
 }
     
 void
 rs_fix_thing(struct thing *t)
 {
     struct thing *tp;
+
+    if (t == NULL)
+		return;
 
     if (t->t_reserved < 0)
         return;
@@ -2159,14 +2181,14 @@ rs_read_thing_list(FILE *inf, struct linked_list **list)
 
     for (i = 0; i < cnt; i++) 
     {
-        l = new_item(sizeof(struct thing));
+        l = creat_item();
 
         l->l_prev = previous;
             
         if (previous != NULL)
             previous->l_next = l;
 
-        rs_read_thing(inf,THINGPTR(l));
+        rs_read_new_thing(inf, (struct thing **) &l->l_data);
 
         if (previous == NULL)
             head = l;
