@@ -282,7 +282,6 @@ eat()
     if ((item = get_item(pack, "eat", FOOD)) == NULL)
 	return;
     obj = (struct object *) ldata(item);
-    del_pack(item);
     oldfood = food_left;
     switch (obj->o_which) {
 	case 0: /* tin */
@@ -405,6 +404,7 @@ eat()
 			add_const(FALSE);
 		break;
     }
+    del_pack(item);
     if (food_left >= 5000) {
 	msg("You choke over your food.");
 	death(D_FCHOKE);
