@@ -125,7 +125,7 @@ save_file(FILE *savef)
     ENCWRITE(prbuf,80,savef);
     ret = rs_save_file(savef);
     fclose(savef);
-    return(ret);
+    return(!ret);
 }
 
 int
@@ -139,7 +139,7 @@ restore(char *file, char **envp)
 
     if (strcmp(file, "-r") == 0)
 	file = file_name;
-    if ((inf = fopen(file, "w+")) == NULL)
+    if ((inf = fopen(file, "r")) == NULL)
     {
 	perror(file);
 	return FALSE;
@@ -227,7 +227,7 @@ restore(char *file, char **envp)
  * perform an encrypted write
  */
 int
-encwrite(char *start, unsigned size, FILE *outf)
+encwrite(char *start, size_t size, FILE *outf)
 {
     register char *ep;
     register int num_written = 0;
