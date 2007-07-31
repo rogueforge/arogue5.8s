@@ -1476,6 +1476,9 @@ killed(struct linked_list *item, int pr, int points)
 
     tp = THINGPTR(item);
 
+    if ( on(*tp, ISDEAD) )
+        return; /* already dead, can't kill it twice! */
+
     if (pr)
     {
 	addmsg(terse ? "Defeated " : "You have defeated ");
