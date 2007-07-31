@@ -272,6 +272,7 @@ command()
 		when ' ' : after = FALSE;	/* Do Nothing */
 #ifdef WIZARD
 		when CTRL('P') :
+		    waswizard = 1; /* FIXME: add a password */
 		    after = FALSE;
 		    if (wizard)
 		    {
@@ -305,7 +306,7 @@ command()
 #ifdef WIZARD
 		    if (wizard) switch (ch)
 		    {
-			case 'M' : create_obj(TRUE, 0, 0);
+			case CTRL('B') : create_obj(TRUE, 0, 0);
 			when CTRL('W') : wanderer();
 			when CTRL('I') : inventory(lvl_obj, ALL);
 			when CTRL('Z') : whatis(NULL);
