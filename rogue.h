@@ -1264,7 +1264,7 @@ void vert(int cnt);
 void auto_save(int sig); /* save.c */
 int save_file(FILE *savef);
 int restore(char *file, char **envp);
-int encwrite(char *start, unsigned size, FILE *outf);
+int encwrite(char *start, size_t size, FILE *outf);
 size_t encread(char *start, size_t size, FILE *inf);
 int save_game(void);
 
