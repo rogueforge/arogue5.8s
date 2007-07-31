@@ -395,10 +395,10 @@ quaff(int which, int flag, int is_potion)
 	    if (mlist != NULL)
 	    {
 		msg("You begin to sense the presence of monsters.");
-		waddstr(cw, morestr);
+		waddstr(msgw, morestr);
 		overlay(mw, cw);
 		draw(cw);
-		wait_for(cw,' ');
+		wait_for(msgw,' ');
 		msg("");
 		if (is_potion) p_know[P_MFIND] = TRUE;
 	    }
@@ -461,10 +461,10 @@ quaff(int which, int flag, int is_potion)
 		}
 		if (show) {
 		    msg("You sense the presence of magic on this level.");
-		    waddstr(cw, morestr);
+		    waddstr(msgw, morestr);
 		    overlay(hw,cw);
 		    draw(cw);
-		    wait_for(cw,' ');
+		    wait_for(msgw,' ');
 		    msg("");
 		    break;
 		}
