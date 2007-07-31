@@ -64,7 +64,7 @@
 #include "rogue.h"
 
 int rs_write_object_list(FILE *savef, struct linked_list *l);
-int rs_read_object_list(int inf, struct linked_list **list);
+int rs_read_object_list(FILE *inf, struct linked_list **list);
 
 #define READSTAT (format_error || read_error )
 #define WRITESTAT (write_error)
@@ -88,7 +88,7 @@ rs_write(FILE *savef, void *ptr, int size)
 }
 
 int
-rs_read(int inf, void *ptr, int size)
+rs_read(FILE *inf, void *ptr, size_t size)
 {
     if (read_error || format_error)
         return(READSTAT);
@@ -123,7 +123,7 @@ rs_write_int(FILE *savef, int c)
 }
 
 int
-rs_read_int(int inf, int *i)
+rs_read_int(FILE *inf, int *i)
 {
     unsigned char bytes[4];
     int input = 0;
@@ -160,7 +160,7 @@ rs_write_uchar(FILE *savef, unsigned char c)
 }
 
 int
-rs_read_uchar(int inf, unsigned char *c)
+rs_read_uchar(FILE *inf, unsigned char *c)
 {
     if (read_error || format_error)
         return(READSTAT);
@@ -182,7 +182,7 @@ rs_write_char(FILE *savef, char c)
 }
 
 int
-rs_read_char(int inf, char *c)
+rs_read_char(FILE *inf, char *c)
 {
     if (read_error || format_error)
         return(READSTAT);
@@ -205,7 +205,7 @@ rs_write_chars(FILE *savef, char *c, int count)
 }
 
 int
-rs_read_chars(int inf, char *i, int count)
+rs_read_chars(FILE *inf, char *i, int count)
 {
     int value = 0;
     
@@ -240,7 +240,7 @@ rs_write_ints(FILE *savef, int *c, int count)
 }
 
 int
-rs_read_ints(int inf, int *i, int count)
+rs_read_ints(FILE *inf, int *i, int count)
 {
     int n, value;
     
@@ -273,7 +273,7 @@ rs_write_boolean(FILE *savef, bool c)
 }
 
 int
-rs_read_boolean(int inf, bool *i)
+rs_read_boolean(FILE *inf, bool *i)
 {
     unsigned char buf = 0;
     
@@ -305,7 +305,7 @@ rs_write_booleans(FILE *savef, bool *c, int count)
 }
 
 int
-rs_read_booleans(int inf, bool *i, int count)
+rs_read_booleans(FILE *inf, bool *i, int count)
 {
     int n = 0, value = 0;
     
@@ -346,7 +346,7 @@ rs_write_short(FILE *savef, short c)
 }
 
 int
-rs_read_short(int inf, short *i)
+rs_read_short(FILE *inf, short *i)
 {
     unsigned char bytes[2];
     short  input;
@@ -387,7 +387,7 @@ rs_write_shorts(FILE *savef, short *c, int count)
 }
 
 int
-rs_read_shorts(int inf, short *i, int count)
+rs_read_shorts(FILE *inf, short *i, int count)
 {
     int n = 0, value = 0;
 
@@ -428,7 +428,7 @@ rs_write_ushort(FILE *savef, unsigned short c)
 }
 
 int
-rs_read_ushort(int inf, unsigned short *i)
+rs_read_ushort(FILE *inf, unsigned short *i)
 {
     unsigned char bytes[2];
     unsigned short  input;
@@ -475,7 +475,7 @@ rs_write_uint(FILE *savef, unsigned int c)
 }
 
 int
-rs_read_uint(int inf, unsigned int *i)
+rs_read_uint(FILE *inf, unsigned int *i)
 {
     unsigned char bytes[4];
     int  input;
@@ -518,7 +518,7 @@ rs_write_uints(FILE *savef, unsigned int *c, int count)
 }
 
 int
-rs_read_uints(int inf, unsigned int *i, int count)
+rs_read_uints(FILE *inf, unsigned int *i, int count)
 {
     int n = 0, value = 0;
     
@@ -549,7 +549,7 @@ rs_write_marker(FILE *savef, int id)
 }
 
 int 
-rs_read_marker(int inf, int id)
+rs_read_marker(FILE *inf, int id)
 {
     int nid;
 
@@ -619,7 +619,7 @@ rs_write_string(FILE *savef, char *s)
 }
 
 int
-rs_read_string(int inf, char *s, int max)
+rs_read_string(FILE *inf, char *s, int max)
 {
     int len = 0;
 
@@ -637,7 +637,7 @@ rs_read_string(int inf, char *s, int max)
 }
 
 int
-rs_read_new_string(int inf, char **s)
+rs_read_new_string(FILE *inf, char **s)
 {
     int len=0;
     char *buf=0;
@@ -682,7 +682,7 @@ rs_write_strings(FILE *savef, char *s[], int count)
 }
 
 int
-rs_read_strings(int inf, char **s, int count, int max)
+rs_read_strings(FILE *inf, char **s, int count, int max)
 {
     int n     = 0;
     int value = 0;
@@ -703,7 +703,7 @@ rs_read_strings(int inf, char **s, int count, int max)
 }
 
 int
-rs_read_new_strings(int inf, char **s, int count)
+rs_read_new_strings(FILE *inf, char **s, int count)
 {
     int n     = 0;
     int value = 0;
@@ -739,7 +739,7 @@ rs_write_string_index(FILE *savef, char *master[], int max, const char *str)
 }
 
 int
-rs_read_string_index(int inf, char *master[], int maxindex, char **str)
+rs_read_string_index(FILE *inf, char *master[], int maxindex, char **str)
 {
     int i;
 
@@ -771,7 +771,7 @@ rs_write_coord(FILE *savef, coord c)
 }
 
 int
-rs_read_coord(int inf, coord *c)
+rs_read_coord(FILE *inf, coord *c)
 {
     coord in;
 
@@ -806,7 +806,7 @@ rs_write_coord_list(FILE *savef, struct linked_list *l)
 }
 
 int
-rs_read_coord_list(int inf, struct linked_list **list)
+rs_read_coord_list(FILE *inf, struct linked_list **list)
 {
     int i, cnt;
     struct linked_list *l = NULL, *previous = NULL, *head = NULL;
@@ -864,7 +864,7 @@ rs_write_window(FILE *savef, WINDOW *win)
 }
 
 int
-rs_read_window(int inf, WINDOW *win)
+rs_read_window(FILE *inf, WINDOW *win)
 {
     int row,col,maxlines,maxcols,value,width,height;
     
@@ -912,7 +912,7 @@ rs_write_levtype(FILE *savef, LEVTYPE c)
 }
 
 int
-rs_read_levtype(int inf, LEVTYPE *l)
+rs_read_levtype(FILE *inf, LEVTYPE *l)
 {
     int lt;
     
@@ -955,7 +955,7 @@ rs_write_stats(FILE *savef, struct stats *s)
 }
 
 int
-rs_read_stats(int inf, struct stats *s)
+rs_read_stats(FILE *inf, struct stats *s)
 {
     if (read_error || format_error)
         return(READSTAT);
@@ -996,7 +996,7 @@ rs_write_magic_items(FILE *savef, struct magic_item *i, int count)
 }
 
 int
-rs_read_magic_items(int inf, struct magic_item *mi, int count)
+rs_read_magic_items(FILE *inf, struct magic_item *mi, int count)
 {
     int n;
     int value;
@@ -1037,7 +1037,7 @@ rs_write_scrolls(FILE *savef)
 }
 
 int
-rs_read_scrolls(int inf)
+rs_read_scrolls(FILE *inf)
 {
     int i;
 
@@ -1073,7 +1073,7 @@ rs_write_potions(FILE *savef)
 }
 
 int
-rs_read_potions(int inf)
+rs_read_potions(FILE *inf)
 {
     int i;
 
@@ -1109,7 +1109,7 @@ rs_write_rings(FILE *savef)
 }
 
 int
-rs_read_rings(int inf)
+rs_read_rings(FILE *inf)
 {
     int i;
 
@@ -1157,7 +1157,7 @@ rs_write_sticks(FILE *savef)
 }
         
 int
-rs_read_sticks(int inf)
+rs_read_sticks(FILE *inf)
 {
     int i = 0, list = 0;
 
@@ -1319,7 +1319,7 @@ rs_write_daemons(FILE *savef, struct delayed_action *d_list, int count)
 }       
 
 int
-rs_read_daemons(int inf, struct delayed_action *d_list, int count)
+rs_read_daemons(FILE *inf, struct delayed_action *d_list, int count)
 {
     int i = 0;
     int func = 0;
@@ -1485,7 +1485,7 @@ rs_write_room(FILE *savef, struct room *r)
 }
 
 int
-rs_read_room(int inf, struct room *r)
+rs_read_room(FILE *inf, struct room *r)
 {
     int i = 0, index = 0;
     struct linked_list *fires=NULL, *item = NULL;
@@ -1545,7 +1545,7 @@ rs_write_rooms(FILE *savef, struct room r[], int count)
 }
 
 int
-rs_read_rooms(int inf, struct room *r, int count)
+rs_read_rooms(FILE *inf, struct room *r, int count)
 {
     int value = 0, n = 0;
 
@@ -1581,7 +1581,7 @@ rs_write_room_reference(FILE *savef, struct room *rp)
 }
 
 int
-rs_read_room_reference(int inf, struct room **rp)
+rs_read_room_reference(FILE *inf, struct room **rp)
 {
     int i;
     
@@ -1625,7 +1625,7 @@ rs_write_door_reference(FILE *savef, coord *exit)
 }
 
 int
-rs_read_door_reference(int inf, coord **exit)
+rs_read_door_reference(FILE *inf, coord **exit)
 {
     int i, idx;
 
@@ -1660,7 +1660,7 @@ rs_write_traps(FILE *savef, struct trap *trap,int count)
 }
 
 int
-rs_read_traps(int inf, struct trap *trap, int count)
+rs_read_traps(FILE *inf, struct trap *trap, int count)
 {
     int id = 0, value = 0, n = 0;
 
@@ -1707,7 +1707,7 @@ rs_write_monsters(FILE *savef, struct monster *m, int count)
 }
 
 int
-rs_read_monsters(int inf, struct monster *m, int count)
+rs_read_monsters(FILE *inf, struct monster *m, int count)
 {
     int value = 0, n = 0;
 
@@ -1759,7 +1759,7 @@ rs_write_object(FILE *savef, struct object *o)
 }
 
 int
-rs_read_object(int inf, struct object *o)
+rs_read_object(FILE *inf, struct object *o)
 {
     if (read_error || format_error)
         return(READSTAT);
@@ -1800,7 +1800,7 @@ rs_write_object_list(FILE *savef, struct linked_list *l)
 }
 
 int
-rs_read_object_list(int inf, struct linked_list **list)
+rs_read_object_list(FILE *inf, struct linked_list **list)
 {
     int i, cnt;
     struct linked_list *l = NULL, *previous = NULL, *head = NULL;
@@ -1852,7 +1852,7 @@ rs_write_object_reference(FILE *savef, struct linked_list *list, struct object *
 }
 
 int
-rs_read_object_reference(int inf, struct linked_list *list, struct object **item)
+rs_read_object_reference(FILE *inf, struct linked_list *list, struct object **item)
 {
     int i;
     
@@ -2009,7 +2009,7 @@ rs_write_thing(FILE *savef, struct thing *t)
 }
 
 int
-rs_read_thing(int inf, struct thing *t)
+rs_read_thing(FILE *inf, struct thing *t)
 {
     int listid = 0, index = -1;
 
@@ -2096,7 +2096,7 @@ rs_read_thing(int inf, struct thing *t)
 }
 
 int
-rs_read_new_thing(int inf, struct thing **t)
+rs_read_new_thing(FILE *inf, struct thing **t)
 {
     *t = malloc( sizeof(struct thing *) );
 
@@ -2145,7 +2145,7 @@ rs_write_thing_list(FILE *savef, struct linked_list *l)
 }
 
 int
-rs_read_thing_list(int inf, struct linked_list **list)
+rs_read_thing_list(FILE *inf, struct linked_list **list)
 {
     int i, cnt;
     struct linked_list *l = NULL, *previous = NULL, *head = NULL;
@@ -2335,7 +2335,7 @@ rs_save_file(FILE *savef)
 }
 
 int
-rs_restore_file(int inf)
+rs_restore_file(FILE *inf)
 {
     int i;
     

@@ -53,7 +53,7 @@ struct sc_ent {
     short	sc_quest;
 };
 
-void scorein(char *input, struct sc_ent scores[], int num_bytes);
+void scorein(char *input, struct sc_ent scores[], size_t num_bytes);
 void scoreout(struct sc_ent scores[], char *output);
 int update(struct sc_ent top_ten[], unsigned int amount, int quest, char *whoami, 
 	   int flags, int level, int monst, int ctype, char *system, 
@@ -172,7 +172,7 @@ score(unsigned int amount, int flags, int monst)
     register FILE *outf;
     register char *killer;
     register int prflags = 0;
-    register int fd, num_read;
+    size_t num_read;
     short upquest = 0, wintype = 0, uplevel = 0, uptype = 0;	/* For network updating */
     char upsystem[SYSLEN], uplogin[LOGLEN];
     char *thissys;	/* Holds the name of this system */
@@ -229,8 +229,8 @@ score(unsigned int amount, int flags, int monst)
 	fprintf(stderr, "errno = %d\n", errno);
 	return;
     }
-    fd = md_fileno(outf);
     /*
+    fd = fileno(outf);
     if ((fd = open(score_file, O_RDWR)) < 0) return;
     outf = fdopen(fd, "r+");
     */
@@ -281,7 +281,7 @@ score(unsigned int amount, int flags, int monst)
 
     /* Read the score and convert it to a compatible format */
     compatstr = (char *) malloc(NUMSCORE * SCORELEN);
-    num_read = encread(compatstr, NUMSCORE * SCORELEN, fd); /* Read it */
+    num_read = encread(compatstr, NUMSCORE * SCORELEN, outf); /* Read it */
     scorein(compatstr, top_ten, num_read);	/* Convert it */
 
     /* Get some values if this is an update */
@@ -603,7 +603,7 @@ score(unsigned int amount, int flags, int monst)
  * score file by scoreout() back to a score file structure.
  */
 void
-scorein(char *input, struct sc_ent scores[], int num_bytes)
+scorein(char *input, struct sc_ent scores[], size_t num_bytes)
 /* num_bytes = Number of bytes of input that we want to convert */
 {
     register int i, j;

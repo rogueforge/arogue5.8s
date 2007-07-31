@@ -410,16 +410,6 @@ md_getpid()
 #endif
 }
 
-int
-md_fileno(FILE *fp)
-{
-#ifdef _WIN32
-	return( _fileno(fp) );
-#else
-	return( fileno(fp) );
-#endif
-}
-
 char *
 md_getusername()
 {

@@ -1265,7 +1265,7 @@ void auto_save(int sig); /* save.c */
 int save_file(FILE *savef);
 int restore(char *file, char **envp);
 int encwrite(char *start, unsigned size, FILE *outf);
-int encread(char *start, unsigned size, int inf);
+size_t encread(char *start, size_t size, FILE *inf);
 int save_game(void);
 
 void genocide(void); /* scrolls.c */
@@ -1278,7 +1278,7 @@ void special_zoo(void);
 void throne_room(void);
 
 int rs_save_file(FILE *savef); /* state.c */
-int rs_restore_file(int inf);
+int rs_restore_file(FILE *inf);
 
 int do_zap(int gotdir, int which, int flag); /* sticks.c */
 void drain(int ymin, int ymax, int xmin, int xmax);

@@ -13,7 +13,6 @@
  */
 
 #include <stdlib.h>
-#include <unistd.h>
 #include <fcntl.h>
 #include <time.h>
 #include <string.h>
@@ -23,6 +22,7 @@
 #include <sys/stat.h>
 #include <signal.h>
 #include "rogue.h"
+
 #define ENCREAD encread
 #define ENCWRITE encwrite
 
@@ -52,7 +52,7 @@ save_game()
 	do
 	{
 	    c = readchar();
-	    if (c == ESCAPE) return(0);
+		if (c == ESCAPE) { msg(""); return(0); }
 	} while (c != 'n' && c != 'N' && c != 'y' && c != 'Y');
 	mpos = 0;
 	if (c == 'y' || c == 'Y')
@@ -131,7 +131,7 @@ save_file(FILE *savef)
 int
 restore(char *file, char **envp)
 {
-    register int inf;
+    FILE *inf;
     extern char **environ;
     char buf[LINELEN];
     STAT sbuf2;
@@ -139,7 +139,7 @@ restore(char *file, char **envp)
 
     if (strcmp(file, "-r") == 0)
 	file = file_name;
-    if ((inf = open(file, 0)) < 0)
+    if ((inf = fopen(file, "w+")) == NULL)
     {
 	perror(file);
 	return FALSE;
@@ -159,7 +159,7 @@ restore(char *file, char **envp)
 
     ENCREAD(buf, 80, inf);
     sscanf(buf, "%d x %d\n", &oldline, &oldcol);
-    fstat(inf, &sbuf2);
+    stat(file, &sbuf2);
     fflush(stdout);
 
     /*
@@ -203,7 +203,7 @@ restore(char *file, char **envp)
     if (!wizard)
     {
         if (md_unlink(file) < 0) {
-            close(inf); /* only close if system insists */
+            fclose(inf); /* only close if system insists */
             if (md_unlink(file) < 0) {
                 endwin();
                 printf("\nCannot unlink file\n");
@@ -217,7 +217,7 @@ restore(char *file, char **envp)
     setup();
     clearok(curscr, TRUE);
     touchwin(cw);
-    srand(getpid());
+    srand(md_getpid());
     playit();
     return(FALSE);
     /*NOTREACHED*/
@@ -248,13 +248,13 @@ encwrite(char *start, unsigned size, FILE *outf)
 /*
  * perform an encrypted read
  */
-int
-encread(char *start, unsigned size, int inf)
+size_t
+encread(char *start, size_t size, FILE *inf)
 {
     register char *ep;
-    register int read_size;
+    size_t read_size;
 
-    if ((read_size = read(inf, start, size)) == -1 || read_size == 0)
+    if ((read_size = fread(start,1,size,inf)) == 0 || read_size == -1)
 	return read_size;
 
     ep = encstr;

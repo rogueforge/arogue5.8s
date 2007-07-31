@@ -26,6 +26,7 @@
 #define HAVE_SYS_TYPES_H
 #define HAVE_PROCESS_H
 #define HAVE_VSNPRINTF 1
+#define HAVE_IO_H 1
 #elif defined(__CYGWIN__)
 #define HAVE_VSNPRINTF 1
 #define HAVE_SYS_TYPES_H 1
@@ -143,4 +144,3 @@ void md_tstpresume(void);
 void md_tstpsignal(void);
 void md_start_checkout_timer(int time);
 void md_stop_checkout_timer(void);
-int md_fileno(FILE *fp);
