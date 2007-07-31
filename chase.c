@@ -168,6 +168,7 @@ chase(struct thing *tp, coord *ee, int flee, int *mdead)
      */
     dist = DISTANCE(er->y, er->x, ee->y, ee->x);
 	shoot_dir = can_shoot(er, ee);
+    weapon = get_hurl(tp);
 
     /*
      * If the thing is confused or it can't see the player,
@@ -361,12 +362,10 @@ chase(struct thing *tp, coord *ee, int flee, int *mdead)
     else if(on(*tp, CANSHOOT)			&&
 	    (shoot_dir)	&&
 	    !on(player, ISINWALL)		&&
-	    (dist > 3 || (rnd(100) > 80)) ) {
-		weapon = get_hurl(tp);
-		if (weapon) {
+	    (dist > 3 || (rnd(100) > 80)) &&
+		weapon ) {
 		missile(shoot_dir->y, shoot_dir->x, weapon, tp);
 		ch_ret = *er;
-		}
 	}
 
     /*
