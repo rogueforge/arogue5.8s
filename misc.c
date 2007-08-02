@@ -341,12 +341,12 @@ misc_name(struct object *obj)
 void
 use_emori()
 {
-    char selection;	/* Cloak function */
+    int selection;	/* Cloak function */
     int state = 0;	/* Menu state */
 
     msg("What do you want to do? (* for a list): ");
     do {
-	selection = (char) tolower(readchar());
+	selection = tolower(readchar());
 	switch (selection) {
 	    case '*':
 	      if (state != 1) {
@@ -727,7 +727,7 @@ use_mm(int which)
 	     m_guess[which] == NULL) {
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, cw) == NORM) {
-	    m_guess[which] = new((unsigned int) strlen(buf) + 1);
+	    m_guess[which] = new(strlen(buf) + 1);
 	    strcpy(m_guess[which], buf);
 	}
     }

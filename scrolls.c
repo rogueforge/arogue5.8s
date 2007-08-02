@@ -117,7 +117,7 @@ read_scroll(int which, int flag, int is_scroll)
     register struct object *obj = NULL, *nobj;
     register struct linked_list *item, *nitem;
     register int i,j;
-    register char ch, nch;
+    register int ch, nch;
     int cursed, blessed;
     char buf[LINELEN];
 
@@ -421,7 +421,7 @@ read_scroll(int which, int flag, int is_scroll)
 		    switch (nch = ch = CCHAR( mvwinch(hw, i, j) ))
 		    {
 			case SECRETDOOR:
-			    nch = (char) secretdoor (i, j);
+			    nch = secretdoor (i, j);
 			    break;
 			case '-':
 			case '|':
@@ -795,7 +795,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, cw) == NORM)
 	{
-	    s_guess[which] = new((int)strlen(buf) + 1);
+	    s_guess[which] = new(strlen(buf) + 1);
 	    strcpy(s_guess[which], buf);
 	}
     }

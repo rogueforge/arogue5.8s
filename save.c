@@ -120,7 +120,7 @@ save_file(FILE *savef)
 
     wmove(cw, MY_LINES-1, 0);
     draw(cw);
-    ENCWRITE(version,(int)strlen(version)+1,savef);
+    ENCWRITE(version,strlen(version)+1,savef);
     sprintf(prbuf,"%d x %d\n", MY_LINES, MY_COLS);
     ENCWRITE(prbuf,80,savef);
     ret = rs_save_file(savef);
@@ -146,7 +146,7 @@ restore(char *file, char **envp)
     }
 
     fflush(stdout);
-    ENCREAD(buf, (int)strlen(version) + 1, inf);
+    ENCREAD(buf, strlen(version) + 1, inf);
     if (strcmp(buf, version) != 0)
     {
 	printf("Sorry, saved game is out of date.\n");

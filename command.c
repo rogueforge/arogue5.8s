@@ -153,7 +153,7 @@ command()
 		case 'y': case 'u': case 'b': case 'n':
 		case 'H': case 'J': case 'K': case 'L':
 		case 'Y': case 'U': case 'B': case 'N':
-		    runch = (char) tolower(ch);
+		    runch = tolower(ch);
 	    }
 
 	    /* Perform the action */
@@ -172,7 +172,7 @@ command()
 		    {
 			case 'h': case 'j': case 'k': case 'l':
 			case 'y': case 'u': case 'b': case 'n':
-			    ch = (char) toupper(ch);
+			    ch = toupper(ch);
 		    }
 		    direction = ch;
 	    }
@@ -507,7 +507,7 @@ search(int is_thief, int door_chime)
 {
     coord found_loc;	/* the coordinate location */
     register int x_loc, y_loc;
-    register char ch,	/* The trap or door character */
+    register int ch,	/* The trap or door character */
 		 sch,	/* Trap or door character (as seen on screen) */
 		 mch;	/* Monster, if a monster is on the trap or door */
     register struct linked_list *item;
@@ -1002,7 +1002,7 @@ call(int mark)
 	    obj->o_mark[MARKLEN-1] = '\0';
 	}
 	else {
-	    guess[obj->o_which] = new((unsigned int) strlen(prbuf) + 1);
+	    guess[obj->o_which] = new(strlen(prbuf) + 1);
 	    strcpy(guess[obj->o_which], prbuf);
 	}
     }

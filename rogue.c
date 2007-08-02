@@ -54,7 +54,7 @@ int dnum;				/* Dungeon number */
 int max_level;				/* Deepest player has gone ever */
 int cur_max;				/* Deepest player has gone currently */
 int lost_dext;				/* amount of lost dexterity */
-int mpos = 0;
+size_t mpos = 0;
 int no_command = 0;
 int level = 1;
 int purse = 0;
@@ -86,10 +86,10 @@ int quest_item = 0;			/* Item player is looking for */
 int nfloors = -1;			/* Number of floors in this dungeon */
 char curpurch[15];			/* name of item ready to buy */
 char PLAYER = VPLAYER;			/* what the player looks like */
-char take;				/* Thing the rogue is taking */
+int take;				/* Thing the rogue is taking */
 char prbuf[LINELEN*2];			/* Buffer for sprintfs */
 char outbuf[BUFSIZ];			/* Output buffer for stdout */
-char runch;				/* Direction player is running */
+int runch;				/* Direction player is running */
 char *s_names[MAXSCROLLS];		/* Names of the scrolls */
 char *p_colors[MAXPOTIONS];		/* Colors of the potions */
 char *r_stones[MAXRINGS];		/* Stone settings of the rings */

@@ -29,8 +29,8 @@ create_obj(int prompt, int which_item, int which_type)
 {
     reg struct linked_list *item;
     reg struct object *obj;
-    reg int wh,whc;
-    reg char ch, msz, *pt;
+    reg int wh,whc,ch;
+    reg char msz, *pt;
     WINDOW *thiswin;
 	int newitem, newtype = 0;
 
@@ -56,7 +56,7 @@ create_obj(int prompt, int which_item, int which_type)
 	wprintw(hw,"\n\nWhat do you want to create? ");
 	draw(hw);
 	do {
-	    ch = (char) wgetch(hw);
+	    ch = wgetch(hw);
 	    if (ch == ESCAPE) {
 		restscr(cw);
 		return;
@@ -173,7 +173,7 @@ create_obj(int prompt, int which_item, int which_type)
 	mvwaddstr(hw,MY_LINES - 1, 0, prbuf);
 	draw(hw);
 	do {
-	    ch = (char) wgetch(hw);
+	    ch = wgetch(hw);
 	    if (ch == ESCAPE) {
 	        restscr(cw);
 	        msg("");
@@ -205,16 +205,16 @@ create_obj(int prompt, int which_item, int which_type)
     wh = obj->o_which;
     mpos = 0;
     if (!wizard)			/* users get 0 to +3 */
-	whc = (char) rnd(4);
+	whc = rnd(4);
     else			/* wizard gets to choose */
-	whc = (char) getbless();
+	whc = getbless();
     if (whc < 0)
 	obj->o_flags |= ISCURSED;
     switch (obj->o_type) {
 	case WEAPON:
 	case ARMOR:
 	    if (obj->o_type == WEAPON) {
-		init_weapon(obj, (char) wh);
+		init_weapon(obj,  wh);
 		obj->o_hplus += whc;
 		obj->o_dplus += whc;
 	    }

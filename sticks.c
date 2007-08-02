@@ -150,7 +150,7 @@ do_zap(int gotdir, int which, int flag)
 	case WS_TELMON:
 	case WS_CANCEL:
 	{
-	    register char monster, oldch;
+	    register int monster, oldch;
 	    register int rm;
 
 	    y = hero.y;

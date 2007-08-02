@@ -861,7 +861,7 @@ struct room {
  */
 
 struct trap {
-    char tr_type;			/* What kind of trap */
+    int tr_type;			/* What kind of trap */
     char tr_show;			/* Where disguised trap looks like */
     coord tr_pos;			/* Where trap is */
     unsigned int tr_flags;	/* Info about trap (i.e. ISFOUND) */
@@ -905,8 +905,8 @@ struct thing {
     bool t_turn;			/* If slowed, is it a turn to move */
     bool t_wasshot;			/* Was character shot last round? */
     char t_type;			/* What it is */
-    char t_disguise;			/* What mimic looks like */
-    char t_oldch;			/* Character that was where it was */
+    int t_disguise;			/* What mimic looks like */
+    int t_oldch;			/* Character that was where it was */
     int  t_ctype;			/* Character type */
     int t_index;			/* Index into monster table */
     short t_no_move;			/* How long the thing can't move */
@@ -1120,7 +1120,7 @@ int shoot_ok(int ch);
 
 struct linked_list *new_item(int size); /* list.c */
 struct linked_list *creat_item(void);
-char *new(int size);
+char *new(size_t size);
 void _detach(struct linked_list **list, struct linked_list *item);
 void _attach(struct linked_list **list, struct linked_list *item);
 void _o_free_list(struct linked_list **ptr);
@@ -1396,7 +1396,7 @@ extern int level;			/* What level rogue is on */
 extern int trader;			/* number of purchases */
 extern int curprice;			/* price of an item */
 extern int purse;			/* How much gold the rogue has */
-extern int mpos;			/* Where cursor is on top line */
+extern size_t mpos;			/* Where cursor is on top line */
 extern int ntraps;			/* Number of traps on this level */
 extern int no_move;			/* Number of turns held in place */
 extern int minus_enc;
@@ -1434,10 +1434,10 @@ extern int spell_power;			/* Spell power left at this level */
 extern int turns;			/* Number of turns player has taken */
 extern int quest_item;			/* Item hero is looking for */
 extern int cur_relic[];			/* Current relics */
-extern char take;			/* Thing the rogue is taking */
+extern int take;			/* Thing the rogue is taking */
 extern char prbuf[];			/* Buffer for sprintfs */
 extern char outbuf[];			/* Output buffer for stdout */
-extern char runch;			/* Direction player is running */
+extern int runch;			/* Direction player is running */
 extern char *s_names[];			/* Names of the scrolls */
 extern char *p_colors[];		/* Colors of the potions */
 extern char *r_stones[];		/* Stone settings of the rings */

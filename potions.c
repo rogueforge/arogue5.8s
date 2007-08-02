@@ -647,7 +647,7 @@ quaff(int which, int flag, int is_potion)
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, cw) == NORM)
 	{
-	    p_guess[which] = new((unsigned int) strlen(buf) + 1);
+	    p_guess[which] = new(strlen(buf) + 1);
 	    strcpy(p_guess[which], buf);
 	}
     }

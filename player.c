@@ -155,8 +155,8 @@ cast()
     /* Prompt for spells */
     msg("Which spell are you casting? (* for list): ");
 
-    which_spell = (int) (readchar() - 'a');
-    if (which_spell == (int) ESCAPE - (int) 'a') {
+    which_spell = readchar() - 'a';
+    if (which_spell == ESCAPE - 'a') {
 	mpos = 0;
 	msg("");
 	after = FALSE;
@@ -170,7 +170,7 @@ cast()
 	for (i=0; i<num_spells; i++) {
 	    msg("");
 	    mvwaddch(cw, 0, 0, '[');
-	    waddch(cw, (char) ((int) 'a' + i));
+	    waddch(cw, 'a' + i);
 	    waddstr(cw, "] A spell of ");
 	    if (magic_spells[i].s_type == TYP_POTION)
 		waddstr(cw, p_magic[magic_spells[i].s_which].mi_name);
@@ -203,7 +203,7 @@ cast()
 	mvwaddstr(hw, 3, 0, "-----------------------------------------------");
 	for (i=0; i<num_spells; i++) {
 	    mvwaddch(hw, i+4, 0, '[');
-	    waddch(hw, (char) ((int) 'a' + i));
+	    waddch(hw, 'a' + i);
 	    waddch(hw, ']');
 	    sprintf(prbuf, "	%3d", magic_spells[i].s_cost);
 	    waddstr(hw, prbuf);
@@ -222,9 +222,9 @@ cast()
     }
 
     if (!nohw) {
-	which_spell = (int) (wgetch(hw) - 'a');
+	which_spell = wgetch(hw) - 'a';
 	while (which_spell < 0 || which_spell >= num_spells) {
-	    if (which_spell == (int) ESCAPE - (int) 'a') {
+	    if (which_spell == ESCAPE - 'a') {
 		after = FALSE;
 		return;
 	    }
@@ -232,7 +232,7 @@ cast()
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed spells. ");
 	    draw(hw);
-	    which_spell = (int) (wgetch(hw) - 'a');
+	    which_spell = wgetch(hw) - 'a';
 	}
     }
 
@@ -365,8 +365,8 @@ pray()
 
     /* Prompt for prayer */
     msg("Which prayer are you offering? (* for list): ");
-    which_prayer = (int) (readchar() - 'a');
-    if (which_prayer == (int) ESCAPE - (int) 'a') {
+    which_prayer = readchar() - 'a';
+    if (which_prayer == ESCAPE - 'a') {
 	mpos = 0;
 	msg("");
 	after = FALSE;
@@ -380,7 +380,7 @@ pray()
 	for (i=0; i<num_prayers; i++) {
 	    msg("");
 	    mvwaddch(cw, 0, 0, '[');
-	    waddch(cw, (char) ((int) 'a' + i));
+	    waddch(cw, 'a' + i);
 	    waddstr(cw, "] A prayer for ");
 	    if (cleric_spells[i].s_type == TYP_POTION)
 		waddstr(cw, p_magic[cleric_spells[i].s_which].mi_name);
@@ -413,7 +413,7 @@ pray()
 	mvwaddstr(hw, 3, 0, "-----------------------------------------------");
 	for (i=0; i<num_prayers; i++) {
 	    mvwaddch(hw, i+4, 0, '[');
-	    waddch(hw, (char) ((int) 'a' + i));
+	    waddch(hw, 'a' + i);
 	    waddch(hw, ']');
 	    sprintf(prbuf, "	%3d", cleric_spells[i].s_cost);
 	    waddstr(hw, prbuf);
@@ -432,9 +432,9 @@ pray()
     }
 
     if (!nohw) {
-	which_prayer = (int) (wgetch(hw) - 'a');
+	which_prayer = wgetch(hw) - 'a';
 	while (which_prayer < 0 || which_prayer >= num_prayers) {
-	    if (which_prayer == (int) ESCAPE - (int) 'a') {
+	    if (which_prayer == ESCAPE - 'a') {
 		after = FALSE;
 		return;
 	    }
@@ -442,7 +442,7 @@ pray()
 	    wclrtoeol(hw);
 	    mvwaddstr(hw, 0, 0, "Please enter one of the listed prayers.");
 	    draw(hw);
-	    which_prayer = (int) (wgetch(hw) - 'a');
+	    which_prayer = wgetch(hw) - 'a';
 	}
     }
 

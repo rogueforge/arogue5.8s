@@ -212,10 +212,10 @@ get_str(void *vp, WINDOW *win)
 	{
 	    if (sp > buf)
 	    {
-		register int i;
+		register size_t i;
 
 		sp--;
-		for (i = (int) strlen(unctrl(*sp)); i; i--)
+		for (i = strlen(unctrl(*sp)); i; i--)
 		    waddch(win, '\b');
 	    }
 	    continue;
@@ -243,13 +243,13 @@ get_str(void *vp, WINDOW *win)
     }
     *sp = '\0';
     if (sp > buf)	/* only change option if something has been typed */
-	strucpy(opt, buf, (int) strlen(buf));
+	strucpy(opt, buf, strlen(buf));
     wmove(win, oy, ox);
     waddstr(win, opt);
     waddch(win, '\n');
     draw(win);
     if (win == cw)
-	mpos += (int)(sp - buf);
+	mpos += (size_t)(sp - buf);
     if (c == '-')
 	return MINUS;
     else if (c == '\033' || c == '\007')
@@ -370,14 +370,14 @@ parse_opts(char *str)
 		     */
 		    for (sp = str + 1; *sp && *sp != ','; sp++)
 			continue;
-		    strucpy(start, str, (int)(sp - str));
+		    strucpy(start, str, (size_t)(sp - str));
 
 		    /* Put the value into the option field */
 		    if (op->o_putfunc != put_abil) 
-			strcpy((char *)op->o_opt, value);
+			strcpy(op->o_opt, value);
 
 		    else if (*(int *)op->o_opt == -1) { /* Only init ability once */
-			register int len = (int) strlen(value);
+			register size_t len = strlen(value);
 
 			if (isupper(value[0])) value[0] = (char) tolower(value[0]);
 			if (EQSTR(value, "fighter", len))

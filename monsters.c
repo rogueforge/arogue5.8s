@@ -363,7 +363,7 @@ new_monster(struct linked_list *item, int type, coord *cp, int max_monster)
 		when 8: mch = monsters[randmonster(FALSE, FALSE)].m_appear;
 		when 9: mch = MM;
 	    }
-	tp->t_disguise = (char) mch;
+	tp->t_disguise = mch;
     }
 }
 
@@ -642,7 +642,7 @@ sell(struct thing *tp)
     touchwin(hw);
     for (i=0; i < nitems; i++) {
 	mvwaddch(hw, i+2, 0, '[');
-	waddch(hw, (char) ((int) 'a' + i));
+	waddch(hw, 'a' + i);
 	waddstr(hw, "] ");
 	switch (goods) {
 	    case ARMOR:
@@ -677,14 +677,14 @@ sell(struct thing *tp)
     /* Get rid of the monster */
     killed(item, FALSE, FALSE);
 
-    which_item = (int) (wgetch(hw) - 'a');
+    which_item = wgetch(hw) - 'a';
     while (which_item < 0 || which_item >= nitems) {
-	if (which_item == (int) ESCAPE - (int) 'a') {
+	if (which_item == ESCAPE - 'a') {
 	    return;
 	}
 	mvwaddstr(hw, 0, 0, "Please enter one of the listed items. ");
 	draw(hw);
-	which_item = (int) (wgetch(hw) - 'a');
+	which_item = wgetch(hw) - 'a';
     }
 
     if (selection[which_item].worth > purse) {

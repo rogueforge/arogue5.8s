@@ -22,7 +22,7 @@ new_level(LEVTYPE ltype)
 /* ltype = designates type of level to create */
 {
     register int rm = 0, i, cnt;
-    register char ch;
+    register int ch;
     struct linked_list *ip;
     register struct linked_list *item;
     register struct thing *tp;
@@ -346,10 +346,10 @@ new_level(LEVTYPE ltype)
 		traps[i].tr_flags = 0;
 
 		/* If we are at the bottom, we can't set a trap door */
-		if (level >= nfloors) ch = (char) rnd(7) + 1;
-		else ch = (char) rnd(8);
+		if (level >= nfloors) ch = rnd(7) + 1;
+		else ch = rnd(8);
 
-		switch((int) ch) {
+		switch( ch) {
 		    case 0: ch = TRAPDOOR;
 		    when 1: ch = BEARTRAP;
 		    when 2: ch = SLEEPTRAP;

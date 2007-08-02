@@ -24,7 +24,7 @@
  */
 
 static char msgbuf[BUFSIZ];
-static int newpos = 0;
+static size_t newpos = 0;
 
 /*VARARGS1*/
 void
@@ -77,7 +77,7 @@ endmsg()
 
     if (mpos)
     {
-	wmove(msgw, 0, mpos);
+	wmove(msgw, 0, (int) mpos);
 	waddstr(msgw, morestr);
 	draw(cw);
 	draw(msgw);
@@ -110,7 +110,7 @@ doadd(char *fmt, va_list ap)
 #else
     vsprintf(&msgbuf[newpos], fmt, ap);
 #endif
-    newpos = (int) strlen(msgbuf);
+    newpos = strlen(msgbuf);
 }
 
 /*

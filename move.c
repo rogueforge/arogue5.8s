@@ -41,8 +41,8 @@ int
 be_trapped(struct thing *th, coord *tc)
 {
     register struct trap *tp;
-    register char ch, *mname = NULL;
-    register int is_player = (th == &player),
+    register char *mname = NULL;
+    register int ch, is_player = (th == &player),
 	          can_see;
     register struct linked_list *mitem = NULL;
 
@@ -785,7 +785,7 @@ do_move(int dy, int dx)
 	case RELIC:
 	case STICK:
 	    running = FALSE;
-	    take = (char) ch;
+	    take = ch;
 	    break;
     	case DOOR:
     	case STAIRS:
@@ -951,7 +951,7 @@ do_run(int ch)
     firstmove = TRUE;
     running = TRUE;
     after = FALSE;
-    runch = (char) ch;
+    runch = ch;
 }
 
 /*
@@ -1007,7 +1007,7 @@ light(coord *cp)
 {
     register struct room *rp;
     register int j, k, x, y;
-    register char ch, rch, sch;
+    register int ch, rch, sch;
     register struct linked_list *item;
     int jlow, jhigh, klow, khigh;	/* Boundaries of lit area */
 
@@ -1075,7 +1075,7 @@ light(coord *cp)
 		    }
 		}
 
-		ch = (char) show(y, x);
+		ch = show(y, x);
 		wmove(cw, y, x);
 		/*
 		 * Figure out how to display a secret door
@@ -1265,7 +1265,7 @@ void
 set_trap(struct thing *tp, int y, int x)
 {
     register int is_player = (tp == &player);
-    register char selection = (char) (rnd(7) + '1');
+    register int selection = rnd(7) + '1';
     register char ch = 0, och;
     int thief_bonus = 0;
     int s_dext;
@@ -1296,7 +1296,7 @@ set_trap(struct thing *tp, int y, int x)
 
 	msg("Which kind of trap do you wish to set? (* for a list): ");
 	do {
-	    selection = (char) tolower(readchar());
+	    selection = tolower(readchar());
 	    switch (selection) {
 		case '*':
 		  if (state != 1) {
@@ -1399,7 +1399,7 @@ set_trap(struct thing *tp, int y, int x)
 int
 show(int y, int x)
 {
-    register char ch = CCHAR( winat(y, x) );
+    register int ch = CCHAR( winat(y, x) );
     register struct linked_list *it;
     register struct thing *tp;
 

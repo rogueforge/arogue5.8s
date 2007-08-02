@@ -65,7 +65,7 @@ main(int argc, char *argv[], char **envp)
 	parse_opts(env);
 
     if (env == NULL || whoami[0] == '\0')
-	strucpy(whoami, md_getusername(), (int) strlen(md_getusername()));
+	strucpy(whoami, md_getusername(), strlen(md_getusername()));
 
     if (whoami[0] == '\0') 
     {

@@ -628,7 +628,7 @@ look(int wakeup, int runend)
 /* runend = At end of a run -- for mazes */
 {
     register int x, y, radius;
-    register char ch, och;
+    register int ch, och;
     register int oldx, oldy;
     register int horiz, vert, do_blank = FALSE;
     register int passcount = 0, curfloorcount = 0, nextfloorcount = 0;
@@ -674,7 +674,7 @@ look(int wakeup, int runend)
 	    /* See what's there -- ignore monsters, just see what they're on */
 	    savech = CCHAR( mvwinch(mw, y, x) );
 	    waddch(mw, ' ');
-	    ch = (char) show(y, x);
+	    ch = show(y, x);
 	    mvwaddch(mw, y, x, savech);	/* Restore monster */
 
 	    if (do_blank && (y != hero.y || x != hero.x))
@@ -715,8 +715,8 @@ look(int wakeup, int runend)
     if (do_light && lit_room(rp)) light(&player.t_oldpos);
 
     /* Are we coming or going between a wall and a corridor in a maze? */
-    och = (char) show(player.t_oldpos.y, player.t_oldpos.x);
-    ch = (char) show(hero.y, hero.x);
+    och = show(player.t_oldpos.y, player.t_oldpos.x);
+    ch = show(hero.y, hero.x);
     if (levtype == MAZELEV &&
 	((isrock(och) && !isrock(ch)) || (isrock(ch) && !isrock(och)))) {
 	do_light = off(player, ISBLIND); /* Light it up if not blind */
@@ -761,8 +761,8 @@ look(int wakeup, int runend)
 	    /*
 	     * Secret doors show as walls
 	     */
-	    if ((ch = (char) show(y, x)) == SECRETDOOR)
-		ch = (char) secretdoor(y, x);
+	    if ((ch = show(y, x)) == SECRETDOOR)
+		ch = secretdoor(y, x);
 	    /*
 	     * Don't show room walls if he is in a passage and
 	     * check for maze turns

@@ -1650,7 +1650,7 @@ rs_write_traps(FILE *savef, struct trap *trap,int count)
     
     for(n=0; n<count; n++)
     {
-        rs_write_char(savef, trap[n].tr_type);
+        rs_write_int(savef, trap[n].tr_type);
         rs_write_char(savef, trap[n].tr_show);
         rs_write_coord(savef, trap[n].tr_pos);
         rs_write_uint(savef, trap[n].tr_flags);
@@ -1675,7 +1675,7 @@ rs_read_traps(FILE *inf, struct trap *trap, int count)
     {
 	for(n=0;n<value;n++)
         {   
-	    rs_read_char(inf,&trap[n].tr_type);
+	    rs_read_int(inf,&trap[n].tr_type);
             rs_read_char(inf,&trap[n].tr_show);
             rs_read_coord(inf,&trap[n].tr_pos);
             rs_read_uint(inf,&trap[n].tr_flags);
@@ -1927,8 +1927,8 @@ rs_write_thing(FILE *savef, struct thing *t)
     rs_write_boolean(savef, t->t_turn);
     rs_write_boolean(savef, t->t_wasshot);
     rs_write_char(savef, t->t_type);
-    rs_write_char(savef, t->t_disguise);
-    rs_write_char(savef, t->t_oldch);
+    rs_write_int(savef, t->t_disguise);
+    rs_write_int(savef, t->t_oldch);
 
     rs_write_int(savef, t->t_ctype);
     rs_write_int(savef, t->t_index);
@@ -2029,8 +2029,8 @@ rs_read_thing(FILE *inf, struct thing *t)
     rs_read_boolean(inf, &t->t_turn);
     rs_read_boolean(inf, &t->t_wasshot);
     rs_read_char(inf, &t->t_type);
-    rs_read_char(inf, &t->t_disguise);
-    rs_read_char(inf, &t->t_oldch);
+    rs_read_int(inf, &t->t_disguise);
+    rs_read_int(inf, &t->t_oldch);
     rs_read_int(inf, &t->t_ctype);
     rs_read_int(inf, &t->t_index);
     rs_read_short(inf, &t->t_no_move);
@@ -2298,9 +2298,9 @@ rs_save_file(FILE *savef)
     rs_write_int(savef, nfloors);
     rs_write(savef, curpurch, 15);
     rs_write_char(savef, PLAYER);
-    rs_write_char(savef, take);
+    rs_write_int(savef, take);
     rs_write(savef, prbuf, LINELEN);
-    rs_write_char(savef, runch);
+    rs_write_int(savef, runch);
     rs_write(savef, whoami, LINELEN);
     rs_write(savef, fruit, LINELEN);
     rs_write_scrolls(savef);
@@ -2447,9 +2447,9 @@ rs_restore_file(FILE *inf)
     rs_read_int(inf, &nfloors);
     rs_read(inf, &curpurch, 15);
     rs_read_char(inf, &PLAYER);
-    rs_read_char(inf, &take);
+    rs_read_int(inf, &take);
     rs_read(inf, &prbuf, LINELEN);
-    rs_read_char(inf, &runch);
+    rs_read_int(inf, &runch);
     rs_read(inf, &whoami, LINELEN);
     rs_read(inf, &fruit, LINELEN);
     rs_read_scrolls(inf);
