@@ -412,7 +412,12 @@ makemonster(int create)
     }
 
 get_monst:
-    get_str(monst_name, hw);
+    if (get_str(monst_name, hw) != NORM)
+	{
+		restscr(cw);
+		touchwin(cw);
+		return(0);
+	}
     which_monst = atoi(monst_name);
     if ((which_monst < 1 || which_monst > NUMMONST)) {
 	mvwaddstr(hw, 0, 0, "Please enter a number in the displayed range -- ");
