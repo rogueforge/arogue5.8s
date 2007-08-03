@@ -17,7 +17,7 @@ PROGRAM=arogue58s
 
 O=o
 
-HDRS  = rogue.h mach_dep.h network.h
+HDRS  = rogue.h mach_dep.h network.h mdport.h
 OBJS1 = chase.$(O) command.$(O) daemon.$(O) daemons.$(O) encumb.$(O) \
         fight.$(O) init.$(O) io.$(O) list.$(O) main.$(O) maze.$(O) mdport.$(O)\
         misc.$(O) monsters.$(O) move.$(O) new_level.$(O) options.$(O) \
