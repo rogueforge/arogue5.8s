@@ -117,6 +117,8 @@ void
 t_discard(struct linked_list *item)
 {
     total -= 2;
+	if ((struct thing *)item->l_data == shk)
+		shk = NULL;
     FREE(item->l_data);
     FREE(item);
 }
