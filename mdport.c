@@ -1527,3 +1527,4 @@ md_htons(unsigned short x)
         return( ((x & 0x000000ffU) << 8) |
                 ((x & 0x0000ff00U) >> 8) );
 }
+
