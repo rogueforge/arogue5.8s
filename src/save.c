@@ -21,6 +21,7 @@
 #include <sys/stat.h>
 #include <signal.h>
 #include <errno.h>
+#include <fcntl.h>
 #include "rogue.h"
 #ifdef u370
 #define ENCREAD(b,n,fd) read(fd,b,n)
@@ -174,7 +175,7 @@ char **envp;
 
     if (strcmp(file, "-r") == 0)
 	file = file_name;
-    if ((inf = open(file, 0)) < 0 || strlen(file) >= MAXPATH ||
+    if ((inf = open(file, O_RDONLY|O_NONBLOCK)) < 0 || strlen(file) >= MAXPATH ||
 	fstat(inf, &sbuf2) < 0)
     {
 	perror(file);
