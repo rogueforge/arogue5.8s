@@ -441,13 +441,13 @@ bool thrown;
 			cur_shield->o_ac++;
 		}
 		else if (cur_helmet != NULL &&
-			!cur_shield->o_flags & ISPROT) {
+			!cur_helmet->o_flags & ISPROT) {
 			msg(terse ? "Your helmet weakens"
 			: "Your shield appears to be weaker now. Oh my!");
 			cur_helmet->o_ac++;
 		}
 		else if (cur_gloves != NULL &&
-			!cur_shield->o_flags & ISPROT) {
+			!cur_gloves->o_flags & ISPROT) {
 			msg(terse ? "Your gloves weaken"
 			: "Your gloves appear to be weaker now. Oh my!");
 			cur_gloves->o_ac++;
