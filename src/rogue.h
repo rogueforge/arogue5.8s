@@ -189,6 +189,17 @@ extern char toupper();
 #define until(expr) while(!(expr))
 #define ce(a, b) ((a).x == (b).x && (a).y == (b).y)
 #define draw(window) wrefresh(window)
+
+/*
+ * While a saved game is played back, nothing is drawn: see rg.c
+ */
+#undef refresh
+#define refresh()	rg_wrefresh(stdscr)
+#define wrefresh(win)	rg_wrefresh(win)
+#undef erasechar
+#define erasechar()	rg_erasechar()
+#undef killchar
+#define killchar()	rg_killchar()
 #define hero player.t_pos
 #define pstats player.t_stats
 #define max_stats player.maxstats
@@ -1029,7 +1040,7 @@ int	auto_save(), quit(), bugkill(), endit(), nohaste(), res_strength(),
 	noholdweapon(), spinach_str(), starvation();
 bool	blue_light(), can_blink(), creat_mons(), add_pack(),
 	straight_shot(), maze_view(), lit_room(), getdelta(), save_file(),
-	save_game(), m_use_item();
+	save_game(), save_it(), m_use_item();
 long	check_level();
 void	byebye(), genmonsters(), land(), undance();
 
