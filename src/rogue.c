@@ -100,7 +100,7 @@ char nfloors = -1;			/* Number of floors in this dungeon */
 char curpurch[15];			/* name of item ready to buy */
 char PLAYER = VPLAYER;			/* what the player looks like */
 char take;				/* Thing the rogue is taking */
-char prbuf[LINELEN*2];			/* Buffer for sprintfs */
+char prbuf[LINELEN*3];			/* Buffer for sprintfs */
 char outbuf[BUFSIZ];			/* Output buffer for stdout */
 char runch;				/* Direction player is running */
 char *s_names[MAXSCROLLS];		/* Names of the scrolls */
