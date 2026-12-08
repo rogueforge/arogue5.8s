@@ -695,6 +695,10 @@ register bool flee; /* True if running away or player is inaccessible in wall */
 	    o_item = NULL;
 	    n_obj = OBJPTR(n_item);
 	    detach(lvl_obj, n_item);
+	    for (o_item = mlist; o_item != NULL; o_item = next(o_item))
+		if ((THINGPTR(o_item))->t_dest == &n_obj->o_pos)
+		    (THINGPTR(o_item))->t_dest = &hero;
+	    o_item = NULL;
 	    if (n_obj->o_group) {
 		for(o_item = th->t_pack; o_item != NULL; o_item = next(o_item)){
 		    o_obj = OBJPTR(o_item);
