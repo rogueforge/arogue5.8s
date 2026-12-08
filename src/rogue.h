@@ -211,6 +211,7 @@ extern char toupper();
 #define detach(a, b) _detach(&a, b)
 #define o_free_list(a) _o_free_list(&a)
 #define t_free_list(a) _t_free_list(&a)
+#define r_free_list(a) _r_free_list(&a)
 #define max(a, b) ((a) > (b) ? (a) : (b))
 #define min(a, b) ((a) < (b) ? (a) : (b))
 #define on(thing, flag) \

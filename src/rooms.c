@@ -42,12 +42,13 @@ do_rooms()
     /*
      * Clear things for a new level
      */
-    for (rp = rooms; rp < &rooms[MAXROOMS]; rp++)
+    for (rp = rooms; rp < &rooms[MAXROOMS]; rp++) {
 	rp->r_flags[0] = 0;
 	rp->r_flags[1] = 0;
 	rp->r_flags[2] = 0;
 	rp->r_flags[3] = 0;
 	rp->r_fires = NULL;
+    }
     /*
      * Put the gone rooms, if any, on the level
      */
