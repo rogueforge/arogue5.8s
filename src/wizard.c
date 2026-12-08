@@ -441,9 +441,9 @@ passwd()
     mpos = 0;
     sp = buf;
     while ((c = readchar()) != '\n' && c != '\r' && c != '\033')
-	if (c == killchar())
+	if (c == killchar() || c == CTRL('U'))
 	    sp = buf;
-	else if (c == erasechar() && sp > buf)
+	else if ((c == erasechar() || c == '\b' || c == 0177) && sp > buf)
 	    sp--;
 	else
 	    *sp++ = c;
