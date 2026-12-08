@@ -183,7 +183,8 @@ register coord *tc;
 	when TELTRAP:
 	    if (is_player) teleport();
 	    else {
-		register int rm;
+		register int rm, cnt = 0;
+		coord opos;
 	        struct room *old_room;	/* old room of monster */
 
 		/* 
@@ -217,11 +218,17 @@ register coord *tc;
 		}
 
 		/* Get a new position */
+		opos = th->t_pos;
 		do {
 		    rm = rnd_room();
 		    rnd_pos(&rooms[rm], &th->t_pos);
-		} until(winat(th->t_pos.y, th->t_pos.x) == FLOOR &&
-			!ce(th->t_pos, hero));
+		} until((winat(th->t_pos.y, th->t_pos.x) == FLOOR &&
+			 !ce(th->t_pos, hero)) || ++cnt > 5000);
+		if (cnt > 5000) {
+		    th->t_pos = opos;
+		    old_room = roomin(&opos);
+		    rm = old_room == NULL ? 0 : old_room - rooms;
+		}
 
 		/* Put it there */
 		mvwaddch(mw, th->t_pos.y, th->t_pos.x, th->t_type);
