@@ -172,7 +172,7 @@ int flag;
 			not_paid++;
 			turn_off(*tp, ISSHK);
 			turn_on(*tp, ISMEAN);
-			runto(&(tp->t_pos),&hero);
+			runto(tp, &hero);
 		}
 		/* if the monster gets the saving throw, leave the case */
 		if (save(VS_MAGIC, tp, 0)) {
@@ -365,7 +365,7 @@ int flag;
 			not_paid++;
 			turn_off(*tp, ISSHK);
 			turn_on(*tp, ISMEAN);
-			runto(&(tp->t_pos),&hero);
+			runto(tp, &hero);
 		}
 		mvwaddch(mw, y, x, ' ');
 		if (tp->t_pos.y != y || tp->t_pos.x != x)
@@ -388,7 +388,7 @@ int flag;
 			not_paid++;
 			turn_off(*tp, ISSHK);
 			turn_on(*tp, ISMEAN);
-			runto(&(tp->t_pos),&hero);
+			runto(tp, &hero);
 		}
 		if (off(*tp, ISUNDEAD) && off(*tp, NOSNORE) && !save(VS_MAGIC, tp, 0)) {
 	    		if (is_stick) ws_know[WS_SLEEP] = TRUE;
@@ -415,7 +415,7 @@ int flag;
 			not_paid++;
 			turn_off(*tp, ISSHK);
 			turn_on(*tp, ISMEAN);
-			runto(&(tp->t_pos),&hero);
+			runto(tp, &hero);
 		}
 		runto(tp, &hero);
 		if (on(*tp, ISUNIQUE) && save(VS_MAGIC, tp, 0))
@@ -446,7 +446,6 @@ int flag;
     		register struct linked_list *item;
     		register struct thing *tp;
     		char mname[50];
-    		coord new_pos;
 		
 	    	y = hero.y;
 	    	x = hero.x;
@@ -465,7 +464,7 @@ int flag;
 				not_paid++;
 				turn_off(*tp, ISSHK);
 				turn_on(*tp, ISMEAN);
-				runto(&(tp->t_pos),&hero);
+				runto(tp, &hero);
 			}
     			strcpy(mname, monsters[tp->t_index].m_name);
 			if ((tp->t_index == NUMMONST) && (off(*tp, CANSELL))) {
@@ -513,7 +512,7 @@ int flag;
     			msg("You do not affect the %s.", mname);
 			
     			/* Annoy monster */
-   			if (off(*tp, WASTURNED)) runto(&new_pos, &hero);
+   			if (off(*tp, WASTURNED)) runto(tp, &hero);
 		}
 	    }
 	when WS_CHARGE:
@@ -630,7 +629,7 @@ int flag;
 			not_paid++;
 			turn_off(*tp, ISSHK);
 			turn_on(*tp, ISMEAN);
-			runto(&(tp->t_pos),&hero);
+			runto(tp, &hero);
 		    }
 		    if (save(VS_MAGIC, tp, 0) || on(*tp, ISCLEAR))
 			 msg(nothing);
@@ -662,7 +661,7 @@ int flag;
 			not_paid++;
 			turn_off(*tp, ISSHK);
 			turn_on(*tp, ISMEAN);
-			runto(&(tp->t_pos),&hero);
+			runto(tp, &hero);
 		    }
 		    if (save(VS_WAND, tp, 0) || on(*tp, NOPARALYZE))
 			msg(nothing);
@@ -724,7 +723,7 @@ int flag;
 			not_paid++;
 			turn_off(*tp, ISSHK);
 			turn_on(*tp, ISMEAN);
-			runto(&(tp->t_pos),&hero);
+			runto(tp, &hero);
 		}
 		if (cursed) {
 		     tp->t_stats.s_hpt *= 2;
@@ -758,7 +757,7 @@ int flag;
 			not_paid++;
 			turn_off(*tp, ISSHK);
 			turn_on(*tp, ISMEAN);
-			runto(&(tp->t_pos),&hero);
+			runto(tp, &hero);
 		}
 		turn_on (*tp, ISMEAN);
 		runto(tp, &hero);
@@ -1082,7 +1081,7 @@ int damage;
 				not_paid++;
 				turn_off(*tp, ISSHK);
 				turn_on(*tp, ISMEAN);
-				runto(&(tp->t_pos),&hero);
+				runto(tp, &hero);
 		    }
 		    if (!save(VS_BREATH, tp, -(shooter->t_stats.s_lvl/10))) {
 			if (see_monster) {
