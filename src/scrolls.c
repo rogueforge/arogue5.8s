@@ -262,22 +262,27 @@ bool is_scroll;
 	    msg("Thinking of Maud you forget everything else.");
 	    for (c=0;c<MAXSCROLLS;c++) {
 		s_know[c] = FALSE;
+		if (s_guess[c]) free(s_guess[c]);
 		s_guess[c] = NULL;
 	    }
 	    for (c=0;c<MAXPOTIONS;c++) {
 		p_know[c] = FALSE;
+		if (p_guess[c]) free(p_guess[c]);
 		p_guess[c] = NULL;
 	    }
 	    for (c=0;c<MAXRINGS;c++) {
 		r_know[c] = FALSE;
+		if (r_guess[c]) free(r_guess[c]);
 		r_guess[c] = NULL;
 	    }
 	    for (c=0;c<MAXSTICKS;c++) {
 		ws_know[c] = FALSE;
+		if (ws_guess[c]) free(ws_guess[c]);
 		ws_guess[c] = NULL;
 	    }
 	    for (c=0;c<MAXMM;c++) {
 		m_know[c] = FALSE;
+		if (m_guess[c]) free(m_guess[c]);
 		m_guess[c] = NULL;
 	    }
 	}
