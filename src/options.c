@@ -20,7 +20,6 @@
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
-#include <term.h>
 
 #define	NUM_OPTS	(sizeof optlist / sizeof (OPTION))
 
@@ -219,7 +218,7 @@ WINDOW *win;
     {
 	if (c == -1)
 	    continue;
-	else if (c == cur_term->Nttyb.c_cc[VERASE]) /* process erase character */
+	else if (c == erasechar()) /* process erase character */
 	{
 	    if (sp > buf)
 	    {
@@ -231,7 +230,7 @@ WINDOW *win;
 	    }
 	    continue;
 	}
-	else if (c == cur_term->Nttyb.c_cc[VKILL])  /* process kill character */
+	else if (c == killchar())  /* process kill character */
 	{
 	    sp = buf;
 	    wmove(win, oy, ox);

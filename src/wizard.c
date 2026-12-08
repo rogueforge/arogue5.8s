@@ -19,7 +19,6 @@
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
-#include <term.h>
 
 
 /*
@@ -442,9 +441,9 @@ passwd()
     mpos = 0;
     sp = buf;
     while ((c = readchar()) != '\n' && c != '\r' && c != '\033')
-	if (c == cur_term->Nttyb.c_cc[VKILL])
+	if (c == killchar())
 	    sp = buf;
-	else if (c == cur_term->Nttyb.c_cc[VERASE] && sp > buf)
+	else if (c == erasechar() && sp > buf)
 	    sp--;
 	else
 	    *sp++ = c;
