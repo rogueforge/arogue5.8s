@@ -22,7 +22,7 @@
 #define EMPTY		0
 #define DAEMON		-1
 #define MAXDAEMONS	10
-#define MAXFUSES	20
+#define MAXFUSES	80
 
 #define _X_ { EMPTY }
 

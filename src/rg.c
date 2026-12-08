@@ -34,7 +34,7 @@
 #define FAULTKILL(m)	((m) == D_SIGNAL)
 
 /* What the check of a game is worked out from */
-#define WAITING		{ d_list, 10 }, { f_list, 20 }	/* as in daemon.c */
+#define WAITING		{ d_list, 10 }, { f_list, 80 }	/* as in daemon.c */
 #define KINDS		{ s_know, s_guess, MAXSCROLLS }, \
 			{ p_know, p_guess, MAXPOTIONS }, \
 			{ r_know, r_guess, MAXRINGS }, \
