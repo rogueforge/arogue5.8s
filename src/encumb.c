@@ -143,6 +143,8 @@ wghtchk()
 	reg char ch;
 	int wghtchk();
 
+	if (inwhgt)
+	    return;
 	inwhgt = TRUE;
 	if (pstats.s_pack > pstats.s_carry) {
 	    ch = mvwinch(stdscr, hero.y, hero.x);
