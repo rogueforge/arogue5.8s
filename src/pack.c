@@ -196,7 +196,7 @@ bool silent;
 	}
     }
     if (obj->o_flags & ISUNPAID) {
-    	if ((ISWEARING(R_STEALTH) || (player.t_ctype == C_THIEF) || (pstats.s_dext > 16)) && (not_seen > 0) && in_shop && on(*shk, ISSHK)) {
+    	if ((ISWEARING(R_STEALTH) || (player.t_ctype == C_THIEF) || (pstats.s_dext > 16)) && (not_seen > 0) && in_shop && shk != NULL && on(*shk, ISSHK)) {
 		if ((rnd(100) < 20 + (pstats.s_dext-15)*10) && (not_seen < 5)) {
 			msg("%s doesn't notice your activities.", shkname);
 			obj->o_flags &= ~ISUNPAID;
@@ -210,9 +210,9 @@ bool silent;
 	}
 	else
 		not_paid++;
-	if ((not_paid == 3) && on(*shk, ISSHK))
+	if ((not_paid == 3) && shk != NULL && on(*shk, ISSHK))
 		msg("%s seems nervous.", shkname);
-	if ((not_paid > 3) && on(*shk, ISSHK)) {
+	if ((not_paid > 3) && shk != NULL && on(*shk, ISSHK)) {
 		msg("%s loses his trust in you.", shkname);
 		turn_off(*shk, ISSHK);
 		turn_on(*shk, ISMEAN);
