@@ -35,10 +35,6 @@ register struct thing *tp;
     /* If it has lowered player, give him back a level */
     if (on(*tp, DIDDRAIN)) raise_level(FALSE);
 
-    /* If frightened of this monster, stop */
-    if (on(player, ISFLEE) &&
-	player.t_dest == &tp->t_pos) turn_off(player, ISFLEE);
-
     /* If monster was suffocating player, stop it */
     if (on(*tp, DIDSUFFOCATE)) extinguish(suffocate);
 
@@ -62,6 +58,10 @@ register struct thing *tp;
 	    }
 	}
     }
+
+    /* If frightened of this monster, stop */
+    if (on(player, ISFLEE) &&
+	player.t_dest == &tp->t_pos) turn_off(player, ISFLEE);
 }
 
 /*
