@@ -15,6 +15,8 @@
  *
  */
 
+#include <stdarg.h>
+
 #ifdef BSD
 #undef tolower(c)
 #define _tolower(c)	((c)-'A'+'a')
@@ -1001,6 +1003,7 @@ char	*malloc(), *getenv(), *tr_name(), *new(), *sprintf(),
 	*vowelstr(), *inv_name(), *strcpy(), *strcat(), *sbrk(), *brk(),
 	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name();
 coord	*rndmove(), *can_shoot(), *fallpos();
+int	msg(char *fmt, ...), addmsg(char *fmt, ...);
 short	randmonster(), id_monst();
 int	auto_save(), quit(), bugkill(), endit(), nohaste(), res_strength(),
 	doctor(), runners(), swander(), tstp(), unconfuse(), unsee(), fumble(),
