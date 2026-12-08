@@ -310,9 +310,10 @@ int flag;
 	}
 	when WS_MISSILE:
 	{
+	    static char bolt_dmg[16];
 	    static struct object bolt =
 	    {
-		MISSILE , {0, 0}, "", 0, 0, "1d4 " , NULL, 0, WS_MISSILE, 50, 1
+		MISSILE , {0, 0}, "", 0, 0, bolt_dmg , NULL, 0, WS_MISSILE, 50, 1
 	    };
 
 	    sprintf(bolt.o_hurldmg, "%dd4", pstats.s_lvl);
