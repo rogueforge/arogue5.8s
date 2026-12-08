@@ -562,6 +562,10 @@ extern int rg_lines, rg_cols;
 #define CANBURDEN	0x50004000	/* Can it add to the burden of the hero? */
 #define CANFEXPLODE	0x50010000	/* Can it explode and freeze the hero? */
 
+#define NEEDSTOACT	0x60000001	/* monster has yet to act this time */
+#define ISDEAD		0x60000002	/* monster is dead and on rlist */
+#define ISELSEWHERE	0x60000004	/* monster is on tlist */
+
 /* Masks for choosing the right flag */
 #define FLAGMASK     0xf0000000
 #define FLAGINDEX    0x0000000f
@@ -1072,6 +1076,7 @@ extern struct monster monsters[];	/* The initial monster states */
 extern struct linked_list *lvl_obj;	/* List of objects on this level */
 extern struct linked_list *in_flight;	/* A missile on its way, if any */
 extern struct linked_list *monst_dead;	/* Indicates monster that got killed */
+extern struct linked_list *rlist;	/* list of monsters that are dead */
 extern struct object *cur_weapon;	/* Which weapon he is weilding */
 extern struct object *cur_armor;	/* What a well dresssed rogue wears */
 extern struct object *cur_ring[];	/* Which rings are being worn */

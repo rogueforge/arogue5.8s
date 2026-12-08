@@ -104,6 +104,7 @@ register coord *tc;
 			mvwaddch(cw, th->t_pos.y, th->t_pos.x, th->t_oldch);
 		    mvwaddch(mw, th->t_pos.y, th->t_pos.x, ' ');
 		    monst_dead = mitem;
+		    turn_on(*th, ISELSEWHERE);
 		    detach(mlist, mitem);
 		    attach(tlist, mitem);	/* remember him next level */
 		}
