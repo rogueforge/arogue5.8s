@@ -207,6 +207,7 @@ register coord *tc;
 				    rm_turn_off(old_room, HASFIRE);
 				    if (can_see) light(&hero);
 				}
+				break;
 			    }
 			}
 		    }
