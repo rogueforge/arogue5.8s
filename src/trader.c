@@ -48,7 +48,7 @@ buy_it()
 
 	if (wo > purse) {
 	    msg("You can't afford that!");
-	    msg("It costs %d pieces of gold.", wo);
+	    msg("It costs %ld pieces of gold.", wo);
 	    return;
 	}
 	purse-=wo;
