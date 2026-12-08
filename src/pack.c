@@ -132,11 +132,15 @@ bool silent;
 	if (obj->o_flags & ISCURSED)
 	{
 	    msg("The scroll turns to dust as you pick it up.");
-	    detach(lvl_obj, item);
-	    if ((ap = find_obj(hero.y, hero.x)) == NULL)
-		mvaddch(hero.y,hero.x,(roomin(&hero)==NULL ? PASSAGE : FLOOR));
-	    else 
-		mvaddch(hero.y,hero.x,(OBJPTR(ap))->o_type);
+	    if (from_floor) {
+		detach(lvl_obj, item);
+		if ((ap = find_obj(hero.y, hero.x)) == NULL)
+		    mvaddch(hero.y,hero.x,
+			    (roomin(&hero)==NULL ? PASSAGE : FLOOR));
+		else 
+		    mvaddch(hero.y,hero.x,(OBJPTR(ap))->o_type);
+	    }
+	    o_discard(item);
 	    return(TRUE);
 	}
 
@@ -1161,8 +1165,10 @@ register y, x;
 		     * handle the one item case up above.  But it never hurts
 		     * to make sure we don't have a NULL pointer.
 		     */
-		    if ((item = find_obj(hero.y, hero.x)) == NULL)
+		    if ((item = find_obj(hero.y, hero.x)) != NULL)
 			mvaddch(y, x, (OBJPTR(item))->o_type);
+		    else
+			mvaddch(y, x, (roomin(&hero)==NULL ? PASSAGE : FLOOR));
 		    return(1);
 		}
 		else attach(lvl_obj, item);	/* Couldn't pick it up! */
