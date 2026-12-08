@@ -1006,7 +1006,7 @@ char	*malloc(), *getenv(), *tr_name(), *new(),
 	*weap_name(), *misc_name();
 coord	*rndmove(), *can_shoot(), *fallpos();
 int	msg(char *fmt, ...), addmsg(char *fmt, ...);
-int	daemon(int (*)(), long, int), fuse(int (*)(), long, int, int);
+int	start_daemon(int (*)(), long, int), fuse(int (*)(), long, int, int);
 short	randmonster(), id_monst();
 int	auto_save(), quit(), bugkill(), endit(), nohaste(), res_strength(),
 	doctor(), runners(), swander(), tstp(), unconfuse(), unsee(), fumble(),
