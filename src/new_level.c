@@ -289,6 +289,8 @@ LEVTYPE	ltype;		/* designates type of level to create */
 
 	    detach(tlist, item);
 	    turn_off(*tp, ISELSEWHERE);
+	    tp->t_doorgoal = NULL;
+	    tp->t_dest = &hero;
 	    attach(mlist, item);
     }
 
@@ -311,6 +313,8 @@ LEVTYPE	ltype;		/* designates type of level to create */
 	    rm_turn_on(&(rooms[rm]), HASFIRE);
 	}
 
+	tp->t_doorgoal = NULL;
+	tp->t_dest = &hero;
 	detach(savmonst, item);
 	attach(mlist, item);
     }
