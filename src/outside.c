@@ -26,10 +26,15 @@ init_terrain()
     register struct room *rp;
 
     for (rp = rooms; rp < &rooms[MAXROOMS]; rp++) {
+	    rp->r_flags[0] = 0;
+	    rp->r_flags[1] = 0;
+	    rp->r_flags[2] = 0;
+	    rp->r_flags[3] = 0;
 	    rm_turn_on(rp, ISGONE); /* kill all rooms */
 	    rp->r_fires = NULL;		/* no fires */
     }
     rp = &rooms[0];			/* point to only room */
+    rm_turn_off(rp, ISGONE);
     rm_turn_on(rp, ISDARK); 			/* outside is always dark */
     rp->r_pos.x = 0;			/* room fills whole screen */
     rp->r_pos.y = 1;
