@@ -28,7 +28,9 @@
 /*
  * where scorefile should live
  */
+#ifndef SCOREFILE
 #define SCOREFILE	"/usr/games/lib/.roguescore"
+#endif
 #define SCOREMACHINE	"/net/fowler"
 
 /*

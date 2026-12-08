@@ -302,7 +302,6 @@ setup()
 #endif
 
 #ifndef DUMP
-    signal(SIGHUP, SIG_IGN);	/* the end of the input saves the game */
     signal(SIGILL, bugkill);
     signal(SIGTRAP, bugkill);
     signal(SIGIOT, bugkill);
@@ -314,9 +313,10 @@ setup()
     signal(SIGSEGV, bugkill);
     signal(SIGSYS, bugkill);
     signal(SIGPIPE, bugkill);
-    signal(SIGTERM, auto_save);
 #endif
 
+    signal(SIGHUP, SIG_IGN);	/* the end of the input saves the game */
+    signal(SIGTERM, auto_save);
 #ifdef notdef
     signal(SIGINT, quit);
 #else
