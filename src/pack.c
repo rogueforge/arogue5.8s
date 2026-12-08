@@ -46,7 +46,7 @@ bool silent;
 	    	msg("%s over %d gold pieces.", terse ? "Moved" : "You moved",obj->o_count);
 	else
 	    	msg("%s over %s", terse ? "Moved" : "You moved", inv_name(obj, TRUE));
-	return;
+	return(FALSE);
     }
 
     /*
