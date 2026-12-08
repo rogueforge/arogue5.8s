@@ -82,6 +82,12 @@ save_it()
 	    msg("");
 	    return FALSE;
 	}
+	if (buf[0] == '~' && strlen(home) + strlen(buf) < LINELEN)
+	{
+	    strcpy(prbuf, buf[1] == '/' ? buf + 2 : buf + 1);
+	    strcpy(buf, home);		/* a file in the home directory */
+	    strcat(buf, prbuf);
+	}
 	strcpy(file_name, buf);
 gotfile:
 	if ((savef = fopen(file_name, "w")) == NULL)
