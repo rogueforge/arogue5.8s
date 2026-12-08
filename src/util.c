@@ -718,7 +718,7 @@ bool runend;	/* At end of a run -- for mazes */
 	}
 
     /* Take care of unlighting a corridor */
-    if (do_light && lit_room(rp)) light(&player.t_oldpos);
+    if (do_light && rp != NULL && lit_room(rp)) light(&player.t_oldpos);
 
     /* Are we coming or going between a wall and a corridor in a maze? */
     och = show(player.t_oldpos.y, player.t_oldpos.x);
@@ -759,7 +759,7 @@ bool runend;	/* At end of a run -- for mazes */
 		    tp->t_oldch = (trp->tr_flags & ISFOUND) ? tp->t_oldch
 							    : trp->tr_show;
 		}
-		if (tp->t_oldch == FLOOR && !lit_room(rp) &&
+		if (tp->t_oldch == FLOOR && rp != NULL && !lit_room(rp) &&
 		    off(player, ISBLIND))
 			tp->t_oldch = ' ';
 	    }
@@ -871,7 +871,7 @@ bool runend;	/* At end of a run -- for mazes */
 	running = FALSE;
 
     /* Do we have to light up the area (just stepped into a new corridor)? */
-    if (do_light && !running && lit_room(rp)) light(&hero);
+    if (do_light && !running && rp != NULL && lit_room(rp)) light(&hero);
 
     if (punished) {
 		ch = winat(heavy_ball.y, heavy_ball.x);
