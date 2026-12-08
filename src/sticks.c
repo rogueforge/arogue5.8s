@@ -441,7 +441,7 @@ int flag;
 	    {
     		register struct linked_list *item;
     		register struct thing *tp;
-    		register char mname[50];
+    		char mname[50];
     		coord new_pos;
 		
 	    	y = hero.y;
