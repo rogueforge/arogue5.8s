@@ -333,6 +333,10 @@ setup()
 	num_checks = 0;
     }
 #endif
+    sprintf(prbuf, "%d", getmaxy(curscr));
+    setenv("LINES", prbuf, 1);
+    sprintf(prbuf, "%d", getmaxx(curscr));
+    setenv("COLUMNS", prbuf, 1);
     crmode();				/* Cbreak mode */
     noecho();				/* Echo off */
 }
