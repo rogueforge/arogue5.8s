@@ -53,6 +53,8 @@ register coord *tc;
     can_see = (cansee(tc->y, tc->x) && (is_player || !invisible(th)));
 
     tp = trap_at(tc->y, tc->x);
+    if (tp->tr_type == '\0')
+	return '\0';
     /*
      * if he's wearing boots of elvenkind, he won't set off the trap
      * unless its a magic pool (they're not really traps)
@@ -1400,8 +1402,7 @@ register int y, x;
     traps[ntraps].tr_type = ch;
     traps[ntraps].tr_pos.y = y;
     traps[ntraps].tr_pos.x = x;
-    if (is_player) 
-	traps[ntraps].tr_flags = ISTHIEFSET;
+    traps[ntraps].tr_flags = is_player ? ISTHIEFSET : 0;
     if (ch == POOL) {
 	traps[ntraps].tr_flags |= ISFOUND;
     }
@@ -1466,7 +1467,10 @@ register int y, x;
     for (tp = traps; tp < ep; tp++)
 	if (tp->tr_pos.y == y && tp->tr_pos.x == x)
 	    break;
-    if (tp == ep)
+    if (tp == ep) {
 	debug((sprintf(prbuf, "Trap at %d,%d not in array", y, x), prbuf));
+	tp->tr_type = '\0';
+	tp->tr_flags = ISFOUND;
+    }
     return tp;
 }
