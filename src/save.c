@@ -91,7 +91,10 @@ save_it()
 	}
 	strcpy(file_name, buf);
 gotfile:
-	if ((savef = fopen(file_name, "w")) == NULL)
+	if (stat(file_name, &sbuf) >= 0 && (sbuf.st_mode & S_IFMT) == S_IFREG)
+	    unlink(file_name);
+	c = open(file_name, O_WRONLY|O_CREAT|O_EXCL, 0400);
+	if ((savef = c < 0 ? NULL : fdopen(c, "w")) == NULL)
 	    msg(strerror(errno));	/* fake perror() */
     } while (savef == NULL);
 
@@ -123,9 +126,14 @@ int sig;
 	rg_refuse("Sorry, saved game was not played back.");
     if (sig == 0 && rg_saveable()	&&	/* only the end of input saves */
 	file_name[0] != '\0'	&& 
-	pstats.s_hpt > 0	&&
-	(savef = fopen(file_name, "w")) != NULL)
-	save_file(savef);
+	pstats.s_hpt > 0)
+    {
+	if (stat(file_name, &sbuf) >= 0 && (sbuf.st_mode & S_IFMT) == S_IFREG)
+	    unlink(file_name);
+	i = open(file_name, O_WRONLY|O_CREAT|O_EXCL, 0400);
+	if (i >= 0 && (savef = fdopen(i, "w")) != NULL)
+	    save_file(savef);
+    }
     exit(1);
 }
 
