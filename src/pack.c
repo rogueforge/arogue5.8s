@@ -483,13 +483,14 @@ picky_inven()
 		return;
 	}
 
-	for (ch = 'a', item = pack; item != NULL; item = next(item), ch++)
+	for (ch = 'a', item = pack; item != NULL; item = next(item), ch++) {
 	    if (ch > 'z') ch = 'A';
 	    if (ch == mch)
 	    {
 		msg("%c) %s",ch,inv_name(OBJPTR(item), FALSE));
 		return;
 	    }
+	}
 	if (!terse)
 	    msg("'%s' not in pack.", unctrl(mch));
 	msg("Range is 'a' to '%c'", --ch);
