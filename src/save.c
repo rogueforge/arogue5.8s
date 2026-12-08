@@ -131,8 +131,9 @@ int sig;
 	if (stat(file_name, &sbuf) >= 0 && (sbuf.st_mode & S_IFMT) == S_IFREG)
 	    unlink(file_name);
 	i = open(file_name, O_WRONLY|O_CREAT|O_EXCL, 0400);
-	if (i >= 0 && (savef = fdopen(i, "w")) != NULL)
-	    save_file(savef);
+	if (i >= 0 && (savef = fdopen(i, "w")) != NULL
+	    && !save_file(savef))
+	    unlink(file_name);
     }
     exit(1);
 }
