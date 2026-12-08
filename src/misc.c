@@ -628,6 +628,15 @@ int which;
 	    }
 	    obj->o_charges--;
 	    waste_time();
+	    {
+		register struct linked_list *pitem;
+
+		for (pitem = pack; pitem != NULL; pitem = next(pitem))
+		    if (pitem == item)
+			break;
+		if (pitem == NULL)
+		    is_mm = FALSE;
+	    }
 	    if (on(player, HASDISEASE)) {
 		extinguish(cure_disease);
 		cure_disease();
