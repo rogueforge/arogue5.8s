@@ -41,6 +41,7 @@
 #else
 #	define	MAXUSERS	15	/* max number of users for this game */
 #endif
+#undef	MAXUSERS
 #undef	MAXLOAD		40	/* 10 * max 15 minute load average */
 
 #undef	CHECKTIME	15	/* number of minutes between load checks */
