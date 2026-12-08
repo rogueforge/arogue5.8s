@@ -484,10 +484,29 @@ bad:
  *	Count the number of people on the system
  */
 #include <sys/types.h>
+#if defined(__OpenBSD__)
+#elif defined(_POSIX_VERSION)
+#include <utmpx.h>
+#else
 #include <utmp.h>
 struct utmp buf;
+#endif
 ucount()
 {
+#if defined(__OpenBSD__)
+	return 0;			/* it has no getutxent() to ask */
+#elif defined(_POSIX_VERSION)
+	reg struct utmpx *up;
+	reg int count;
+
+	count = 0;
+	setutxent();
+	while ((up = getutxent()) != NULL)
+		if (up->ut_type == USER_PROCESS)
+			count++;
+	endutxent();
+	return count;
+#else
 	reg struct utmp *up;
 	reg FILE *utmp;
 	reg int count;
@@ -506,6 +525,7 @@ ucount()
 			count++;
 	fclose(utmp);
 	return count;
+#endif
 }
 #endif
 
