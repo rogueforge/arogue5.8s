@@ -677,6 +677,7 @@ register bool flee; /* True if running away or player is inaccessible in wall */
     }
 
     if (monst_dead != NULL) return;	/* Did monster kill someone? */
+    if (on(*th, ISDEAD) || on(*th, ISELSEWHERE)) return;
 
     if (on(*th, NOMOVE)) return;
 
@@ -874,7 +875,7 @@ register struct thing *tp;
 
 runners()
 {
-    register struct linked_list *item, *nitem;
+    register struct linked_list *item;
     register struct thing *tp;
 
     /*
@@ -888,9 +889,20 @@ runners()
      *	     end in case he killed the next one.
      */
 
-    for (item = mlist; item != NULL; item = nitem) {
-	nitem = next(item); /* Get next item now since monster may disappear */
+    for (item = mlist; item != NULL; item = next(item)) {
 	tp = THINGPTR(item);
+	turn_on(*tp, NEEDSTOACT);
+    }
+
+    for (;;) {
+	for (item = mlist; item != NULL; item = next(item)) {
+	    tp = THINGPTR(item);
+	    if (on(*tp, NEEDSTOACT))
+		break;
+	}
+	if (item == NULL)
+	    break;
+	turn_off(*tp, NEEDSTOACT);
 	if (on(*tp, ISHELD) && rnd(tp->t_stats.s_lvl) > 11) {
 	    turn_off(*tp, ISHELD);
 	    turn_on(*tp, ISRUN);
@@ -916,16 +928,14 @@ runners()
 		doctor(tp);
 		do_chase(tp, flee);
 	    }
-	    if (monst_dead != item && on(*tp, ISHASTE)) {
+	    if (off(*tp, ISDEAD) && off(*tp, ISELSEWHERE) && on(*tp, ISHASTE)) {
 		doctor(tp);
 		do_chase(tp, flee);
 	    }
-	    if (monst_dead != item) {
+	    if (off(*tp, ISDEAD) && off(*tp, ISELSEWHERE)) {
 		tp->t_turn ^= TRUE;
 		tp->t_wasshot = FALSE;	/* Not shot anymore */
 	    }
-	    if (monst_dead != item)	/* get next monster if this one valid */
-		nitem = next(item);
 	}
     }
 }

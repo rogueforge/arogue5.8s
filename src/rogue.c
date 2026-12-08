@@ -45,6 +45,7 @@ struct linked_list *lvl_obj = NULL;
 struct linked_list *mlist = NULL;
 struct linked_list *tlist = NULL;	/* list of monsters fallen down traps */
 struct linked_list *monst_dead = NULL;	/* monster killed by monster	*/
+struct linked_list *rlist = NULL;	/* list of monsters that are dead */
 struct object *cur_weapon = NULL;
 struct object *cur_gloves = NULL;
 struct object *cur_helmet = NULL;
