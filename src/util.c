@@ -1042,6 +1042,8 @@ char ch;
 	    s = terse ? "A shimmering pool." : "You found a shimmering pool";
 	when MAZETRAP:
 	    s = terse ? "A maze entrance." : "You found a maze entrance";
+	otherwise:
+	    s = "What a strange trap!";
     }
     return s;
 }
