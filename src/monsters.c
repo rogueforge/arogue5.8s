@@ -162,7 +162,7 @@ bool treas;
 		fire_item = creat_item();
 		ldata(fire_item) = (char *) mp;
 		attach(rp->r_fires, fire_item);
-		rm_on(rp, HASFIRE);
+		rm_turn_on(rp, HASFIRE);
 	    }
     }
 }
