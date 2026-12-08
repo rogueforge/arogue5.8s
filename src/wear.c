@@ -33,7 +33,7 @@ take_off()
 	return;
 
     obj = OBJPTR(item);
-    if (obj->o_which == SHIELD) {
+    if (obj->o_type == ARMOR && obj->o_which == SHIELD) {
     	if ((obj = cur_shield) == NULL) {
 		msg("%s holding a shield", terse ? "Not" : "You aren't");
 		return;
@@ -44,7 +44,7 @@ take_off()
     		cur_shield = NULL;
 	}
     }
-    else if (obj->o_which == HELMET) {
+    else if (obj->o_type == ARMOR && obj->o_which == HELMET) {
     	if ((obj = cur_helmet) == NULL) {
 		msg("%s wearing a helmet", terse ? "Not" : "You aren't");
 		return;
@@ -55,7 +55,7 @@ take_off()
     		cur_helmet = NULL;
 	}
     }
-    else if (obj->o_which == GLOVES) {
+    else if (obj->o_type == ARMOR && obj->o_which == GLOVES) {
     	if ((obj = cur_gloves) == NULL) {
 		msg("%s wearing gloves", terse ? "Not" : "You aren't");
 		return;
