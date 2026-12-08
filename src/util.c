@@ -747,21 +747,23 @@ bool runend;	/* At end of a run -- for mazes */
 		    it = wake_monster(y, x);
 		else
 		    it = find_mons(y, x);
-		tp = THINGPTR(it);
-		if ((mon_know[tp->t_index] == FALSE) && off(player, ISBLIND)) {
+		if (it != NULL) {
+		    tp = THINGPTR(it);
+		    if ((mon_know[tp->t_index] == FALSE) && off(player, ISBLIND)) {
 			msg("Beware!  You may not be familiar with the %s nearby.", monsters[tp->t_index].m_name);
 			mon_know[tp->t_index] = TRUE;
-		}
-		tp->t_oldch = mvinch(y, x);
-		if (isatrap(tp->t_oldch)) {
-		    register struct trap *trp = trap_at(y, x);
+		    }
+		    tp->t_oldch = mvinch(y, x);
+		    if (isatrap(tp->t_oldch)) {
+			register struct trap *trp = trap_at(y, x);
 
-		    tp->t_oldch = (trp->tr_flags & ISFOUND) ? tp->t_oldch
-							    : trp->tr_show;
+			tp->t_oldch = (trp->tr_flags & ISFOUND) ? tp->t_oldch
+								: trp->tr_show;
+		    }
+		    if (tp->t_oldch == FLOOR && rp != NULL && !lit_room(rp) &&
+			off(player, ISBLIND))
+			    tp->t_oldch = ' ';
 		}
-		if (tp->t_oldch == FLOOR && rp != NULL && !lit_room(rp) &&
-		    off(player, ISBLIND))
-			tp->t_oldch = ' ';
 	    }
 
 	    /*
