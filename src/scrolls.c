@@ -794,7 +794,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
     else if (is_scroll && 
 	     !s_know[which] && 
 	     askme &&
-	     (obj->o_flags & ISKNOW) == NULL &&
+	     (item == NULL || (obj->o_flags & ISKNOW) == NULL) &&
 	     s_guess[which] == NULL) {
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	buf[0] = '\0';
