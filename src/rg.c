@@ -22,7 +22,7 @@
 /* Files */
 #define SAVEFD		0		/* encwrite() is given a descriptor */
 #define FILELEN		MAXPATH		/* the size of file_name[] */
-#define SCOREFD		(-1)		/* main() opens no score file */
+#define SCOREFD		score_fd	/* the score file main() opened */
 
 /* How a game starts */
 #define BOPTS		&terse, &fight_flush, &jump, &slow_invent, &askme, \

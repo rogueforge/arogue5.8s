@@ -34,6 +34,7 @@
 #include <ctype.h>
 #include <sys/types.h>
 #include <pwd.h>
+#include <fcntl.h>
 #include "mach_dep.h"
 #include "network.h"
 #include "rogue.h"
@@ -250,15 +251,11 @@ short monst;
     }
 #endif
 
-    if ((outf = fopen(score_file, "r+")) == NULL) {
-	fprintf(stderr, "errno = %d\n", errno);
+    if (strcmp(score_file, SCOREFILE) != 0)
+	score_fd = open(score_file, O_RDWR);
+    if ((fd = score_fd) < 0)
 	return;
-    }
-    fd = fileno(outf);
-    /*
-    if ((fd = open(score_file, O_RDWR)) < 0) return;
     outf = fdopen(fd, "r+");
-    */
 
 #ifndef SYSTEM
     /* Get this system's name */
