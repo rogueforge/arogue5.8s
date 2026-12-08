@@ -214,7 +214,7 @@ bool display;	/* is TRUE, display unconditionally */
     register struct stats *stat_ptr, *max_ptr;
     register int oy, ox, temp;
     register char *pb;
-    static char buf[LINELEN];
+    static char buf[LINELEN*2];
     static int hpwidth = 0, s_hungry = -1;
     static int s_lvl = -1, s_pur, s_hp = -1, s_str, maxs_str, 
 		s_ac = 0;
@@ -286,7 +286,7 @@ bool display;	/* is TRUE, display unconditionally */
     maxs_str = max_ptr->s_str;
 
     /* Print the line */
-    mvwaddstr(cw, MY_LINES - 2, 0, buf);
+    mvwaddnstr(cw, MY_LINES - 2, 0, buf, COLS - 1);
     wclrtoeol(cw);
 
     /*
@@ -322,16 +322,19 @@ line_two:
     s_hp = stat_ptr->s_hpt;
     s_exp = stat_ptr->s_exp; 
     s_ac = ac_compute() - dext_prot(s_dext);
-    mvwaddstr(cw, MY_LINES - 1, 0, buf);
+    temp = COLS - 1 - strlen(buf);
+    if (temp < 0)
+	temp = 0;
+    mvwaddnstr(cw, MY_LINES - 1, 0, buf, COLS - 1);
     switch (hungry_state)
     {
 	when F_OK: ;
 	when F_HUNGRY:
-	    waddstr(cw, "  Hungry");
+	    waddnstr(cw, "  Hungry", temp);
 	when F_WEAK:
-	    waddstr(cw, "  Weak");
+	    waddnstr(cw, "  Weak", temp);
 	when F_FAINT:
-	    waddstr(cw, "  Fainting");
+	    waddnstr(cw, "  Fainting", temp);
 	when F_SATIATED:
 	    waddstr(cw, "  Satiated");
     }
