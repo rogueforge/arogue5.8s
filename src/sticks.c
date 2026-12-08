@@ -94,6 +94,10 @@ int flag;
 		    delta.x = rnd(3) - 1;
 		} while (delta.y == 0 && delta.x == 0);
 	    }
+	    if (delta.y == 0 && delta.x == 0) {
+		msg("Don't zap yourself.");
+		return(FALSE);
+	    }
     }
 
     if (is_stick) {
