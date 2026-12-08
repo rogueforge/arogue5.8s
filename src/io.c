@@ -256,15 +256,16 @@ bool display;	/* is TRUE, display unconditionally */
     /* Display the first line */
     first_line = TRUE;
     getyx(cw, oy, ox);
-    sprintf(buf, "Int:%d(%d)  Str:%d", stat_ptr->s_intel,
+    snprintf(buf, sizeof buf, "Int:%d(%d)  Str:%d", stat_ptr->s_intel,
     	max_ptr->s_intel, str_compute());
 
     /* Maximum strength */
     pb = &buf[strlen(buf)];
-    sprintf(pb, "(%d)", max_ptr->s_str);
+    snprintf(pb, sizeof buf - (pb - buf), "(%d)", max_ptr->s_str);
 
     pb = &buf[strlen(buf)];
-    sprintf(pb, "  Wis:%d(%d)  Dxt:%d(%d)  Const:%d(%d)  Carry:%d(%d)",
+    snprintf(pb, sizeof buf - (pb - buf),
+	"  Wis:%d(%d)  Dxt:%d(%d)  Const:%d(%d)  Carry:%d(%d)",
 	stat_ptr->s_wisdom,max_ptr->s_wisdom,dex_compute(),max_ptr->s_dext,
 	stat_ptr->s_const,max_ptr->s_const,stat_ptr->s_pack/10,
 	stat_ptr->s_carry/10);
@@ -286,7 +287,7 @@ bool display;	/* is TRUE, display unconditionally */
     maxs_str = max_ptr->s_str;
 
     /* Print the line */
-    mvwaddstr(cw, MY_LINES - 2, 0, buf);
+    mvwaddnstr(cw, MY_LINES - 2, 0, buf, COLS - 1);
     wclrtoeol(cw);
 
     /*
@@ -309,7 +310,8 @@ line_two:
 	for (hpwidth = 0; temp; hpwidth++)
 	    temp /= 10;
     }
-    sprintf(buf, "Lvl:%d  Au:%d  Hp:%*d(%*d)  Ac:%d  Exp:%d/%lu  %s",
+    snprintf(buf, sizeof buf,
+	"Lvl:%d  Au:%d  Hp:%*d(%*d)  Ac:%d  Exp:%d/%lu  %s",
 	level, purse, hpwidth, stat_ptr->s_hpt, hpwidth, max_ptr->s_hpt,
 	ac_compute() - dext_prot(s_dext),stat_ptr->s_lvl, stat_ptr->s_exp, 
 	cnames[player.t_ctype][min(stat_ptr->s_lvl-1, 10)]);
@@ -322,18 +324,21 @@ line_two:
     s_hp = stat_ptr->s_hpt;
     s_exp = stat_ptr->s_exp; 
     s_ac = ac_compute() - dext_prot(s_dext);
-    mvwaddstr(cw, MY_LINES - 1, 0, buf);
+    temp = COLS - 1 - strlen(buf);
+    if (temp < 0)
+	temp = 0;
+    mvwaddnstr(cw, MY_LINES - 1, 0, buf, COLS - 1);
     switch (hungry_state)
     {
 	when F_OK: ;
 	when F_HUNGRY:
-	    waddstr(cw, "  Hungry");
+	    waddnstr(cw, "  Hungry", temp);
 	when F_WEAK:
-	    waddstr(cw, "  Weak");
+	    waddnstr(cw, "  Weak", temp);
 	when F_FAINT:
-	    waddstr(cw, "  Fainting");
+	    waddnstr(cw, "  Fainting", temp);
 	when F_SATIATED:
-	    waddstr(cw, "  Satiated");
+	    waddnstr(cw, "  Satiated", temp);
     }
     wclrtoeol(cw);
     s_hungry = hungry_state;
