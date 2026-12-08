@@ -1013,8 +1013,8 @@ int	auto_save(), quit(), bugkill(), endit(), nohaste(), res_strength(),
 	ring_teleport(), ring_search(), grab(), hangover(), unpunish(),
 	noholdweapon(), spinach_str(), starvation();
 bool	blue_light(), can_blink(), creat_mons(), add_pack(),
-	straight_shot(), maze_view(), lit_room(), get_delta(), save_file(),
-	save_game();
+	straight_shot(), maze_view(), lit_room(), getdelta(), save_file(),
+	save_game(), m_use_item();
 long	lseek(), check_level();
 void	byebye(), genmonsters(), land(), undance();
 
