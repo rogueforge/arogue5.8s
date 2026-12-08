@@ -35,7 +35,7 @@ genocide()
 		 pres_monst=1, 
 		 num_lines=2*(MY_LINES-3);
     register int which_monst;
-    char monst_name[40];
+    char monst_name[LINELEN];
 
     /* Print out the monsters */
     while (num_monst > 0) {
