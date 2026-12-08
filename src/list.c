@@ -122,6 +122,7 @@ register struct linked_list *item;
 
     total -= 2;
     tp = THINGPTR(item);
+    if (tp == shk) shk = NULL;
     if (tp->t_pack != NULL) o_free_list(tp->t_pack);
     FREE(item->l_data);
     FREE(item);

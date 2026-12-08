@@ -892,7 +892,7 @@ int dy, dx;
     }
     if ((ch == PASSAGE) && (in_shop)) {
 		in_shop = FALSE;
-		if (not_paid > 0 && on(*shk, ISSHK)) {
+		if (not_paid > 0 && shk != NULL && on(*shk, ISSHK)) {
 			msg("As you leave the %s shop, %s becomes angry.", shtype, shkname);
 			turn_off(*shk, ISSHK);
 			turn_on(*shk, ISMEAN);
