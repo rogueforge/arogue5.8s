@@ -506,7 +506,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
     if (ltype != MAZELEV && rnd(HARDER) < level - 8) {	
     	treasure_room();
     }
-    if (ltype != MAZELEV) {
+    if (ltype == NORMLEV) {
 	if (rnd(100) < 80+level/2)
 		shop_room();
 	if (rnd(100) < 50+level)
@@ -532,6 +532,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
 	     * Put it somewhere
 	     */
 	    cnt = 0;
+	    tp.y = tp.x = 0;
 	    do {
 		rm = rnd_room();
 	    	if ((rm_on(&(rooms[rm]), ISTREAS)) ||
