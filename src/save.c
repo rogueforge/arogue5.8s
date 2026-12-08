@@ -20,6 +20,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <signal.h>
+#include <errno.h>
 #include "rogue.h"
 #ifdef u370
 #define ENCREAD(b,n,fd) read(fd,b,n)
@@ -32,9 +33,8 @@
 
 typedef struct stat STAT;
 
-extern char *sys_errlist[], version[], encstr[];
+extern char version[], encstr[], *strerror();
 /* extern bool _endwin; */
-extern int errno;
 
 char *sbrk();
 
@@ -80,7 +80,7 @@ save_game()
 	strcpy(file_name, buf);
 gotfile:
 	if ((savef = fopen(file_name, "w")) == NULL)
-	    msg(sys_errlist[errno]);	/* fake perror() */
+	    msg(strerror(errno));	/* fake perror() */
     } while (savef == NULL);
 
     /*
