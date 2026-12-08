@@ -265,6 +265,7 @@ int flag;
 			else {
 			    tp->t_pos.y = hero.y + delta.y;
 			    tp->t_pos.x = hero.x + delta.x;
+			    rp = roomin(&tp->t_pos);
 			}
 		    }
 		    else if (blessed) {	/* Get rid of monster */
@@ -295,7 +296,7 @@ int flag;
 		     * check to see if room that creature appears in should
 		     * light up
 		     */
-		    if (on(*tp, HASFIRE)) {
+		    if (on(*tp, HASFIRE) && rp != NULL) {
 			register struct linked_list *fire_item;
 
 			fire_item = creat_item();
