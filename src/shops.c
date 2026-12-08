@@ -381,7 +381,10 @@ found_shop:
 
 	item = new_item(sizeof *shk);
 	shk = THINGPTR(item);
-	new_monster(item, (short) NUMMONST, &shk_pos, TRUE);
+	new_monster(item, (short) NUMMONST,
+		    mvwinch(mw, shk_pos.y, shk_pos.x) == ' ' ? &shk_pos
+							     : &shop_door,
+		    TRUE);
 	turn_off(*shk, CANSELL);
 	turn_on(*shk, ISSHK);
 	turn_on(*shk, ISRUN);
@@ -633,6 +636,9 @@ throne_room() {
 	return;
 
 found_unique:
+
+	if (mvwinch(mw, trp.y, trp.x) != ' ')
+		return;
 
 	item = new_item(sizeof *tp);
 	tp = THINGPTR(item);
