@@ -428,6 +428,7 @@ LEVTYPE	ltype;		/* designates type of level to create */
 	(cur_misc[WEAR_JEWEL] != NULL && 
 	 cur_misc[WEAR_JEWEL]->o_which == MM_JEWEL))
 	aggravate();
+    wclear(cw);
     light(&hero);
     if (punished) {
 	ch = winat(heavy_ball.y, heavy_ball.x);
