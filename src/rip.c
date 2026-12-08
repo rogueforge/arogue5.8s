@@ -551,6 +551,9 @@ short monst;
 	    endwin();
 #endif
 	}
+#ifdef SIGTSTP
+	signal(SIGTSTP, SIG_DFL);
+#endif
 	/*
 	* Print the list
 	*/
