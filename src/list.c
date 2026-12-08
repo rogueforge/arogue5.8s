@@ -118,9 +118,33 @@ register struct linked_list **ptr;
 t_discard(item)
 register struct linked_list *item;
 {
+    register struct thing *tp;
+
     total -= 2;
+    tp = THINGPTR(item);
+    if (tp->t_pack != NULL) o_free_list(tp->t_pack);
     FREE(item->l_data);
     FREE(item);
+}
+
+/*
+ * r_free_list:
+ *	Throw the whole list of room exits away
+ */
+
+_r_free_list(ptr)
+register struct linked_list **ptr;
+{
+    register struct linked_list *item;
+
+    while (*ptr != NULL)
+    {
+	item = *ptr;
+	*ptr = next(item);
+	total -= 2;
+	FREE(item->l_data);
+	FREE(item);
+    }
 }
 
 /*
