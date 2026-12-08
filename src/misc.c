@@ -732,7 +732,8 @@ int which;
 	     (obj->o_flags & ISKNOW) == NULL &&
 	     m_guess[which] == NULL) {
 	msg(terse ? "Call it: " : "What do you want to call it? ");
-	if (get_str(buf, cw) == NORM) {
+	buf[0] = '\0';
+	if (get_str(buf, cw) == NORM && buf[0] != '\0') {
 	    m_guess[which] = new((unsigned int) strlen(buf) + 1);
 	    strcpy(m_guess[which], buf);
 	}
