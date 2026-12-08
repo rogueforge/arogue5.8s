@@ -28,7 +28,9 @@
 /*
  * where scorefile should live
  */
+#ifndef SCOREFILE
 #define SCOREFILE	"/usr/games/lib/.roguescore"
+#endif
 #define SCOREMACHINE	"/net/fowler"
 
 /*
@@ -36,10 +38,12 @@
  * for people to play
  */
 
+#ifndef MAXUSERS
 #if u370 || uts
 #	define	MAXUSERS	40	/* max number of users for this game */
 #else
 #	define	MAXUSERS	15	/* max number of users for this game */
+#endif
 #endif
 #undef	MAXLOAD		40	/* 10 * max 15 minute load average */
 
