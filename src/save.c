@@ -47,7 +47,7 @@ save_it()
 {
     register FILE *savef;
     register int c;
-    char buf[MAXPATH];
+    char buf[MAXPATH], oname[MAXPATH];
 
     /*
      * get file name
@@ -69,6 +69,7 @@ save_it()
 	if (c == 'y' || c == 'Y')
 	{
 	    msg("File name: %s", file_name);
+	    strcpy(buf, file_name);
 	    goto gotfile;
 	}
     }
@@ -89,11 +90,10 @@ save_it()
 	    strcpy(buf, home);		/* a file in the home directory */
 	    strcat(buf, prbuf);
 	}
-	strcpy(file_name, buf);
 gotfile:
-	if (stat(file_name, &sbuf) >= 0 && (sbuf.st_mode & S_IFMT) == S_IFREG)
-	    unlink(file_name);
-	c = open(file_name, O_WRONLY|O_CREAT|O_EXCL, 0400);
+	if (stat(buf, &sbuf) >= 0 && (sbuf.st_mode & S_IFMT) == S_IFREG)
+	    unlink(buf);
+	c = open(buf, O_WRONLY|O_CREAT|O_EXCL, 0400);
 	if ((savef = c < 0 ? NULL : fdopen(c, "w")) == NULL)
 	    msg(strerror(errno));	/* fake perror() */
     } while (savef == NULL);
@@ -102,9 +102,12 @@ gotfile:
      * write out encrpyted file (after a stat)
      * The fwrite is to force allocation of the buffer before the write
      */
+    strcpy(oname, file_name);
+    strcpy(file_name, buf);
     if (save_file(savef) == FALSE) {
 	msg("Cannot create save file.");
 	unlink(file_name);
+	strcpy(file_name, oname);
 	return(FALSE);
     }
     else return(TRUE);
