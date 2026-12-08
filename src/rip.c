@@ -248,15 +248,11 @@ short monst;
     }
 #endif
 
-    if ((outf = fopen(score_file, "r+")) == NULL) {
-	fprintf(stderr, "errno = %d\n", errno);
+    if (strncmp(score_file, SCOREFILE, LINELEN - 1) != 0)
+	score_fd = open(score_file, O_RDWR);
+    if ((fd = score_fd) < 0)
 	return;
-    }
-    fd = fileno(outf);
-    /*
-    if ((fd = open(score_file, O_RDWR)) < 0) return;
     outf = fdopen(fd, "r+");
-    */
 
 #ifndef SYSTEM
     /* Get this system's name */
