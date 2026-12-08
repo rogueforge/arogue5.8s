@@ -50,7 +50,7 @@ char **envp;
     struct passwd *getpwuid();
     char *getpass(), *crypt();
     int quit(), lowtime;
-    long now;
+    time_t now;
 
     /*
      * get home and options from environment
@@ -509,7 +509,7 @@ ucount()
  */
 holiday()
 {
-	long now;
+	time_t now;
 	struct tm *localtime();
 	reg struct tm *ntime;
 
