@@ -203,9 +203,8 @@ extern char toupper();
 #define rm_turn_off(rm, flag) \
     ((rm)->r_flags[(flag >> FLAGSHIFT) & FLAGINDEX] &= ~flag)
 
-#ifndef BSD
-#define CTRL(ch) ('ch' & 037)
-#endif
+#undef CTRL
+#define CTRL(ch) ((ch) & 037)
 
 #define ALLOC(x) malloc((unsigned int) x)
 #define FREE(x) free((char *) x)

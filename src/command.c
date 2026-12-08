@@ -236,8 +236,8 @@ command()
 		when '<' : after = FALSE; u_level();
 		when '?' : after = FALSE; help();
 		when '/' : after = FALSE; identify();
-		when CTRL(U) : use_mm(-1);
-		when CTRL(T) :
+		when CTRL('U') : use_mm(-1);
+		when CTRL('T') :
 		    if (get_dir()) steal();
 		    else after = FALSE;
 		when 'D' : dip_it();
@@ -255,9 +255,9 @@ command()
 		when 'v' : after = FALSE;
 			   msg("Advanced Rogue Version %s.",
 				release);
-		when CTRL(L) : after = FALSE; clearok(curscr, TRUE);
+		when CTRL('L') : after = FALSE; clearok(curscr, TRUE);
 				touchwin(cw); /* MMMMMMMMMM */
-		when CTRL(R) : after = FALSE; msg(huh);
+		when CTRL('R') : after = FALSE; msg(huh);
 		when 'S' : 
 		    after = FALSE;
 		    if (save_game())
@@ -270,7 +270,7 @@ command()
 		when '.' : ;			/* Rest command */
 		when ' ' : after = FALSE;	/* Do Nothing */
 #ifdef WIZARD
-		when CTRL(P) :
+		when CTRL('P') :
 		    after = FALSE;
 		    if (wizard)
 		    {
@@ -305,18 +305,18 @@ command()
 #ifdef WIZARD
 		    if (wizard) switch (ch)
 		    {
-			when CTRL(O) : create_obj(TRUE, 0, 0);
-			when CTRL(W) : wanderer();
-			when CTRL(I) : inventory(lvl_obj, ALL);
-			when CTRL(Z) : whatis(NULL);
-			when CTRL(D) : level++; new_level(NORMLEV);
-			when CTRL(F) : overlay(stdscr,cw);
-			when CTRL(X) : overlay(mw,cw);
-			when CTRL(J) : teleport();
-			when CTRL(E) : msg("food left: %d\tfood level: %d", 
+			when CTRL('O') : create_obj(TRUE, 0, 0);
+			when CTRL('W') : wanderer();
+			when CTRL('I') : inventory(lvl_obj, ALL);
+			when CTRL('Z') : whatis(NULL);
+			when CTRL('D') : level++; new_level(NORMLEV);
+			when CTRL('F') : overlay(stdscr,cw);
+			when CTRL('X') : overlay(mw,cw);
+			when CTRL('J') : teleport();
+			when CTRL('E') : msg("food left: %d\tfood level: %d", 
 						food_left, foodlev);
-			when CTRL(A) : activity();
-			when CTRL(C) : 
+			when CTRL('A') : activity();
+			when CTRL('C') : 
 			{
 			    int tlev;
 			    prbuf[0] = NULL;
@@ -342,13 +342,13 @@ command()
 				new_level(levtype);
 			    }
 			}
-			when CTRL(N) :
+			when CTRL('N') :
 			{
 			    if ((item=get_item(pack, "charge", STICK)) != NULL){
 				(OBJPTR(item))->o_charges=10000;
 			    }
 			}
-			when CTRL(H) :
+			when CTRL('H') :
 			{
 			    register int i;
 			    register struct object *obj;
