@@ -187,7 +187,7 @@ unsigned long amount;
 short monst;
 {
     extern int errno;
-    static struct sc_ent top_ten[NUMSCORE] = 0;
+    static struct sc_ent top_ten[NUMSCORE];
     register struct sc_ent *scp;
     register int i;
     register struct sc_ent *sc2;
