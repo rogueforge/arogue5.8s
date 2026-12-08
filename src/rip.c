@@ -196,7 +196,7 @@ short monst;
     register int i;
     register struct sc_ent *sc2;
     register FILE *outf;
-    register char *killer;
+    register char *killer, *why = "was kept locked";
     register int prflags = 0;
     register int fd, num_read;
     bool locked = TRUE;
@@ -318,6 +318,11 @@ short monst;
     if (!waswizard || prflags == EDITSCORE)
 	locked = lock_score(fd);	/* closing the file lets it go */
     num_read = encread(compatstr, NUMSCORE * SCORELEN, fd); /* Read it */
+    if (num_read < 0 && locked)		/* a table not read is not written */
+    {
+	locked = FALSE;
+	why = "could not be read";
+    }
     scorein(compatstr, top_ten, num_read);	/* Convert it */
     for (scp = sc2 = top_ten; scp < &top_ten[NUMSCORE]; scp++)
 	if ((scp - top_ten + 1) * (int) SCORELEN <= num_read
@@ -574,7 +579,7 @@ short monst;
 	* Print the list
 	*/
 	if (!locked)
-	    printf("\nThe score file was kept locked, and %s.\n",
+	    printf("\nThe score file %s, and %s.\n", why,
 		waswizard ? "is left as it is" : "this score is not in it");
 	printf("\nTop %d Adventurers:\nRank     Score\tName\n",
 		NUMSCORE);
