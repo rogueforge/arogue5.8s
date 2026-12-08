@@ -216,7 +216,7 @@ bool silent;
 		msg("%s loses his trust in you.", shkname);
 		turn_off(*shk, ISSHK);
 		turn_on(*shk, ISMEAN);
-		runto(&(shk->t_pos), &hero);
+		runto(shk, &hero);
 	}
     }
     inpack++;

@@ -215,7 +215,7 @@ bool is_scroll;
 				not_paid++;
 				turn_off(*th, ISSHK);
 				turn_on(*th, ISMEAN);
-				runto(&(th->t_pos),&hero);
+				runto(th, &hero);
 			}
 			turn_off(*th, ISRUN);
 			turn_on(*th, ISHELD);
