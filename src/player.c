@@ -441,7 +441,7 @@ pray()
 	    }
 	    wmove(hw, 0, 0);
 	    wclrtoeol(hw);
-	    waddstr(hw, 0, 0, "Please enter one of the listed prayers.");
+	    waddstr(hw, "Please enter one of the listed prayers.");
 	    draw(hw);
 	    which_prayer = (int) (readchar() - 'a');
 	}
