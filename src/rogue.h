@@ -40,6 +40,16 @@ extern char toupper();
 #define MY_COLS	 	 (COLS >  80 ? 80 : COLS)
 
 /*
+ * The size of the screen the game is played on: the top left of a
+ * bigger terminal, 80 columns and 24 or 25 lines
+ */
+#define NUMLINES	25
+#define NUMCOLS		80
+#define LINES		rg_lines
+#define COLS		rg_cols
+extern int rg_lines, rg_cols;
+
+/*
  * Maximum number of different things
  */
 #define	MAXROOMS	9

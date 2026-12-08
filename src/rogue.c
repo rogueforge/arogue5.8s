@@ -120,6 +120,7 @@ char file_name[LINELEN];		/* Save file name */
 char score_file[LINELEN];		/* Score file name */
 int score_fd = -1;			/* Score file descriptor */
 char home[LINELEN];			/* User's home directory */
+int rg_lines = 24, rg_cols = 80;	/* Size of the screen played on */
 WINDOW *cw;				/* Window that the player sees */
 WINDOW *hw;				/* Used for the help command */
 WINDOW *mw;				/* Used to store mosnters */
