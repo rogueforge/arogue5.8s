@@ -641,7 +641,7 @@ bool is_potion;
     else if (is_potion && 
 	     !p_know[which] && 
 	     askme &&
-	     (obj->o_flags & ISKNOW) == NULL &&
+	     (item == NULL || (obj->o_flags & ISKNOW) == NULL) &&
 	     p_guess[which] == NULL)
     {
 	msg(terse ? "Call it: " : "What do you want to call it? ");
