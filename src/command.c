@@ -284,7 +284,6 @@ command()
 		    }
 		    else
 		    {
-		        wizard = waswizard = TRUE;
 			if (waswizard || rg_passwd())
 			{
 			    msg("Welcome, oh mighty wizard.");
