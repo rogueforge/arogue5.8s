@@ -1112,7 +1112,8 @@ bool back_stab;
 
 		    if (mult > 5 && att != &pstats) 
 			mult = 5;/*be nice with maximum of 5x for monsters*/
-		    if (weap->o_type == RELIC && weap->o_which == MUSTY_DAGGER)
+		    if (weap && weap->o_type == RELIC &&
+			weap->o_which == MUSTY_DAGGER)
 			mult++;
 		    damage *= mult;
 		}
