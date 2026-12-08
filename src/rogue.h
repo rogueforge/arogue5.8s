@@ -999,7 +999,7 @@ struct object		*wield_weap();
 struct room		*roomin();
 struct trap		*trap_at();
 
-char	*malloc(), *getenv(), *tr_name(), *new(), *sprintf(),
+char	*malloc(), *getenv(), *tr_name(), *new(),
 	*vowelstr(), *inv_name(), *strcpy(), *strcat(), *sbrk(), *brk(),
 	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name();
 coord	*rndmove(), *can_shoot(), *fallpos();
