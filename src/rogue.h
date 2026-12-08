@@ -999,12 +999,15 @@ struct linked_list	*find_mons(), *find_obj(), *get_item(), *new_item(),
 struct object		*wield_weap();
 struct room		*roomin();
 struct trap		*trap_at();
+struct delayed_action	*find_slot();
 
 char	*malloc(), *getenv(), *tr_name(), *new(),
 	*vowelstr(), *inv_name(), *strcpy(), *strcat(),
-	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name();
+	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name(),
+	*weap_name(), *misc_name();
 coord	*rndmove(), *can_shoot(), *fallpos();
 int	msg(char *fmt, ...), addmsg(char *fmt, ...);
+int	start_daemon(int (*)(), long, int), fuse(int (*)(), long, int, int);
 short	randmonster(), id_monst();
 int	auto_save(), quit(), bugkill(), endit(), nohaste(), res_strength(),
 	doctor(), runners(), swander(), tstp(), unconfuse(), unsee(), fumble(),
