@@ -1197,6 +1197,6 @@ show_floor()
 		if (obj->o_type == GOLD)
 			msg("%d gold pieces.", obj->o_count);
 		else
-			msg(inv_name(obj, TRUE));
+			msg("%s", inv_name(obj, TRUE));
 	}
 }
