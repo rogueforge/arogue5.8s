@@ -70,7 +70,7 @@ addmsg(char *fmt, ...)
  */
 endmsg()
 {
-    strcpy(huh, msgbuf);
+    strncpy(huh, msgbuf, LINELEN - 1);
     if (mpos)
     {
 	wmove(cw, 0, mpos);
@@ -92,7 +92,7 @@ va_list args;
     /*
      * Do the printf into buf
      */
-    vsprintf((char *) &msgbuf[newpos], fmt, args);
+    vsnprintf((char *) &msgbuf[newpos], BUFSIZ - newpos, fmt, args);
     newpos = strlen(msgbuf);
 }
 
