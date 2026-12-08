@@ -200,12 +200,12 @@ char **envp;
     /*
      * Start up daemons and fuses
      */
-    daemon(doctor, &player, AFTER);
+    start_daemon(doctor, &player, AFTER);
     fuse(swander, 0, WANDERTIME, AFTER);
-    daemon(stomach, 0, AFTER);
-    daemon(runners, 0, AFTER);
+    start_daemon(stomach, 0, AFTER);
+    start_daemon(runners, 0, AFTER);
     if (player.t_ctype == C_THIEF)
-	daemon(trap_look, 0, AFTER);
+	start_daemon(trap_look, 0, AFTER);
 
     mpos = 0;
     playit();
