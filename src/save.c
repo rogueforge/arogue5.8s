@@ -36,8 +36,6 @@ typedef struct stat STAT;
 extern char version[], encstr[], *strerror();
 /* extern bool _endwin; */
 
-char *sbrk();
-
 STAT sbuf;
 
 bool
@@ -128,7 +126,7 @@ register FILE *savef;
     fseek(savef, 0L, 0);
     /* _endwin = TRUE; */
     fstat(fileno(savef), &sbuf);
-    num_to_write = sbrk(0) - version;
+    num_to_write = (char *) sbrk(0) - version;
     num_written = ENCWRITE(version, num_to_write, savef);
     fclose(savef);
     if (num_to_write == num_written) return(TRUE);

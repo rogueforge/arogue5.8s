@@ -16,6 +16,7 @@
  */
 
 #include <stdarg.h>
+#include <unistd.h>
 
 #ifdef BSD
 #undef tolower(c)
@@ -1001,7 +1002,7 @@ struct trap		*trap_at();
 struct delayed_action	*find_slot();
 
 char	*malloc(), *getenv(), *tr_name(), *new(),
-	*vowelstr(), *inv_name(), *strcpy(), *strcat(), *sbrk(), *brk(),
+	*vowelstr(), *inv_name(), *strcpy(), *strcat(),
 	*ctime(), *num(), *ring_num(), *misc_num(), *blesscurse(), *typ_name(),
 	*weap_name(), *misc_name();
 coord	*rndmove(), *can_shoot(), *fallpos();
@@ -1018,7 +1019,7 @@ int	auto_save(), quit(), bugkill(), endit(), nohaste(), res_strength(),
 bool	blue_light(), can_blink(), creat_mons(), add_pack(),
 	straight_shot(), maze_view(), lit_room(), getdelta(), save_file(),
 	save_game(), m_use_item();
-long	lseek(), check_level();
+long	check_level();
 void	byebye(), genmonsters(), land(), undance();
 
 
