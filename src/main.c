@@ -198,7 +198,7 @@ char **envp;
     /*
      * Start up daemons and fuses
      */
-    daemon(doctor, &player, AFTER);
+    daemon(doctor, (long) &player, AFTER);
     fuse(swander, 0, WANDERTIME, AFTER);
     daemon(stomach, 0, AFTER);
     daemon(runners, 0, AFTER);
