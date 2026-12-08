@@ -574,6 +574,10 @@ int flag;
 		    if (ch != ' ') {
 			ll = find_obj(m2,m1);
 			if (ll != NULL) {
+			    for (item = mlist; item != NULL; item = next(item))
+				if ((THINGPTR(item))->t_dest ==
+				    &(OBJPTR(ll))->o_pos)
+					(THINGPTR(item))->t_dest = &hero;
 			    detach(lvl_obj,ll);
 			    o_discard(ll);
 			}
