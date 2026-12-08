@@ -35,6 +35,7 @@
 #include <ctype.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/resource.h>
 #include <pwd.h>
 #include <fcntl.h>
 #include "mach_dep.h"
@@ -704,11 +705,22 @@ char *compatstr;
 FILE *outf;
 int changed;
 {
-    if (changed)
+    struct rlimit lim;
+    sigset_t set, oset;
+
+    if (changed && (getrlimit(RLIMIT_FSIZE, &lim) != 0
+	|| lim.rlim_cur >= NUMSCORE * SCORELEN))
     {
 	fseek(outf, 0L, 0);
 	scoreout(scores, compatstr); /* Get a compatibile format score string */
+	sigemptyset(&set);
+	sigaddset(&set, SIGINT);
+	sigaddset(&set, SIGTERM);
+	sigaddset(&set, SIGQUIT);
+	sigprocmask(SIG_BLOCK, &set, &oset);
 	encwrite(compatstr, NUMSCORE * SCORELEN, outf);
+	fflush(outf);
+	sigprocmask(SIG_SETMASK, &oset, (sigset_t *) NULL);
     }
     free(compatstr);
     fclose(outf);
