@@ -279,14 +279,15 @@ eat()
 {
     register struct linked_list *item;
     register struct object *obj;
-    int prob, save_max, oldfood;
+    int prob, save_max, oldfood, which;
 
     if ((item = get_item(pack, "eat", FOOD)) == NULL)
 	return;
     obj = (struct object *) ldata(item);
+    which = obj->o_which;
     del_pack(item);
     oldfood = food_left;
-    switch (obj->o_which) {
+    switch (which) {
 	case 0: /* tin */
 		prob = rnd(100);
 		if (prob < 30) {
@@ -355,7 +356,7 @@ eat()
 			if (food_left < 3000)
 	    			msg("Yuk, this food tastes awful");
 	    		pstats.s_exp++;
-	    		check_level();
+	    		check_level(TRUE);
 		}
 		else
 			if (food_left < 3000)
@@ -392,9 +393,9 @@ eat()
 			turn_on(player, ISCLEAR);
 		}
 		if (rnd(100) > 50) 
-			raise_level();
+			raise_level(TRUE);
 		if (rnd(100) > 50) 
-			raise_level();
+			raise_level(TRUE);
 		if (rnd(100) > 50)
 			add_intelligence(FALSE);
 		if (rnd(100) > 30)
