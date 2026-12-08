@@ -245,7 +245,7 @@ WINDOW *win;
     *sp = '\0';
     if (sp > buf)	/* only change option if something has been typed */
 	if ((opt == file_name || opt == score_file) && buf[0] == '~'
-	    && strlen(home) + strlen(buf) < LINELEN)
+	    && strlen(home) + strlen(buf) < MAXPATH)
 	{
 	    strcpy(prbuf, buf[1] == '/' ? buf + 2 : buf + 1);
 	    strcpy(opt, home);		/* a file in the home directory */
@@ -354,14 +354,15 @@ register char *str;
 		else				/* string option */
 		{
 		    register char *start;
-		    char value[80];
+		    char value[MAXPATH];
 
 		    /*
 		     * Skip to start of string value
 		     */
 		    for (str = sp + 1; *str == '='; str++)
 			continue;
-		    if (*str == '~')
+		    if (*str == '~' && (op->o_opt == (int *) file_name ||
+					op->o_opt == (int *) score_file))
 		    {
 			strcpy((char *) value, home);
 			start = (char *) value + strlen(home);

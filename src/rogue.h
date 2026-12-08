@@ -17,6 +17,7 @@
 
 #include <stdarg.h>
 #include <unistd.h>
+#include <limits.h>
 
 #ifndef reg
 #define reg register
@@ -70,6 +71,7 @@ extern char toupper();
 #define HARDER		35	/* at this level start making things harder */
 #define MAXPURCH	4	/* max purchases per trading post visit */
 #define LINELEN		80	/* characters in a buffer */
+#define MAXPATH		PATH_MAX /* characters in a file name */
 #define JUG_EMPTY	-1	/* signifys that the alchemy jug is empty */
 
 /* Movement penalties */

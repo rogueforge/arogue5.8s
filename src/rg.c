@@ -21,7 +21,7 @@
 
 /* Files */
 #define SAVEFD		0		/* encwrite() is given a descriptor */
-#define FILELEN		LINELEN		/* the size of file_name[] */
+#define FILELEN		MAXPATH		/* the size of file_name[] */
 #define SCOREFD		(-1)		/* main() opens no score file */
 
 /* How a game starts */
