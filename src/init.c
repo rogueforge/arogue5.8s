@@ -21,7 +21,7 @@
 #include "mach_dep.h"
 
 
-static char *rainbow[] = {
+static char rainbow[][11] = {
 
 "Amber",		"Aquamarine",		"Beige",
 "Black",		"Blue",			"Brown",
@@ -39,7 +39,7 @@ static char *rainbow[] = {
 "Dark green", 		"Emerald",		"Sky blue",
 "Brilliant",		"Clear",		"Ebony",
 };
-#define NCOLORS (sizeof rainbow / sizeof (char *))
+#define NCOLORS (sizeof rainbow / sizeof rainbow[0])
 
 static char *sylls[] = {
     "a", "ab", "ag", "aks", "ala", "an", "ankh", "app", "arg", "arze",
@@ -61,7 +61,7 @@ static char *sylls[] = {
     "zant", "zap", "zeb", "zim", "zok", "zon", "zum",
 };
 
-static char *stones[] = {
+static char stones[][14] = {
 	"Agate",		"Alexandrite",		"Amethyst",
 	"Azurite",		"Bloodstone",		"Cairngorm",
 	"Carnelian",		"Chalcedony",		"Chrysoberyl",
@@ -83,9 +83,9 @@ static char *stones[] = {
 	"Blackened",		"Wooden",		"Shining",
 	"Black Onyx",
 };
-#define NSTONES (sizeof stones / sizeof (char *))
+#define NSTONES (sizeof stones / sizeof stones[0])
 
-static char *wood[] = {
+static char wood[][15] = {
 	"Avocado wood",	"Balsa",	"Banyan",	"Birch",
 	"Cedar",	"Cherry",	"Cinnibar",	"Dogwood",
 	"Driftwood",	"Ebony",	"Eucalyptus",	"Hemlock",
@@ -95,9 +95,9 @@ static char *wood[] = {
 	"Curved",	"Short",	"Long", 	"Runed",
 	"Oak",
 };
-#define NWOOD (sizeof wood / sizeof (char *))
+#define NWOOD (sizeof wood / sizeof wood[0])
 
-static char *metal[] = {
+static char metal[][10] = {
 	"Aluminium",	"Bone",		"Brass",	"Bronze",
 	"Copper",	"Chromium",	"Iron",		"Lead",
 	"Magnesium",	"Pewter",	"Platinum",	"Silver",
@@ -105,7 +105,7 @@ static char *metal[] = {
 	"Iridium", 	"Curved",	"Short",	"Long",
 	"Runed", 	"Glass",	"Silver",
 };
-#define NMETAL (sizeof metal / sizeof (char *))
+#define NMETAL (sizeof metal / sizeof metal[0])
 
 
 
