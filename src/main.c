@@ -59,19 +59,22 @@ char **envp;
      * get home and options from environment
      */
     if ((env = getenv("HOME")) != NULL)
-	strcpy(home, env);
+	strncpy(home, env, LINELEN - 11);
     else if ((pw = getpwuid(getuid())) != NULL)
-	strcpy(home, pw->pw_dir);
+	strncpy(home, pw->pw_dir, LINELEN - 11);
     else
 	home[0] = '\0';
-    strcat(home, "/");
+    if (home[LINELEN - 12] != '\0')
+	home[0] = '\0';
+    else
+	strcat(home, "/");
 
     /* Get default save file */
     strcpy(file_name, home);
     strcat(file_name, "rogue.save");
 
     /* Get default score file */
-    strcpy(score_file, SCOREFILE);
+    strncpy(score_file, SCOREFILE, LINELEN - 1);
 
     if ((env = getenv("ROGUEOPTS")) != NULL)
 	parse_opts(env);
