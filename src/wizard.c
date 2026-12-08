@@ -464,7 +464,7 @@ passwd()
 teleport()
 {
     register struct room *new_rp, *old_rp = roomin(&hero);
-    register int rm;
+    register int rm, cnt = 0;
     coord c;
 
     c = hero;
@@ -473,7 +473,7 @@ teleport()
     {
 	rm = rnd_room();
 	rnd_pos(&rooms[rm], &hero);
-    } until(winat(hero.y, hero.x) == FLOOR);
+    } until(winat(hero.y, hero.x) == FLOOR || ++cnt > 5000);
     player.t_oldpos = c;	/* Save last position */
 
     /* set iron ball's position */
@@ -496,6 +496,10 @@ teleport()
 
     /* If hero gets moved, darken old room */
     new_rp = &rooms[rm];
+    if (cnt > 5000) {
+	hero = c;
+	new_rp = old_rp;
+    }
     if (old_rp && old_rp != new_rp) {
 	rm_turn_on(old_rp, FORCEDARK);  /* force darkness */
 	light(&c);
