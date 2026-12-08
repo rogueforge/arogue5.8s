@@ -371,7 +371,6 @@ int flag;
 			turn_on(*tp, ISMEAN);
 			runto(tp, &hero);
 		}
-		mvwaddch(mw, y, x, ' ');
 		if (tp->t_pos.y != y || tp->t_pos.x != x)
 			tp->t_oldch = mvwinch(cw, tp->t_pos.y, tp->t_pos.x);
 	    }
