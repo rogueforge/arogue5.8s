@@ -84,7 +84,7 @@ char shtype[32];
 bool in_shop;
 bool disturbed;
 bool first_time;
-bool not_paid;
+char not_paid;
 coord shop_door, shk_pos, heavy_ball;
 int hungry_state = F_OK;
 int infest_dam=0;

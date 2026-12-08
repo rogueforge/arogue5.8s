@@ -1097,7 +1097,7 @@ extern char shtype[32];
 extern bool in_shop;
 extern bool disturbed;
 extern bool first_time;
-extern bool not_paid;
+extern char not_paid;
 extern coord shop_door;
 extern coord shk_pos;
 extern coord heavy_ball;
