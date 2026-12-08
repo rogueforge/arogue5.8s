@@ -192,7 +192,7 @@ register struct thing *tp;
 	}
 	obj = OBJPTR(item);
 
-#ifdef 0	/* Do we really want to make this check */
+#if 0	/* Do we really want to make this check */
 	if (is_current(obj)) {		/* Are we holding it? */
 	    msg(terse ? "Holding it." : "You are already holding it.");
 	    return;
