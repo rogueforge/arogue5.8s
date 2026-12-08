@@ -303,13 +303,15 @@ bool is_scroll;
 	    else {
 		msg("The heavy iron ball gets heavier.");
 		rnd_no = rnd(4);
-		punish_dext += (max_stats.s_dext-rnd_no < 3 ? max_stats.s_dext-3 : rnd_no);
-		max_stats.s_dext -= punish_dext;
-		pstats.s_dext -= punish_dext;
+		rnd_no = (max_stats.s_dext-rnd_no < 3 ? max_stats.s_dext-3 : rnd_no);
+		punish_dext += rnd_no;
+		max_stats.s_dext -= rnd_no;
+		pstats.s_dext -= rnd_no;
 		rnd_no = rnd(4);
-		punish_str += (max_stats.s_str-rnd_no < 3 ? max_stats.s_str-3 : rnd_no);
-		max_stats.s_str -= punish_str;
-		pstats.s_str -= punish_str;
+		rnd_no = (max_stats.s_str-rnd_no < 3 ? max_stats.s_str-3 : rnd_no);
+		punish_str += rnd_no;
+		max_stats.s_str -= rnd_no;
+		pstats.s_str -= rnd_no;
 	    	lengthen(unpunish, PUNISHTIME);
 	    }
 	}
