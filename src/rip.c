@@ -183,6 +183,49 @@ register short monst;
 
 
 /*
+ * go_on:
+ *	Wait for the player under the last screens of the game: the
+ *	tombstone or the quit and then the pack, and, if leave is set,
+ *	for return once more, before the list of scores
+ */
+static
+go_on(flags, leave)
+int flags;
+bool leave;
+{
+    char *packend;
+
+    if (flags != WINNER && flags != SCOREIT && flags != UPDATE) {
+	if (flags == CHICKEN)
+	    packend = "when you quit";
+	else
+	    packend = "at your untimely demise";
+	mvaddstr(MY_LINES - 1, 0, retstr);
+	refresh();
+	getnstr(prbuf, LINELEN - 1);
+	showpack(packend);
+    }
+    purse = 0;	/* Steal all the gold */
+    if (!leave)
+	return;
+
+    /*
+     * If this is a SCOREIT optin (rogue -s), don't call byebye.  The
+     * endwin() call in byebye() will result in a core dump.
+     */
+    if (flags == SCOREIT) signal(SIGINT, SIG_DFL);
+    else signal(SIGINT, byebye);
+
+    if (flags != SCOREIT && flags != UPDATE)
+    {
+	mvaddstr(MY_LINES - 1, 0, retstr);
+	refresh();
+	fflush(stdout);
+	getnstr(prbuf, LINELEN - 1);
+    }
+}
+
+/*
  * score -- figure score and post it.
  */
 
@@ -213,23 +256,13 @@ short monst;
 	"somehow left",
     };
     int	endit();
-    char *packend;
     struct stat sbuf;
 
     if (!rg_result(amount, flags, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
     signal(SIGINT, byebye);
-    if (flags != WINNER && flags != SCOREIT && flags != UPDATE) {
-	if (flags == CHICKEN)
-	    packend = "when you quit";
-	else
-	    packend = "at your untimely demise";
-	mvaddstr(MY_LINES - 1, 0, retstr);
-	refresh();
-	getnstr(prbuf, LINELEN - 1);
-	showpack(packend);
-    }
-    purse = 0;	/* Steal all the gold */
+    if (wizard)				/* the reply says what to do */
+	go_on(flags, TRUE);
 
     /*
      * Open file and read list
@@ -261,7 +294,11 @@ short monst;
 	score_fd = open(score_file, O_RDWR|O_NONBLOCK);
     if ((fd = score_fd) < 0 || fstat(fd, &sbuf) < 0
 	|| (sbuf.st_mode & S_IFMT) != S_IFREG)
+    {
+	if (!wizard)
+	    go_on(flags, FALSE);
 	return;
+    }
     outf = fdopen(fd, "r+");
 
 #ifndef SYSTEM
@@ -286,23 +323,8 @@ short monst;
 	scp->sc_login[0] = '\0';
     }
 
-    /*
-     * If this is a SCOREIT optin (rogue -s), don't call byebye.  The
-     * endwin() call in byebye() will result in a core dump.
-     */
-    if (flags == SCOREIT) signal(SIGINT, SIG_DFL);
-    else signal(SIGINT, byebye);
-
-    if (flags != SCOREIT && flags != UPDATE)
-    {
-	mvaddstr(MY_LINES - 1, 0, retstr);
-	refresh();
-	fflush(stdout);
-	getnstr(prbuf, LINELEN - 1);
-    }
-
-    /* Check for special options */
-    if (strcmp(prbuf, "names") == 0)
+    /* Check for special options: only a wizard has been asked yet */
+    if (wizard && strcmp(prbuf, "names") == 0)
 	prflags = REALLIFE;
 #ifdef WIZARD
     else if (wizard) {
@@ -315,7 +337,11 @@ short monst;
 #endif
 
     /* Read the score and convert it to a compatible format */
-    if ((compatstr = (char *) malloc(NUMSCORE * SCORELEN)) == NULL) return;
+    if ((compatstr = (char *) malloc(NUMSCORE * SCORELEN)) == NULL) {
+	if (!wizard)
+	    go_on(flags, FALSE);
+	return;
+    }
     if (!waswizard || prflags == EDITSCORE)
 	locked = lock_score(fd);	/* closing the file lets it go */
     num_read = encread(compatstr, NUMSCORE * SCORELEN, fd); /* Read it */
@@ -568,6 +594,11 @@ short monst;
 
     if (prflags != EDITSCORE)
 	put_scores(top_ten, compatstr, outf, !waswizard && locked);
+    if (!wizard) {			/* the table is written: wait now */
+	go_on(flags, TRUE);
+	if (strcmp(prbuf, "names") == 0)
+	    prflags = REALLIFE;
+    }
     if (flags != UPDATE) {
 	if (flags != SCOREIT) {
 	    clear();
