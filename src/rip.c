@@ -260,7 +260,12 @@ short monst;
 
     if (!rg_result(amount, flags, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
-    signal(SIGINT, byebye);
+    if (flags == SCOREIT || flags == UPDATE)
+	signal(SIGINT, byebye);
+    else {			/* the score goes in before either ends it */
+	signal(SIGINT, SIG_IGN);
+	signal(SIGQUIT, SIG_IGN);
+    }
     if (wizard)				/* the reply says what to do */
 	go_on(flags, TRUE);
 
@@ -954,6 +959,8 @@ total_winner()
     register int oldpurse;
     struct sigaction sa, oterm;
 
+    signal(SIGINT, SIG_IGN);	/* neither ends the game before */
+    signal(SIGQUIT, SIG_IGN);	/* score() has recorded the win */
     clear();
     standout();
     addstr("                                                               \n");
