@@ -226,6 +226,24 @@ bool leave;
 }
 
 /*
+ * hold_end:
+ *	Hold back a hangup and a terminate (SIG_BLOCK), or let them come
+ *	(SIG_UNBLOCK), so that neither reaches auto_save() and ends a game
+ *	while score() writes its score
+ */
+static
+hold_end(how)
+int how;
+{
+    sigset_t hold;
+
+    sigemptyset(&hold);
+    sigaddset(&hold, SIGHUP);
+    sigaddset(&hold, SIGTERM);
+    sigprocmask(how, &hold, (sigset_t *) NULL);
+}
+
+/*
  * score -- figure score and post it.
  */
 
@@ -268,6 +286,8 @@ short monst;
     }
     if (wizard)				/* the reply says what to do */
 	go_on(flags, TRUE);
+    if (flags != SCOREIT && flags != UPDATE)
+	hold_end(SIG_BLOCK);		/* until the table is written */
 
     /*
      * Open file and read list
@@ -300,6 +320,8 @@ short monst;
     if ((fd = score_fd) < 0 || fstat(fd, &sbuf) < 0
 	|| (sbuf.st_mode & S_IFMT) != S_IFREG)
     {
+	if (flags != SCOREIT && flags != UPDATE)
+	    hold_end(SIG_UNBLOCK);
 	if (!wizard)
 	    go_on(flags, FALSE);
 	return;
@@ -343,6 +365,8 @@ short monst;
 
     /* Read the score and convert it to a compatible format */
     if ((compatstr = (char *) malloc(NUMSCORE * SCORELEN)) == NULL) {
+	if (flags != SCOREIT && flags != UPDATE)
+	    hold_end(SIG_UNBLOCK);
 	if (!wizard)
 	    go_on(flags, FALSE);
 	return;
@@ -599,6 +623,8 @@ short monst;
 
     if (prflags != EDITSCORE)
 	put_scores(top_ten, compatstr, outf, !waswizard && locked);
+    if (flags != SCOREIT && flags != UPDATE)
+	hold_end(SIG_UNBLOCK);		/* the table is in: let them come */
     if (!wizard) {			/* the table is written: wait now */
 	go_on(flags, TRUE);
 	if (strcmp(prbuf, "names") == 0)
